@@ -1,5 +1,6 @@
 using System.Net;
 using System.Security.Claims;
+using LouisAgent.Abstractions.Tenancy.Routes;
 using LouisAgent.Accounts.Contracts;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Core.Guardrails.Auth;
@@ -72,13 +73,15 @@ public class GateAsksTheAccountsTests
         Assert.That((answer.Status, answer.Body), Is.EqualTo((HttpStatusCode.OK, "one/acme/ann")));
     }
 
-    /// <summary>A route only the key opens asks nothing about the person, and takes no sign-in.</summary>
+    /// <summary>
+    /// A route only the key opens asks nothing about the person, and isn't there for whoever is signed in.
+    /// </summary>
     [Test]
     public async Task ARouteForTheKeyAlone_AsksNothing()
     {
         var answer = await CallAsync(new PlayedAccounts("ann", "acme"), path: HostKeyPath);
 
-        Assert.That((answer.Status, answer.Asked.Count), Is.EqualTo((HttpStatusCode.Unauthorized, 0)));
+        Assert.That((answer.Status, answer.Asked.Count), Is.EqualTo((HttpStatusCode.NotFound, 0)));
     }
 
     /// <summary>Calls a route of a tiny app through the gate, as Ann on the web's own call.</summary>
@@ -95,7 +98,7 @@ public class GateAsksTheAccountsTests
             return next(context);
         });
         app.UseAgentKey(Key);
-        app.MapGet(KeyPath, Describe);
+        app.MapGet(KeyPath, Describe).WithCallers(RouteCallers.Member | RouteCallers.Key);
         app.MapGet(HostKeyPath, Describe).WithAccess(RouteAccess.HostKey);
         await app.StartAsync();
 

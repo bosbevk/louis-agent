@@ -1,4 +1,5 @@
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tenancy.Routes;
 using LouisAgent.Api.Budgets.Asks;
 using LouisAgent.Api.Budgets.Asks.Mongo;
 using LouisAgent.Api.Budgets.Check;
@@ -106,9 +107,11 @@ public static class BudgetsStartup
         SayWhenNothingIsCounted(v1.ServiceProvider);
         var handlers = v1.ServiceProvider.GetRequiredService<BudgetHandlers>();
         var asks = v1.ServiceProvider.GetRequiredService<BudgetAskHandlers>();
-        v1.MapGet("/sessions/{id}/budget", handlers.VisitorDayAsync);
-        v1.MapGet("/sessions/{id}/budget/ask", asks.StateAsync);
-        v1.MapPost("/sessions/{id}/budget/ask/go-on", asks.GoOnAsync);
+        // Called by whoever may call the chat itself.
+        const RouteCallers chat = RouteCallers.Member | RouteCallers.Key;
+        v1.MapGet("/sessions/{id}/budget", handlers.VisitorDayAsync).WithCallers(chat);
+        v1.MapGet("/sessions/{id}/budget/ask", asks.StateAsync).WithCallers(chat);
+        v1.MapPost("/sessions/{id}/budget/ask/go-on", asks.GoOnAsync).WithCallers(chat);
         var admin = v1.MapAdminGroup(adminKey);
         admin.MapGet("/budgets", handlers.ListAsync);
         admin.MapPut("/budgets/{id}", handlers.PutAsync);

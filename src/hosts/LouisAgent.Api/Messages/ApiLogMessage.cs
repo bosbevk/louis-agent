@@ -5,6 +5,7 @@ using LouisAgent.Api.Messages.Holes.Door;
 using LouisAgent.Api.Messages.Holes.Opening;
 using LouisAgent.Api.Messages.Holes.Pages;
 using LouisAgent.Api.Messages.Holes.Pairs;
+using LouisAgent.Api.Messages.Holes.Routes;
 using LouisAgent.Api.Messages.Holes.Sessions;
 using LouisAgent.Api.Messages.Holes.Turns;
 
@@ -87,4 +88,10 @@ public enum ApiLogMessage
     [Description("A visitor's new chat couldn't be opened: {Reason}")]
     [Holes(typeof(VisitorChatNotOpenedHoles))]
     VisitorChatNotOpened,
+
+    [Description("""
+                 Route {Route} doesn't say who may call it, so on this host with accounts it answers only the operator. Say it where the route is mapped: WithCallers(RouteCallers.Member) for the people of a customer, WithCallers(RouteCallers.Anyone) for everybody
+                 """)]
+    [Holes(typeof(UnmarkedRouteHoles))]
+    RouteSaysNothing,
 }

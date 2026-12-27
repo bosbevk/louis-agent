@@ -52,8 +52,11 @@ writes no order of its own, and the accounts come before the key whatever order 
 `Api()`'s part calls `UseLouisAgentKey()`, which decides on the key with core's `HostAuth`. Without `Api:ApiKey`,
 the start-up stops before it listens, unless `Api:Auth` set to `off` says the API is open on purpose, which is logged as a
 warning. With a key, it adds `AgentKeyGate`, which asks the open door before it turns a call away. It also stops the
-start when the host has accounts and the open door is open, since a host has one or the other. Every program calls it,
-so one that puts the accounts in by hand is asked too.
+start when the host has accounts and the open door is open, since a host has one or the other. And it stops one that has
+accounts and no key check: with the check off every call is the operator's, and a sign-in would mean nothing. So a
+program whose settings for development turn `Api:Auth` off, as the starter's do, needs `Api:ApiKey` set to be run with
+accounts; once there is a key, it is checked, whatever `Api:Auth` says. Every program calls `UseLouisAgentKey()`, so one
+that puts the accounts in by hand is asked too.
 
 One host can serve several products, and the address a request came in on says which one is asked for. A product is
 an entry of the `Products` section: the addresses it is reached at, and later the agent, the tools and the people it is
@@ -125,9 +128,39 @@ Resources are nouns. A create answers `201` with a `Location`. A delete is `DELE
 `POST /v1/{resource}/{verb}`.
 
 A route needs the key unless the code marks it otherwise: `RouteAccess.Open` for the prices, the rates, the feeds and
-a site's search, `AdminKey` for `/v1/admin`, which has [a door of its own](#the-admin-routes), and `HostKey` for the skills routes, which the key opens and a
-signed-in person's cookie never does. A `/v1` path that no route matches gets a JSON `404`. `ApiRoutesSnapshot.json` pins the
-whole table, and `ApiRouteRuleTests` checks the rule on it.
+a site's search, `AdminKey` for `/v1/admin`, which has [a door of its own](#the-admin-routes), and `HostKey` for the
+skills routes, which the key opens and a signed-in person's cookie never does. A `/v1` path that no route matches gets a
+JSON `404`. `ApiRoutesSnapshot.json` pins the whole table, and `ApiRouteRuleTests` checks the rule on it. On a host
+without accounts that is all there is to it.
+
+#### On a host with accounts, a route says who may call it
+
+Once people sign in, "needs the key" says too little: a customer's chat, the host's git and another program's call are
+three different things. So a route also says which callers it is for, with `WithCallers` and one or more of
+`RouteCallers`, and `Endpoints/Routing/Doors/RouteDoors` holds every call to it.
+
+| A route for | Lets in | Which routes |
+|---|---|---|
+| `Anyone` | everybody | `/health`, the prices, the rates, the limits, the feeds, a site's files and pages, and signing in |
+| `SignedIn` | whoever is signed in, for what is their own account's | the rest of `/account` |
+| `Member` | a person in the tenant they chose, which has the product at this address | the chats, with their approvals and budgets, `/v1/model`, `/v1/roles` and `/v1/toolsets` |
+| `Operator` | [the operator](LouisAgent.Accounts.md#12-the-operator), at an operator's product | `/v1/admin`, `/v1/workspace`, `/v1/git`, `/v1/identities`, `/v1/llm-profiles` and the decision on a chat's skill |
+| `Key` | the agent's key with nobody signed in beside it, which is another program of the host's own | the chats, `/v1/identities`, the skills, and taking back an operation |
+
+The shared folder and its git are the operator's because there is one of each for the whole host, so they belong to no
+customer. At an operator's product a `Member` route lets in the operator alone, since being in that tenant doesn't make
+anybody one.
+
+A mark of the first kind counts here too, so a route that says `Open`, `HostKey` or `AdminKey` needs no second one, and
+the last mark set wins. A route that says neither answers only the operator. It stops nothing: the host starts, and its
+log names the route once and says how to mark it. A product that maps a route of its own finds it that way.
+
+**What a refusal says.** A call with nobody signed in gets a `401`, for a chat that exists and for one that never did. A
+person who is signed in and not let in gets the `404` of a route that isn't there, word for word, so nothing in it says
+what the route is. Outside `/v1` that `404` has no body. A person counts only on the web's own call, with its header,
+and wins over a key sent beside them. A bearer token of Identity's is nobody: the only sign-in is the cookie.
+
+*Decided in:* [ADR 0147](../adr/0147-one-account-many-tenants-the-host-names-the-product.md).
 
 #### The admin routes
 
@@ -309,7 +342,8 @@ it looks the chat up through `AgentSessions.GetAsync(id, caller)`, and a chat th
 one that never was. What comes back is a `FoundSession`: the session, or nothing, or the reason a chat that is there
 can't be opened right now, which the route answers as a `503`. Who the chat answers to is read before anything else, so
 only its own caller ever learns that it is there. The unscoped lookup is private to `AgentSessions`, so a new route
-can't forget to ask. With `Api:Auth` off on purpose, every call it lets in has the operator's rights.
+can't forget to ask. With `Api:Auth` off on purpose, which only a host without accounts can have, every call it lets in
+has the operator's rights.
 
 The audit record names whom the gate authenticated, never whom a request's body says it is. The gate marks on the
 request what it checked, and `SessionCaller.PrincipalOf` reads only those marks: a signed-in person, a cookie the
@@ -869,7 +903,8 @@ written in the sessions API's snake case.
 | `Endpoints/Git/Commits/GitCommitsEndpoints.cs` | `POST /v1/git/commits` (`201` with `Location`), `GET /v1/git/commits?count=` (the log across branches), `GET /v1/git/commits/{sha}` |
 | `Endpoints/Git/Branches/GitBranchesEndpoints.cs` | `GET /v1/git/branches`, `GET` and `DELETE /v1/git/branches/{name}`, `POST /v1/git/merge` |
 | `Endpoints/Git/GitRunner.cs`, `Output/` | The git runner, built by each git endpoint with the API's limits: as the engine's `ChildAccount` with the cleaned environment, every read through `ReadAsync` (`GitReads`), no shell, stopped after `Api:Limits:GitTimeout` (30 seconds by default), a diff with secret files' content dropped and cut at `Api:Limits:DiffCharacters` (500,000 by default); git's output parsed (`GitOutputParser` and its records) |
-| `Endpoints/Routing/` | `ApiMap` (the services and every route, the `/v1` group, the JSON 404, and `MapHostGroup`, the same group handed to a host for routes of its own through `MapLouisAgentHostGroup`, F142), `RouteAccess` and `WithAccess` (who may call a route), `AgentKeyGate` (the key check, the 404 at an address no product lists, and the tenant a signed-in person's call is for) |
+| `Endpoints/Routing/` | `ApiMap` (the services and every route, the `/v1` group, the JSON 404, and `MapHostGroup`, the same group handed to a host for routes of its own through `MapLouisAgentHostGroup`, F142), `RouteAccess` and `WithAccess` (who may call a route), `WithCallers` (the same on a host with accounts), `AgentKeyGate` (the key check and the 404 at an address no product lists) |
+| `Endpoints/Routing/Doors/` | A host with accounts: `RouteDoors` (weighs a call against its route's mark, and finds the tenant a person's call is for), `OperatorSignIn` (whether they are the operator, which the admin routes ask too), `UnmarkedRoutes` (the log's line for a route that says nothing) |
 | `Endpoints/Routing/OpenDoor.cs`, `SessionHolding.cs`, `Visitors/VisitorAddress.cs`, `Config/OpenDoorOptions.cs` | The open door (part 16): who it lets in without a key, counted per address per day, what it learns of a session it didn't let in, and its settings |
 | `Endpoints/Answers/CreatedJson.cs` | A `201` with its `Location` and its JSON body |
 | `Endpoints/*/…Handlers.cs` | Each route's named handler beside its `…Endpoints.cs` (sessions, info, admin) |
@@ -913,7 +948,7 @@ It uses core's settings, including `Agent:WebReplay` and `Agent:ReplayDirectory`
 
 `Api:ApiKey` is required on every `/v1` route except the open ones: the prices, the rates and their display, the
 feeds and a site's search of its places. Without it, the API
-refuses to start, unless `Api:Auth` is `off`. `API_PORT` is the host port in Docker, bound to `127.0.0.1`.
+refuses to start, unless `Api:Auth` is `off` and the host has no accounts. `API_PORT` is the host port in Docker, bound to `127.0.0.1`.
 `GIT_AUTHOR_*` and `GIT_COMMITTER_*`, in the container's environment, are who commits and merges from the web app are made
 as. Outside Docker,
 `ASPNETCORE_URLS` and `ASPNETCORE_ENVIRONMENT` matter too: an unpublished `dotnet run` only serves the web app in
@@ -948,8 +983,9 @@ message; a value that can't be read stops the host as it starts. As the skills' 
 
 The steps are in [Change the API](../guides/change-the-api.md). In short: a new endpoint goes in its concern's
 `*Endpoints.cs`, with a `Map…` extension, mapped from `ApiMap.MapApi` under `/v1`. It needs the key unless it's marked
-open on purpose, and the route golden is written again. Use the endpoint's `GitRunner` for git, and `ApiErrors.Result` for
-errors, in Claude's error shape.
+open on purpose, and the route golden is written again. It also says who may call it on a host with accounts,
+`.WithCallers(RouteCallers.Member)` for a customer's own, and `RouteDoorsTests` fails until its table has it. Use the
+endpoint's `GitRunner` for git, and `ApiErrors.Result` for errors, in Claude's error shape.
 
 A new session option goes in `CreateSessionRequest`. New stream content goes through `ITurnStreamFormat` (its Claude
 format is in `Sessions/Streaming/Claude`), so every client sees the same event shapes; new events are added, never
@@ -969,7 +1005,10 @@ database is `MongoStandIn`, so they need no MongoDB. What the store keeps is tes
 
 For the routes, `ApiRoutesSnapshot.json` pins every route, its method and who may call it, and `ApiRouteRuleTests`
 checks ADR 0039's rule on that table. `RouteDoorsTests` holds who a call is taken for on a host with accounts: the
-person, the key or a visitor, whatever else the call brings. The in-memory host, `ApiTestHost`, runs the key gate
+person, the key or a visitor, whatever else the call brings. It also walks every route of the API, the evals and the
+budgets as six callers, against the table of who may call what, and fails on a route without a mark. `RunningRoutesTests`,
+in `LouisAgent.Api.IntegrationTests`, walks a running host with real accounts, `/account` among its routes, and
+`DemoRoutesTests` asks the coding demo's program, whose site adds files and pages. The in-memory host, `ApiTestHost`, runs the key gate
 (`AgentKeyGateTests`), a session's `201` (`SessionCreatedTests`), and the git resources in a temporary repository
 (`GitResourceTests`).
 

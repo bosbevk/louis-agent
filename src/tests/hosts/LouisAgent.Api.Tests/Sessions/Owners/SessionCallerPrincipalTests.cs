@@ -1,6 +1,7 @@
 using System.Net;
 using System.Security.Claims;
 using LouisAgent.Abstractions.Sessions;
+using LouisAgent.Abstractions.Tenancy.Routes;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions.Owners;
 using LouisAgent.Api.Tests.Tenancy;
@@ -27,7 +28,7 @@ public class SessionCallerPrincipalTests
     /// <summary>A route only the agent's key opens, as the routes other hosts call are.</summary>
     private const string HostKeyPath = "/v1/host-who";
 
-    /// <summary>A route outside <c>/v1</c>, which the gate doesn't guard.</summary>
+    /// <summary>A route outside <c>/v1</c>, marked as anyone's.</summary>
     private const string OpenPath = "/who";
 
     /// <summary>The account the cookie names, as its tenant and its user.</summary>
@@ -65,9 +66,10 @@ public class SessionCallerPrincipalTests
         });
         if (call.KeyCheckOff) app.UseNoKey();
         else app.UseAgentKey(Key);
-        app.MapGet(KeyPath, (HttpContext context) => Record(context, seen));
+        app.MapGet(KeyPath, (HttpContext context) => Record(context, seen))
+            .WithCallers(RouteCallers.Member | RouteCallers.Key);
         app.MapGet(HostKeyPath, (HttpContext context) => Record(context, seen)).WithAccess(RouteAccess.HostKey);
-        app.MapGet(OpenPath, (HttpContext context) => Record(context, seen));
+        app.MapGet(OpenPath, (HttpContext context) => Record(context, seen)).WithCallers(RouteCallers.Anyone);
         await app.StartAsync();
 
         using var request = new HttpRequestMessage(HttpMethod.Get, call.Path);

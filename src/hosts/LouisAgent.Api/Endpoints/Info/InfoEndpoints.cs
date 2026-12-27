@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Tenancy.Routes;
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Core.Hosting;
@@ -16,7 +17,7 @@ internal static class InfoEndpoints
     /// The probe, the one route outside <c>/v1</c>: a load balancer or a compose health check calls it without a key.
     /// </summary>
     public static void MapHealth(this IEndpointRouteBuilder routes) =>
-        routes.MapGet("/health", InfoHandlers.GetHealth);
+        routes.MapGet("/health", InfoHandlers.GetHealth).WithAccess(RouteAccess.Open);
 
     /// <summary>Adds the routes that describe this instance.</summary>
     public static void MapInfo(this IEndpointRouteBuilder routes, AgentHostContext host)
@@ -38,10 +39,13 @@ internal static class InfoEndpoints
         routes.MapGet("/feeds/{name}", InfoHandlers.GetFeed).WithAccess(RouteAccess.Open);
         routes.MapGet("/feeds/{name}/{id}", InfoHandlers.GetFeedItem).WithAccess(RouteAccess.Open);
 
-        routes.MapGet("/toolsets", handlers.GetToolsets);
-        routes.MapGet("/model", handlers.GetModel);
-        routes.MapGet("/roles", handlers.GetRoles);
-        routes.MapGet("/identities", handlers.GetIdentities);
-        routes.MapGet("/llm-profiles", handlers.GetLlmProfiles);
+        // What the chat's own page shows; the models' profiles are the operator's to pick from.
+        routes.MapGet("/toolsets", handlers.GetToolsets).WithCallers(RouteCallers.Member);
+        routes.MapGet("/model", handlers.GetModel).WithCallers(RouteCallers.Member);
+        routes.MapGet("/roles", handlers.GetRoles).WithCallers(RouteCallers.Member);
+        routes.MapGet("/llm-profiles", handlers.GetLlmProfiles).WithCallers(RouteCallers.Operator);
+
+        // An agent on another server reads who answers here before it asks, and brings the key.
+        routes.MapGet("/identities", handlers.GetIdentities).WithCallers(RouteCallers.Operator | RouteCallers.Key);
     }
 }

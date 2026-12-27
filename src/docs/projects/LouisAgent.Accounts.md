@@ -110,7 +110,9 @@ A few routes are ours, in `Endpoints/AccountHandlers`, as named static methods. 
 `AccountInfo` the profile shows. `PUT /account/profile` changes the display name. `POST /account/logout` signs out.
 `DELETE /account` lets a person delete their own account, as POPIA asks. And `GET /account/providers` lists the
 sign-in providers this instance has keys for. Two more, in `Endpoints/Tenants/TenantHandlers`, are for choosing a
-tenant: `GET /account/tenants` and `PUT /account/tenant` (part 4). The whole table is pinned in
+tenant: `GET /account/tenants` and `PUT /account/tenant` (part 4). Each route says who may call it, as the API's do:
+anyone, or whoever is signed in. Identity's own get theirs from whether Identity asks for the sign-in there. The whole
+table is pinned in
 `AccountsRoutesSnapshot.json`.
 
 *Decided in:* [ADR 0051](../adr/0051-flat-conditionals-and-named-endpoints.md).
@@ -447,7 +449,9 @@ The operator is whoever runs the host: they read every product's talks and set i
 of their own. On a host with accounts, the API's admin routes under `/v1/admin` open for a signed-in operator and for
 nobody else. No key opens them there, neither the API's nor the admin's, and a key sent beside a sign-in changes
 nothing. A host without accounts keeps the admin key
-([how the API asks](LouisAgent.Api.md#the-admin-routes)).
+([how the API asks](LouisAgent.Api.md#the-admin-routes)). The shared folder, its git and the models' profiles are the
+operator's too, and so is every route that doesn't say who may call it
+([the whole table](LouisAgent.Api.md#on-a-host-with-accounts-a-route-says-who-may-call-it)).
 
 Three things have to hold, and `Operators/OperatorAccess` asks for all of them anew on every request.
 
@@ -620,6 +624,10 @@ admin route as everybody who might: the operator at each address, a member who i
 beside a sign-in. `SecondStepTests` moves the clock and the account: a step that got old, one done in another browser, a
 recovery code, the code turned off, a new password, a passkey taken away. `OperatorStartTests` starts hosts on one
 database with odd ids, with somebody taken off the list, and three at once.
+
+`Tenancy/Routes/RunningRoutesTests` walks every route of that host, these accounts' among them: each has its mark, nobody
+is told to sign in, and a customer, the operator at the customers' address and somebody else in the operator's tenant
+find only what is theirs. It also holds that a token Identity itself would seal signs nobody in.
 
 The callback and the second step's code run on `ScriptedProvider`, which writes the external cookie as a provider's
 handler would.

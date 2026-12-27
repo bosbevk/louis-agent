@@ -7,6 +7,7 @@ using LouisAgent.Api.Endpoints.Git.Branches;
 using LouisAgent.Api.Endpoints.Git.Changes;
 using LouisAgent.Api.Endpoints.Git.Commits;
 using LouisAgent.Api.Endpoints.Info;
+using LouisAgent.Api.Endpoints.Routing.Doors;
 using LouisAgent.Api.Endpoints.Sessions;
 using LouisAgent.Api.Endpoints.Skills;
 using LouisAgent.Api.Endpoints.Workspace;
@@ -103,7 +104,7 @@ internal static class ApiMap
 
         // A /v1 path no route matches is the API's JSON 404, not the web app's page (which the fallback outside /v1
         // would serve).
-        v1.MapFallback("{**path}", UnknownRoute);
+        v1.MapFallback("{**path}", UnknownRoute).WithCallers(RouteDoors.NoRoute);
         return v1;
     }
 

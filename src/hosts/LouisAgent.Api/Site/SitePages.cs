@@ -39,7 +39,7 @@ public static class SitePages
         SitePlaceSearch.Map(v1, places);
         // A page as a message carries it, for an eval's run to send its agent what the widget would.
         SitePageRoute.Map(v1, ReadPages.Create(routes, prerenderer, services));
-        app.MapFallback(handler.HandleAsync);
+        app.MapFallback(handler.HandleAsync).WithAccess(RouteAccess.Open);
         return app;
     }
 }

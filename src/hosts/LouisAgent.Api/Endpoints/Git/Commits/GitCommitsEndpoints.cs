@@ -1,4 +1,6 @@
+using LouisAgent.Abstractions.Tenancy.Routes;
 using LouisAgent.Api.Config.Limits;
+using LouisAgent.Api.Endpoints.Routing;
 
 namespace LouisAgent.Api.Endpoints.Git.Commits;
 
@@ -15,8 +17,9 @@ internal static class GitCommitsEndpoints
         var git = new GitRunner(routes.ServiceProvider.GetRequiredService<ApiLimits>());
         var handlers = new GitCommitsHandlers(git);
 
-        routes.MapPost("/git/commits", handlers.Commit);
-        routes.MapGet("/git/commits", handlers.GetCommits);
-        routes.MapGet("/git/commits/{sha}", handlers.GetCommit);
+        var commits = routes.MapGroup("/git").WithCallers(RouteCallers.Operator);
+        commits.MapPost("/commits", handlers.Commit);
+        commits.MapGet("/commits", handlers.GetCommits);
+        commits.MapGet("/commits/{sha}", handlers.GetCommit);
     }
 }

@@ -1,3 +1,4 @@
+using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Site;
 using LouisAgent.Core.Hosting.Builder;
 using Microsoft.AspNetCore.Builder;
@@ -30,7 +31,9 @@ public static class SitePart
         Action<IServiceCollection>? pageServices = null, string? home = null)
     {
         var site = typeof(TApp).Assembly;
-        agent.Services.AddSingleton(new HostPart(HostStage.Files, stage => stage.App.MapStaticAssets()));
+        // On a group, so the route a developer's run adds for files made since it started is marked as the others are.
+        agent.Services.AddSingleton(new HostPart(HostStage.Files,
+            stage => stage.App.MapGroup("").WithAccess(RouteAccess.Open).MapStaticAssets()));
         agent.Services.AddSingleton(new HostPart(HostStage.Pages,
             stage => stage.App.MapLouisAgentSite(site, pageServices ?? (_ => { }), home: home)));
         return agent;

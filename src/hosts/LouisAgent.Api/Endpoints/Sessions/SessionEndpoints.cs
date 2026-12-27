@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Tenancy.Routes;
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Core.Hosting;
@@ -17,19 +18,23 @@ internal static class SessionEndpoints
     {
         var handlers = new SessionHandlers(host, routes.ServiceProvider.GetRequiredService<ApiLimits>());
 
-        routes.MapPost("/sessions", handlers.CreateSession);
+        // A chat is a person's or a program's, and each handler asks whose it is.
+        const RouteCallers chat = RouteCallers.Member | RouteCallers.Key;
+        routes.MapPost("/sessions", handlers.CreateSession).WithCallers(chat);
         routes.MapDelete("/sessions/operations/{operation:guid}", handlers.CancelCreate)
             .WithAccess(RouteAccess.HostKey);
-        routes.MapGet("/sessions/{id}", handlers.GetSession);
-        routes.MapGet("/sessions/{id}/work", handlers.GetSessionWork);
-        routes.MapDelete("/sessions/{id}", handlers.DeleteSession);
-        routes.MapPost("/sessions/{id}/cancel", handlers.CancelSession);
-        routes.MapPost("/sessions/{id}/messages", handlers.SendMessage);
+        routes.MapGet("/sessions/{id}", handlers.GetSession).WithCallers(chat);
+        routes.MapGet("/sessions/{id}/work", handlers.GetSessionWork).WithCallers(chat);
+        routes.MapDelete("/sessions/{id}", handlers.DeleteSession).WithCallers(chat);
+        routes.MapPost("/sessions/{id}/cancel", handlers.CancelSession).WithCallers(chat);
+        routes.MapPost("/sessions/{id}/messages", handlers.SendMessage).WithCallers(chat);
 
         var approvals = new ApprovalHandlers(host);
-        routes.MapGet("/sessions/{id}/approvals", approvals.States);
-        routes.MapPost("/sessions/{id}/approvals/continue", approvals.GoOn);
-        routes.MapPost("/sessions/{id}/approvals/{requestId}/answer", approvals.Answer);
-        routes.MapPost("/sessions/{id}/skills/{name}/decide", approvals.Decide);
+        routes.MapGet("/sessions/{id}/approvals", approvals.States).WithCallers(chat);
+        routes.MapPost("/sessions/{id}/approvals/continue", approvals.GoOn).WithCallers(chat);
+        routes.MapPost("/sessions/{id}/approvals/{requestId}/answer", approvals.Answer).WithCallers(chat);
+
+        // A skill is every chat's on this host, so whether one stays is the operator's.
+        routes.MapPost("/sessions/{id}/skills/{name}/decide", approvals.Decide).WithCallers(RouteCallers.Operator);
     }
 }

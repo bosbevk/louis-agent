@@ -183,9 +183,11 @@ product, a tenant and a person. `ITenantAccess` is how a host gets one. It is as
 tenant they chose, and answers with the scope, or with nothing when that tenant isn't theirs. The API asks it, and the
 accounts answer it ([which tenants are a person's own](LouisAgent.Accounts.md#4-the-product-and-the-tenants)), so
 neither has to know the other. `IOperatorAccess`, in `Tenancy/Operators/`, is the same kind of question about whoever
-runs the host: the API asks it before every admin route, and the accounts answer yes or no
+runs the host: the API asks it before every route of the operator's, and the accounts answer yes or no
 ([who the operator is](LouisAgent.Accounts.md#12-the-operator)). A host that registers none has no accounts, and keeps
-the admin key.
+the admin key. `RouteCallers`, in `Tenancy/Routes/`, is the mark a route carries to say who may call it, here so that
+the accounts' routes and the API's carry the same one
+([what each lets in](LouisAgent.Api.md#on-a-host-with-accounts-a-route-says-who-may-call-it)).
 
 ### 6. Where the web's other parts are
 
@@ -213,7 +215,7 @@ The place to look a file up. Paths are from `src/engine/LouisAgent.Abstractions/
 | `Tools/` | `ProcessRunner` and the script runners, `ScriptInterpreters`, `ToolEffectAttribute`, `EndsTurnAttribute` (with `Answer`, the name of the parameter that carries the person's words), `Listing/` (the workspace's walk and tree), `Processes/` (`ProcessTree`, a running program with all it started, waited for or stopped, `ProcessSession`, the group it runs in outside Windows, `OutputRead`, one of its outputs read whole, and `Messages/`, the log's line on one that may still run), `Git/` (`GitReads`, what keeps a git read to a read, and `GitSettings`, what the configuration has git run and read by itself), `Answers/` (`AnswerBeside`, `AnswerKept` and `AnswerPart`, what the person reads of an answer said beside its call) and `Outcomes/` (`EffectNotAppliedException`, what a tool throws when it changed nothing) |
 | `Prompts/` | `PromptFolder`, `PromptFileName` |
 | `Sessions/` | `TurnIdentity` |
-| `Tenancy/` | `ProductOptions`, `ProductAudience`, `ProductHosts` with its `ProductChecks`, `TenantScope`, `ITenantAccess`, `Operators/` with `IOperatorAccess`, and `Messages/` with their holes |
+| `Tenancy/` | `ProductOptions`, `ProductAudience`, `ProductHosts` with its `ProductChecks`, `TenantScope`, `ITenantAccess`, `Operators/` with `IOperatorAccess`, `Routes/` with `RouteCallers`, and `Messages/` with their holes |
 | `Drafts/` | `DraftProblem` |
 | `Sites/` | `SiteFocuses`, `ISitePlaces`, `SitePlace` |
 | `Measures/`, `Settings/`, `Pricing/` | `ByteSize`, `Duration`; `SettingBounds`, `SettingText`; `ICurrencyRates` |

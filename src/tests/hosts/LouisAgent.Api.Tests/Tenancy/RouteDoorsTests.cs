@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Claims;
+using LouisAgent.Abstractions.Tenancy.Routes;
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Endpoints.Routing;
@@ -8,11 +9,14 @@ using LouisAgent.Core.Guardrails.Auth;
 using LouisAgent.SessionStream;
 using LouisAgent.SessionStream.Wire.Replies;
 using LouisAgent.SessionStream.Wire.Requests;
+using LouisAgent.Testing.Logging;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace LouisAgent.Api.Tests.Tenancy;
 
@@ -175,16 +179,208 @@ public class RouteDoorsTests
     [Test]
     public async Task AccountsPutInByHand_WithTheVisitorsDoor_StopTheStart()
     {
-        var builder = WebApplication.CreateBuilder();
-        builder.WebHost.UseTestServer();
-        builder.Configuration["Api:ApiKey"] = Key;
-        builder.Configuration["Api:Door:Identities:0"] = Guide.Name;
-        builder.Services.AddApi(ApiTestHost.BareHost());
-        new PlayedAccounts(Ann, "acme").AddTo(builder.Services);
-        await using var app = builder.Build();
+        await using var app = BuildWithAccounts(("Api:ApiKey", Key), ("Api:Door:Identities:0", Guide.Name));
 
         Assert.That(() => app.UseLouisAgentKey(),
             Throws.InvalidOperationException.With.Message.Contains("Api:Door:Identities"));
+    }
+
+    /// <summary>
+    /// With the key check off every call is the operator's, so a host with accounts doesn't start that way, and says
+    /// which setting to give. With a key set the check is on, whatever <c>Api:Auth</c> says, and it starts.
+    /// </summary>
+    [Test]
+    public async Task AccountsWithTheKeyCheckOff_StopTheStart()
+    {
+        await using var open = BuildWithAccounts(("Api:ApiKey", ""), ("Api:Auth", "off"));
+        await using var keyed = BuildWithAccounts(("Api:ApiKey", Key), ("Api:Auth", "off"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(() => open.UseLouisAgentKey(), Throws.InvalidOperationException
+                .With.Message.Contains("has accounts").And.Message.Contains("Api:ApiKey"));
+            Assert.That(() => keyed.UseLouisAgentKey(), Throws.Nothing);
+        });
+    }
+
+    /// <summary>
+    /// Every route says who may call it, as the table below has it, and each caller gets what the mark says: let in,
+    /// told to sign in, or told of no such route in the very words of one. The operator at the customers' address is a
+    /// customer like any other.
+    /// </summary>
+    [Test]
+    public async Task EveryRoute_SaysWhoMayCallIt()
+    {
+        await using var walk = await RouteWalk.StartAsync();
+        var marks = walk.Routes.ToDictionary(ApiTestHost.DescribeRoute, RouteAccessExtensions.CallersOf);
+
+        var answers = new Dictionary<string, string>();
+        foreach (var route in walk.Routes) answers[ApiTestHost.DescribeRoute(route)] = await AskEveryoneAsync(route);
+
+        var wrong = answers.Where(answer => answer.Value != ExpectedOf(marks[answer.Key]))
+            .Select(answer => $"{answer.Key} ({marks[answer.Key]}): {answer.Value}");
+        Assert.Multiple(() =>
+        {
+            Assert.That(marks.Where(mark => mark.Value == RouteCallers.None).Select(mark => mark.Key), Is.Empty,
+                "a route says who may call it");
+            foreach (var (callers, routes) in Table)
+            {
+                Assert.That(marks.Where(mark => mark.Value == callers && !IsAdmins(mark.Key)).Select(mark => mark.Key),
+                    Is.EquivalentTo(routes), $"{callers}");
+            }
+
+            Assert.That(marks.Where(mark => IsAdmins(mark.Key)).Select(mark => mark.Value),
+                Is.Not.Empty.And.All.EqualTo(RouteCallers.Operator), "the admin's");
+
+            Assert.That(wrong, Is.Empty, "nobody, the key, Ann, Olive, Mia and Olive as a customer");
+        });
+
+        async Task<string> AskEveryoneAsync(RouteEndpoint route)
+        {
+            var said = new List<string>();
+            foreach (var caller in Everyone) said.Add(await walk.CallAsync(route, caller));
+            return string.Join(' ', said);
+        }
+    }
+
+    /// <summary>
+    /// A route nobody marked is shut to all but the operator, and stops nothing: the host starts, and its log names the
+    /// route and how to mark it.
+    /// </summary>
+    [Test]
+    public async Task ARouteThatSaysNothing_AnswersTheOperatorAlone_AndIsLogged()
+    {
+        var log = new KeptLog();
+        await using var walk = await RouteWalk.StartAsync(api => api.MapGet("/of-a-products-own", () => "hello"), log);
+        var route = walk.Routes.Single(route => ApiTestHost.ReadPattern(route).EndsWith("/of-a-products-own"));
+
+        var answers = new List<string>();
+        foreach (var caller in Everyone) answers.Add(await walk.CallAsync(route, caller));
+
+        var said = log.LinesFrom(LogLevel.Warning).Where(line => line.Contains("WithCallers")).ToList();
+        Assert.Multiple(() =>
+        {
+            Assert.That(string.Join(' ', answers), Is.EqualTo("401 401 404 in 404 404"));
+            Assert.That(said, Has.Count.EqualTo(1));
+            Assert.That(said, Has.One.Contains("GET /v1/of-a-products-own"));
+        });
+    }
+
+    /// <summary>
+    /// An operator's product answers only the operator: whoever else is in its tenant finds none of the agent's routes
+    /// there, and the operator finds them all.
+    /// </summary>
+    [Test]
+    public async Task AMember_GetsNothingInTheOperatorsProduct()
+    {
+        await using var walk = await RouteWalk.StartAsync();
+        string[] work = ["POST /v1/sessions", "GET /v1/sessions/{id}", "GET /v1/model", "GET /v1/git/status",
+            "GET /v1/workspace/file"];
+
+        var answers = new List<(string Member, string Operator)>();
+        foreach (var route in walk.Routes.Where(route => work.Contains(ApiTestHost.DescribeRoute(route))))
+            answers.Add((await walk.CallAsync(route, Mia), await walk.CallAsync(route, Olive)));
+
+        Assert.That(answers, Has.Count.EqualTo(work.Length).And.All.EqualTo((RouteWalk.NotThere, RouteWalk.In)));
+    }
+
+    /// <summary>
+    /// A chat asked for by nobody, with a made-up secret or none, is answered the same whether or not it exists: sign
+    /// in first.
+    /// </summary>
+    [TestCase(null)]
+    [TestCase("a-made-up-secret")]
+    public async Task AChatAskedForByNobody_IsToldToSignIn_WhetherOrNotItExists(string? secret)
+    {
+        await using var app = ApiTestHost.Build(Key, services: (builder, _) => PlayedTenants.AddTo(builder.Services));
+        await app.StartAsync();
+        _client.Dispose();
+        _client = app.GetTestClient();
+        _client.DefaultRequestHeaders.Host = PlayedTenants.CustomersAddress;
+        string there = (await OpenAsync(TheKey)).SessionId;
+
+        var nobody = new Caller(Secret: secret);
+        using var known = await SendAsync(HttpMethod.Get, $"/v1/sessions/{there}", nobody);
+        using var unknown = await SendAsync(HttpMethod.Get, "/v1/sessions/never-was", nobody);
+
+        Assert.That((known.StatusCode, unknown.StatusCode),
+            Is.EqualTo((HttpStatusCode.Unauthorized, HttpStatusCode.Unauthorized)));
+        Assert.That(await known.Content.ReadAsStringAsync(), Is.EqualTo(await unknown.Content.ReadAsStringAsync()));
+    }
+
+    private static readonly RouteWalk.Caller Mia = new(PlayedTenants.Mia, PlayedTenants.OperatorsAddress);
+    private static readonly RouteWalk.Caller Olive = new(PlayedTenants.Olive, PlayedTenants.OperatorsAddress);
+
+    /// <summary>
+    /// The walk's callers, in the order an answer names them: nobody, the key alone, a customer, the operator, somebody
+    /// else in the operator's tenant, and the operator at the customers' address.
+    /// </summary>
+    private static readonly RouteWalk.Caller[] Everyone =
+    [
+        new(null, PlayedTenants.CustomersAddress), new(null, PlayedTenants.CustomersAddress, WithKey: true),
+        new(PlayedTenants.Ann, PlayedTenants.CustomersAddress), Olive, Mia,
+        new(PlayedTenants.Olive, PlayedTenants.CustomersAddress)
+    ];
+
+    /// <summary>What the walk's callers get, one after the other, at a route with this mark.</summary>
+    private static string ExpectedOf(RouteCallers callers) => callers switch
+    {
+        RouteCallers.Anyone => "in in in in in in",
+        RouteCallers.SignedIn | RouteCallers.Key => "401 in in in in in",
+        RouteCallers.Member | RouteCallers.Key => "401 in in in 404 in",
+        RouteCallers.Member => "401 401 in in 404 in",
+        RouteCallers.Operator | RouteCallers.Key => "401 in 404 in 404 404",
+        RouteCallers.Key => "401 in 404 404 404 404",
+        _ => "401 401 404 in 404 404"
+    };
+
+    /// <summary>Whether a route, as its method and its path, is one of the admin's.</summary>
+    private static bool IsAdmins(string route) => route.Contains(" /v1/admin/");
+
+    /// <summary>Who may call each route, the admin's aside, which are all the operator's.</summary>
+    private static readonly Dictionary<RouteCallers, string[]> Table = new()
+    {
+        [RouteCallers.Anyone] =
+        [
+            "GET /health", "GET /v1/feeds", "GET /v1/feeds/{name}", "GET /v1/feeds/{name}/{id}", "GET /v1/limits",
+            "GET /v1/prices", "GET /v1/rates", "GET /v1/rates/display"
+        ],
+        [RouteCallers.SignedIn | RouteCallers.Key] = ["ANY /v1/{**path}"],
+        [RouteCallers.Member | RouteCallers.Key] =
+        [
+            "POST /v1/sessions", "GET /v1/sessions/{id}", "DELETE /v1/sessions/{id}", "GET /v1/sessions/{id}/work",
+            "POST /v1/sessions/{id}/cancel", "POST /v1/sessions/{id}/messages", "GET /v1/sessions/{id}/approvals",
+            "POST /v1/sessions/{id}/approvals/continue", "POST /v1/sessions/{id}/approvals/{requestId}/answer",
+            "GET /v1/sessions/{id}/budget", "GET /v1/sessions/{id}/budget/ask",
+            "POST /v1/sessions/{id}/budget/ask/go-on"
+        ],
+        [RouteCallers.Member] = ["GET /v1/model", "GET /v1/roles", "GET /v1/toolsets"],
+        [RouteCallers.Operator] =
+        [
+            "GET /v1/llm-profiles", "POST /v1/sessions/{id}/skills/{name}/decide", "GET /v1/workspace/entries",
+            "GET /v1/workspace/file", "GET /v1/git/status", "GET /v1/git/diff", "POST /v1/git/stage",
+            "POST /v1/git/unstage", "POST /v1/git/discard", "GET /v1/git/commits", "POST /v1/git/commits",
+            "GET /v1/git/commits/{sha}", "GET /v1/git/branches", "GET /v1/git/branches/{**name}",
+            "DELETE /v1/git/branches/{**name}", "POST /v1/git/merge"
+        ],
+        [RouteCallers.Operator | RouteCallers.Key] = ["GET /v1/identities"],
+        [RouteCallers.Key] =
+        [
+            "DELETE /v1/sessions/operations/{operation:guid}", "GET /v1/skills", "GET /v1/skills/drafts",
+            "GET /v1/skills/drafts/{name}", "GET /v1/skills/{name}/snapshot", "POST /v1/skills/drafts",
+            "POST /v1/skills/drafts/{name}/decide", "POST /v1/skills/reload", "POST /v1/skills/seed"
+        ]
+    };
+
+    /// <summary>The API with its accounts put in by hand and these settings, not yet past the key check.</summary>
+    private static WebApplication BuildWithAccounts(params (string Key, string Value)[] settings)
+    {
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseTestServer();
+        foreach (var (key, value) in settings) builder.Configuration[key] = value;
+        builder.Services.AddApi(ApiTestHost.BareHost());
+        new PlayedAccounts(Ann, "acme").AddTo(builder.Services);
+        return builder.Build();
     }
 
     /// <summary>A chat to open, as an identity when one is named.</summary>

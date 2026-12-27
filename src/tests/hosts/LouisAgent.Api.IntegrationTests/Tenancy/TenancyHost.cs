@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Tenancy.Routes;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Accounts;
 using LouisAgent.Accounts.Config;
@@ -86,6 +87,11 @@ internal sealed class TenancyHost : IAsyncDisposable
     private static string SharedKeysFolder { get; } = RunFolder.Make("api-test-keys-");
 
     /// <summary>
+    /// An empty folder every host here works in, so a call that comes through to a file or a git route finds nothing.
+    /// </summary>
+    private static string SharedWorkspace { get; } = RunFolder.Make("api-test-workspace-");
+
+    /// <summary>
     /// Starts the API on this database, whose first product may have a tenant that new accounts join. A test about
     /// the sign-in keys names their folder, and the user what the agent starts runs as. One about the operator names
     /// who that is, which brings their product along, and may keep the host's log and stand before its database.
@@ -101,7 +107,7 @@ internal sealed class TenancyHost : IAsyncDisposable
             SignInKeysDirectory = keysFolder ?? SharedKeysFolder,
             Operators = operators ?? []
         };
-        var app = ApiTestHost.Build(apiKey: ApiKey, adminKey: AdminKey,
+        var app = ApiTestHost.Build(apiKey: ApiKey, adminKey: AdminKey, workspaceRoot: SharedWorkspace,
             services: (builder, _) =>
             {
                 AddAccounts(builder, accounts, openTenant, clock);
@@ -111,7 +117,7 @@ internal sealed class TenancyHost : IAsyncDisposable
                     builder.Services.ConfigureDbContext<AccountsDbContext>(db => db.AddInterceptors(between));
             },
             beforeTheGate: gate => ((WebApplication)gate).UseLouisAgentAccounts(runner ?? ChildAccount.Host),
-            routes: api => api.MapGet("/scope", DescribeScope));
+            routes: api => api.MapGet("/scope", DescribeScope).WithCallers(RouteCallers.Member | RouteCallers.Key));
         app.MapLouisAgentAccounts();
         ScriptedProvider.Map(app);
         await app.StartAsync();

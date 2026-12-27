@@ -1,12 +1,10 @@
 using LouisAgent.Abstractions.Messages;
-using LouisAgent.Abstractions.Tenancy;
 using LouisAgent.Abstractions.Tenancy.Operators;
-using LouisAgent.Accounts.Contracts;
 using LouisAgent.Api.Admin;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Endpoints.Routing;
+using LouisAgent.Api.Endpoints.Routing.Doors;
 using LouisAgent.Api.Messages;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace LouisAgent.Api.Endpoints.Admin;
@@ -25,8 +23,9 @@ internal sealed class AdminDoor(string? adminKey)
     /// <summary>Lets the call through to its route, or answers it with why not.</summary>
     public async Task GuardAsync(HttpContext context, RequestDelegate route)
     {
-        var refusal = context.RequestServices.GetService<IOperatorAccess>() is { } operators
-            ? await FindRefusalOfPersonAsync(context, operators)
+        bool knowsTheOperator = context.RequestServices.GetService<IOperatorAccess>() is not null;
+        var refusal = knowsTheOperator
+            ? await FindRefusalOfPersonAsync(context)
             : FindRefusalOfKey(context.Request);
         if (refusal is null) await route(context);
         else await refusal.ExecuteAsync(context);
@@ -36,17 +35,12 @@ internal sealed class AdminDoor(string? adminKey)
     /// The refusal of whoever is signed in; none when they are the operator here. A call with nobody signed in is
     /// unauthorized, and everybody else is answered as on a route that isn't there.
     /// </summary>
-    private static async Task<JsonHttpResult<ApiError>?> FindRefusalOfPersonAsync(HttpContext context,
-        IOperatorAccess operators)
+    private static async Task<JsonHttpResult<ApiError>?> FindRefusalOfPersonAsync(HttpContext context)
     {
         if (!AgentKeyGate.CookieCounts(context))
             return ApiErrors.Unauthorized(MessageText.Format(ApiUserText.InvalidApiKey));
 
-        // The second step comes from the sign-in's own sealed notes, and the accounts say what it is worth.
-        string? product = context.RequestServices.GetService<ProductHosts>()?.ProductOf(context.Request.Host.Value);
-        var signIn = context.Features.Get<IAuthenticateResultFeature>()?.AuthenticateResult;
-        string? secondStep = signIn?.Properties?.GetString(SignInNotes.SecondStep);
-        bool isOperator = product is not null && await operators.IsOperatorAsync(product, context.User, secondStep);
+        bool isOperator = await OperatorSignIn.IsOperatorAsync(context);
         return isOperator ? null : AgentKeyGate.UnknownRoute(context.Request);
     }
 

@@ -1,4 +1,6 @@
+using LouisAgent.Abstractions.Tenancy.Routes;
 using LouisAgent.Api.Config.Limits;
+using LouisAgent.Api.Endpoints.Routing;
 
 namespace LouisAgent.Api.Endpoints.Git.Changes;
 
@@ -16,10 +18,11 @@ internal static class GitChangesEndpoints
         var git = new GitRunner(routes.ServiceProvider.GetRequiredService<ApiLimits>());
         var handlers = new GitChangesHandlers(git);
 
-        routes.MapGet("/git/status", handlers.GetStatus);
-        routes.MapGet("/git/diff", handlers.GetDiff);
-        routes.MapPost("/git/stage", handlers.Stage);
-        routes.MapPost("/git/unstage", handlers.Unstage);
-        routes.MapPost("/git/discard", handlers.Discard);
+        var changes = routes.MapGroup("/git").WithCallers(RouteCallers.Operator);
+        changes.MapGet("/status", handlers.GetStatus);
+        changes.MapGet("/diff", handlers.GetDiff);
+        changes.MapPost("/stage", handlers.Stage);
+        changes.MapPost("/unstage", handlers.Unstage);
+        changes.MapPost("/discard", handlers.Discard);
     }
 }
