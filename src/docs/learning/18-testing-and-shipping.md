@@ -2549,6 +2549,44 @@ so the change that failed is on `main` and not on the sites. It stays that way u
 press *Run workflow*, which releases `main` as it is now. Press that button rather than running the old run again. A run
 keeps the commit it started with, so running it after later releases puts older code online, which is a rollback.
 
+## Deleting what can't be brought back (CL106, 2026-12-27)
+
+Every release stores a new image of each website, and nothing took an old one away. CL106 adds the taking away. It is
+a small script and a workflow, and most of the thought went into one fact: a deleted image is gone. As this is written
+the clean-up is switched off and has deleted nothing. It was tested against a stand-in for Azure's command line, not
+against the real registry.
+
+**Check a list, then carry out that list.** A tempting script walks through the registry and deletes each old thing as
+it finds it. Then nobody can say beforehand what will go. Ours writes the whole list first, what stays and why, and
+what would go, each by its digest, the fingerprint of the image. You can read it before you switch deleting on. Just
+before deleting, the script works the list out a second time, to catch somebody who went back to a version or locked
+one meanwhile. It never deletes from that second list, only from the first. So what was checked and what is done are
+the same thing, much as your approval of an agent's tool call holds for that exact call and no other.
+
+**One small function trusts nobody.** The sign-in that runs the clean-up is the release's own, and it may delete
+anything in the registry, which holds images that aren't the websites'. Azure won't stop a mistake, so the code has to.
+All the deleting goes through `Remove-Manifest`, a few lines long. It checks that the repository is one in the
+script's own table of apps, and that the digest is a whole one, even though its only caller got both right. It also
+uses a command that can delete one manifest and nothing bigger. A check is worth most where it is short enough to read
+in one look and there is no way round it.
+
+**When in doubt, do nothing.** Deleting too little costs a few cents and another day. Deleting too much costs an image
+you wanted. So every answer the script can't fully trust ends the run with nothing deleted: no answer, an empty one,
+two lists that don't name the same versions, a part that isn't listed. The next release tries again. One gap is left.
+If both lists dropped the same version, they would still agree, and its parts would look like leftovers.
+
+**The half list that looked whole.** The trap was found on the way. Give PowerShell 7's `ConvertFrom-Json` a list that
+breaks off after an item, such as `[{name:1},{name:2},`, and it hands you two items and no error. Windows PowerShell
+refuses the same text. While a release goes out two versions are online, so an answer cut short could name only one of
+them. The other was then missing from a list that looked complete, and nothing protected it. The script now reads each
+answer with a strict JSON reader first, which refuses half a document. The lesson is to test the reading itself with
+broken input. A parser that forgives is kind to a person and dangerous in front of a delete.
+
+**Clearing up is no part of shipping.** The clean-up could have been three more lines at the end of the release. Then
+a refused deletion would turn a good release red, and you would learn to ignore red. It has a workflow and a queue of
+its own instead, so it starts after a release that worked and can't fail or slow one. Work that may fail doesn't
+belong inside work that mustn't.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plans](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL15-engine-identities-packs.md), [CL19](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL19-config-by-place.md) · [Deploying to Azure](../guides/deploy-the-sites.md) ·
 [Write and run tests](../guides/write-tests.md) · [ADR 0027](../adr/0027-engine-identities-and-packs.md) · [ADR 0066](../../../demos/louis-agent/docs/adr/0066-the-site-is-static-razor.md) · [The site, now the app's](../../../demos/louis-agent/docs/projects/LouisAgent.CodeReview.md)

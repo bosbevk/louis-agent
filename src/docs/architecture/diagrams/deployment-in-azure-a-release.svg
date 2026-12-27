@@ -268,7 +268,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
     <tspan class="note-rest">framework's site; each release makes its app's folders, builds</tspan>
   </text>
   <text class="notes" x="38" y="1198">
-    <tspan class="note-rest">its image in the registry and updates the app as its next</tspan>
+    <tspan class="note-rest">its image on the runner and updates the app as its next</tspan>
   </text>
   <text class="notes" x="38" y="1215">
     <tspan class="note-rest">revision.</tspan>

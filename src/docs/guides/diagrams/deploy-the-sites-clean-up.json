@@ -1,0 +1,24 @@
+{
+  "kind": "flow",
+  "type": "activity",
+  "title": "Clearing old images away",
+  "caption": "What happens after a release, and what each value of IMAGES_CLEAN_UP allows.",
+  "flow": {
+    "nodes": [
+      { "id": "start", "shape": "terminal", "icon": "clock", "tone": "blue", "label": "A merge's release succeeded\nor Run workflow" },
+      { "id": "switch", "shape": "decision", "icon": "settings", "tone": "violet", "label": "IMAGES_CLEAN_UP?" },
+      { "id": "nothing", "shape": "terminal", "icon": "checks", "tone": "blue", "label": "empty, or anything else\nAzure is asked nothing" },
+      { "id": "list", "icon": "file", "tone": "green", "label": "list what stays\nand what would go" },
+      { "id": "again", "icon": "search", "tone": "green", "label": "on delete: work the list\nout once more" },
+      { "id": "delete", "icon": "stack", "tone": "red", "label": "delete exactly\nwhat was listed" }
+    ],
+    "edges": [
+      { "from": "start", "to": "switch" },
+      { "from": "switch", "to": "nothing", "word": "else" },
+      { "from": "switch", "to": "list", "word": "list or delete" },
+      { "from": "list", "to": "again", "word": "delete" },
+      { "from": "again", "to": "delete", "word": "still right" }
+    ],
+    "direction": "down"
+  }
+}
