@@ -1,0 +1,7 @@
+@use "web/tools/list-row";
+
+/* Clear the button's own border before drawing the row's dividing line. */
+.row-link {
+    border: 0;
+    @include list-row.row();
+}

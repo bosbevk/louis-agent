@@ -1,0 +1,15 @@
+@* One button for the whole row. Its two lines name the action together. *@
+<button type="button" class="row-link d-flex gap-3 align-items-start w-100 text-start bg-transparent"
+        data-part="@Part" aria-label="@Label" disabled="@Disabled" @onclick="PressAsync">
+    <span class="row-link-body d-flex flex-column flex-grow-1">
+        <span class="row-link-heading">@Heading</span>
+        @if (!string.IsNullOrEmpty(SecondLine))
+        {
+            <span>@SecondLine</span>
+        }
+    </span>
+    @if (End is not null)
+    {
+        <span class="row-link-end">@End</span>
+    }
+</button>

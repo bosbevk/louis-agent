@@ -1574,8 +1574,11 @@ The rest follow the same idea, a shape a page repeats drawn once. Words in runni
 a piece of a line or a block named by its part so a test finds what it holds, with no look of their own. A link
 is `Links/`'s `PlainLink`, `ChipLink`, `Breadcrumbs` or `TurnLinks`, and a button that stays on the page is
 `Actions/Buttons/`'s `PressButton`, drawn by the same `ButtonKind` as `LinkButton`, both asking `ButtonKinds` for
-its classes. A row in a list is `Rows/`'s `RowLink`, `SignedRow` or `ToneText`, words in the colour of what they
-mean, a status a screen reader reads out when asked. A check that met or missed is `Checks/`'s `CheckLine`, its tick in the framework's green
+its classes. In `Rows/`, `RowLink` makes the whole row a link and `RowButton` makes it a button. They share their
+look. A screen reader reads the button's heading and its optional second line together. A page can put a figure at
+the end, name the row with `Part`, and disable it. A press calls `OnClick` once while the button is enabled.
+The same folder holds `SignedRow` and `ToneText`, words in the colour of what they mean, a status a screen reader
+reads out when asked. A check that met or missed is `Checks/`'s `CheckLine`, its tick in the framework's green
 (`--web-ok`) and its cross in the red (`--bs-danger`), never Bootstrap's success, which is a visitor's messages. A
 choice of a few is `Switches/`'s `ChoicePills` or `LinkSwitch`, and a field takes any values (`ChoiceField`), an
 enum's members by default. A workspace tool draws with `Workspace/` (`SplitView`, `FileView`, `CodeView`,

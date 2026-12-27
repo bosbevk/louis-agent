@@ -1,0 +1,17 @@
+@use "surface";
+
+/* A whole row to press or follow. Long names can break anywhere, leaving room for the figure at the end. */
+@mixin row() {
+    padding: 14px 8px;
+    min-height: 52px;
+    @include surface.rule(bottom);
+    color: var(--bs-body-color);
+    text-decoration: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+
+    &:last-child { border-bottom: 0; }
+    &-body { gap: 2px; min-width: 0; }
+    &-heading { font-weight: 600; }
+    &:hover:not(:disabled) .row-link-body > :first-child { text-decoration: underline; }
+}
