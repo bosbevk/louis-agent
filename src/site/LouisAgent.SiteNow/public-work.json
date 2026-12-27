@@ -82,6 +82,14 @@
     "Detail": "This is a security fix in how our git tools show changes to files that hold passwords or keys. Such a file is listed, and its content is not shown. A product built on our packages should update all the LouisAgent packages it uses."
   },
   {
+    "Id": "FX452",
+    "Name": "FX452 · A chat is free as soon as an answer fails",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-27",
+    "Detail": "When an answer failed before its first word, a message sent straight after could be refused as if the chat was still busy. Now the chat is free before you see the error."
+  },
+  {
     "Id": "FX446",
     "Name": "FX446 · A chat has an end, and stopped answers count",
     "Status": "Done",

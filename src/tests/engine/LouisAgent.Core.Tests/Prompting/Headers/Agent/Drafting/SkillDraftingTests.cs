@@ -36,9 +36,13 @@ public class SkillDraftingTests
 
     private string _skills = "";
 
-    /// <summary>A skills folder of its own for each test.</summary>
+    /// <summary>Each test starts with its own skills folder and no script runs.</summary>
     [SetUp]
-    public void MakeTheSkillsFolder() => _skills = Directory.CreateTempSubdirectory("skill-drafting-").FullName;
+    public void SetUp()
+    {
+        _runs = 0;
+        _skills = Directory.CreateTempSubdirectory("skill-drafting-").FullName;
+    }
 
     /// <summary>The folder goes with the test.</summary>
     [TearDown]

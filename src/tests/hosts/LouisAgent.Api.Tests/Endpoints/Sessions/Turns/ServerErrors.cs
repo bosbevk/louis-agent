@@ -9,8 +9,11 @@ namespace LouisAgent.Api.Tests.Endpoints.Sessions.Turns;
 /// <summary>A turn that breaks after it began and before it streams, and the 500 a real server answers it with.</summary>
 internal static class ServerErrors
 {
-    /// <summary>Answers what a route throws with a 500; the test server hands it to the caller instead.</summary>
-    public static void AnswerAThrow(IApplicationBuilder app) =>
+    /// <summary>
+    /// Answers what a route throws with a 500, which the test server would hand to the caller instead. With a task, the
+    /// caller has the 500 at once, while the server isn't finished with the request until the task is done.
+    /// </summary>
+    public static void AnswerAThrow(IApplicationBuilder app, Task? finished) =>
         app.Use(async (context, next) =>
         {
             try
@@ -20,6 +23,9 @@ internal static class ServerErrors
             catch (Exception) when (!context.Response.HasStarted)
             {
                 context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                // Runs once the caller has the 500, before everything the route hung on the response: ASP.NET Core
+                // takes the last one hung first.
+                context.Response.OnCompleted(() => finished ?? Task.CompletedTask);
             }
         });
 

@@ -134,12 +134,8 @@ catch (HttpRequestException ex)
     Warn(OrchestratorLogMessage.LouisAgentUnreachable, unreachable);
 }
 
-using var stop = new CancellationTokenSource();
-Console.CancelKeyPress += (_, e) =>
-{
-    e.Cancel = true;
-    stop.Cancel();
-};
+await using var watch = new WatchCancellation();
+var stop = watch.Token;
 
 while (!stop.IsCancellationRequested)
 {
@@ -172,9 +168,9 @@ while (!stop.IsCancellationRequested)
         IReadOnlyList<UsageRecord>? TriageUsage() => engine.RecordsUsage ? triage.Records : null;
         try
         {
-            answer = await engine.ProcessPromptAsync(engine.StartConversation(), TriagePrompt(error), stop.Token);
+            answer = await engine.ProcessPromptAsync(engine.StartConversation(), TriagePrompt(error), stop);
         }
-        catch (Exception ex) when (Stopping.ByUser(ex, stop.Token))
+        catch (Exception ex) when (Stopping.ByUser(ex, stop))
         {
             break;
         }
@@ -223,7 +219,7 @@ while (!stop.IsCancellationRequested)
     if (options.Once) break;
     try
     {
-        await Task.Delay(options.PollInterval, stop.Token);
+        await Task.Delay(options.PollInterval, stop);
     }
     catch (OperationCanceledException)
     {

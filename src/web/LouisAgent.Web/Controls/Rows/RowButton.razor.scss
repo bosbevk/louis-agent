@@ -1,0 +1,17 @@
+@use "web/tools/list-row";
+
+/* The shared row on a button, whose own border is cleared first. It is at least 52px high, and a name with no space
+   in it breaks rather than run past the row. */
+.row-link {
+    border: 0;
+    min-height: 52px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    @include list-row.row();
+
+    /* The end never gives way to a long name, and never takes more than half the row. */
+    &-end { max-width: 50%; }
+
+    /* A row that waits says why, so it keeps its full strength in the quiet words, where a button would fade. */
+    &:disabled { opacity: 1; color: var(--bs-secondary-color); }
+}
