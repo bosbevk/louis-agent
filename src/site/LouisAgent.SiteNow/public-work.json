@@ -63,7 +63,7 @@
     "Status": "In progress",
     "Kind": "Cleanup",
     "Phase": "Now",
-    "Detail": "Each time a website of ours is updated, a packed copy of that version is stored, and nothing ever took an old one away. We are building a tidy-up that keeps the version you see and the ten newest besides it, so we can always go back. It can now make the list of what would go and delete it, but nothing runs it by itself yet, so nothing has been deleted."
+    "Detail": "Each time a website of ours is updated, a packed copy of that version is stored, and nothing ever took an old one away. We are building a tidy-up that keeps the version you see and the ten newest besides it, so we can always go back. It is built and set to run after each update of the websites, but it is switched off, so it has deleted nothing."
   },
   {
     "Id": "CL107",

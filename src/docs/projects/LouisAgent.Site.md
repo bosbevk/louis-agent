@@ -108,7 +108,7 @@ The script that releases it, `deploy.ps1`, sits beside that yaml and releases th
 at a time. A merge runs it through `.github/workflows/deploy-sites.yml`, unless all the merge changed is under
 `.claude/`, which no image holds. A change to the docs does release, since the guide answers from the copy in the
 image, and the workflow's *Run workflow* button releases at any time. The tests in the site's `Deploy/` folder hold
-the script, both apps' yaml and the workflow. The how-to is [Deploy the sites](../guides/deploy-the-sites.md).
+the script, both apps' yaml and the workflows. The how-to is [Deploy the sites](../guides/deploy-the-sites.md).
 
 Every release leaves its image in the registry, so there is always an older version to go back to. `deploy.ps1 images`
 prints which of a site's images would stay if the old ones were cleared away, and which would go. The version online
@@ -131,6 +131,11 @@ and that the digest, the fingerprint that names one image, is a whole one. The c
 never a whole repository. It is in `images.ps1` beside the script, with the functions that make the list, and the
 script loads that file for this verb alone, so no release rests on it. `ImagesVerbTests` holds the list and
 `ImagesDeletionTests` the deleting, both against a stand-in for Azure's command line.
+
+After a merge's release has succeeded, and from its own *Run workflow* button on `main`,
+`.github/workflows/clean-up-images.yml` runs that verb for both sites, in a run of its own so that a release never
+waits for it or fails with it. It is off until the repository variable `IMAGES_CLEAN_UP` says `list`, which prints the
+lists into the run's summary, or `delete`, which deletes them too.
 
 ### 5. What the site is made of
 
