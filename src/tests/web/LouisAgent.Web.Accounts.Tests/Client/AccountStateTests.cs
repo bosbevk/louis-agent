@@ -81,4 +81,14 @@ public class AccountStateTests
             Assert.That(CookieAuthenticationStateProvider.PrincipalOf(null).Identity!.IsAuthenticated, Is.False);
         });
     }
+
+    /// <summary>Someone in no tenant is signed in, and has no claim that names one.</summary>
+    [Test]
+    public void ThePrincipal_OfSomeoneInNoTenant_NamesNone()
+    {
+        var principal = CookieAuthenticationStateProvider.PrincipalOf(Ann with { TenantId = null });
+
+        Assert.That(principal.Identity!.IsAuthenticated, Is.True);
+        Assert.That(principal.FindFirst(AccountClaims.Tenant), Is.Null);
+    }
 }

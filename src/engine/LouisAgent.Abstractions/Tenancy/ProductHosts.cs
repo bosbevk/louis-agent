@@ -11,9 +11,19 @@ public sealed class ProductHosts
     private const string Www = "www.";
 
     /// <summary>Each listed address, tidied, with its product's id.</summary>
-    private readonly IReadOnlyDictionary<string, string> _products;
+    private readonly IReadOnlyDictionary<string, string> _addresses;
 
-    private ProductHosts(IReadOnlyDictionary<string, string> products) => _products = products;
+    private ProductHosts(IReadOnlyDictionary<string, ProductOptions> products,
+        IReadOnlyDictionary<string, string> addresses)
+    {
+        Products = products;
+        _addresses = addresses;
+    }
+
+    /// <summary>
+    /// The products the settings name, each by its id, so whoever looked an address up can read what its product says.
+    /// </summary>
+    public IReadOnlyDictionary<string, ProductOptions> Products { get; }
 
     /// <summary>
     /// The lookup over the products the settings name; settings that can't be right throw, each problem by its key.
@@ -25,14 +35,15 @@ public sealed class ProductHosts
         if (problems.Count > 0) throw new InvalidOperationException(string.Join(Environment.NewLine, problems));
 
         var listed = named.SelectMany(product => product.Value.Hosts.Select(host => (Host: Tidy(host), product.Key)));
-        return new ProductHosts(listed.Distinct().ToDictionary(entry => entry.Host, entry => entry.Key));
+        var addresses = listed.Distinct().ToDictionary(entry => entry.Host, entry => entry.Key);
+        return new ProductHosts(named, addresses);
     }
 
     /// <summary>Whether no product is named at all.</summary>
-    public bool IsEmpty => _products.Count == 0;
+    public bool IsEmpty => _addresses.Count == 0;
 
     /// <summary>The id of the product at this address; none for an address on no product's list.</summary>
-    public string? ProductOf(string? host) => _products.GetValueOrDefault(Tidy(host));
+    public string? ProductOf(string? host) => _addresses.GetValueOrDefault(Tidy(host));
 
     /// <summary>Whether the address opens nothing: a product is named, and none lists this one.</summary>
     public bool Refuses(string? host) => !IsEmpty && ProductOf(host) is null;

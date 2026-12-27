@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Accounts.Messages.Holes.Config;
+using LouisAgent.Accounts.Messages.Holes.Store;
 
 namespace LouisAgent.Accounts.Messages;
 
@@ -8,14 +9,28 @@ namespace LouisAgent.Accounts.Messages;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0009-message-text-as-enum-templates.md">ADR 0009: message text as enum templates</seealso>
 public enum AccountErrorMessage
 {
-    [Description("An account needs a tenant: nothing runs without one.")]
-    TenantRequired,
-
-    [Description("The request's tenant isn't set: UseTenant must run before the account routes and the store.")]
-    TenantNotResolved,
+    [Description("""
+                 The request's product isn't set: an account is made only at an address a product lists, and UseCurrentProduct must run before the account routes and the store.
+                 """)]
+    ProductNotResolved,
 
     [Description("""
-                 Call UseLouisAgentAccounts before MapLouisAgentAccounts: a route without the tenant and the sign-in middleware would land in no tenant at all, so the routes won't map without them.
+                 {Count} accounts share an email or a user name with another, and from this version each may stand once, so the accounts' database wasn't upgraded and nothing in it was changed. The earlier version still runs on it: give each its own there, then start this one again. By their ids they are: {Ids}
+                 """)]
+    [Holes(typeof(AccountsDoubledHoles))]
+    AccountsDoubled,
+
+    [Description("""
+                 The accounts' database can't go back to one tenant for each account: the way back is the copy taken before the upgrade.
+                 """)]
+    NoWayBack,
+
+    [Description("The accounts' database holds '{Text}', which names no {Choice}.")]
+    [Holes(typeof(ChoiceUnknownHoles))]
+    ChoiceUnknown,
+
+    [Description("""
+                 Call UseLouisAgentAccounts before MapLouisAgentAccounts: a route without the middleware would know neither the product nor the person, so the routes won't map without it.
                  """)]
     UseBeforeMap,
 
@@ -26,10 +41,6 @@ public enum AccountErrorMessage
     [Description("Accounts:{Provider} needs both its ClientId and its ClientSecret, or neither.")]
     [Holes(typeof(ProviderHalfSetHoles))]
     ProviderHalfSet,
-
-    [Description("Accounts:DefaultTenant '{Tenant}' must be lower-case letters, digits and dashes.")]
-    [Holes(typeof(TenantNotPlainHoles))]
-    TenantNotPlain,
 
     [Description("""
                  Accounts are on, so Products must name at least one product: the addresses it is reached at, and whom it is for.

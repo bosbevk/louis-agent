@@ -1,27 +1,28 @@
 # LouisAgent.Accounts — design
 
-> **Explanation.** How the framework's accounts work: who a person is to a site, which tenant they belong to, how they
+> **Explanation.** How the framework's accounts work: who a person is to a site, which tenants they belong to, how they
 > sign in and what the browser app reads. **Elsewhere:** why in [ADR 0087](../adr/0087-identity-is-the-identity-server.md)
-> and [ADR 0088](../adr/0088-a-tenant-on-every-account.md); how to change the web in [Change the web](../guides/change-the-web.md).
+> and [ADR 0147](../adr/0147-one-account-many-tenants-the-host-names-the-product.md); how to change the web in [Change the web](../guides/change-the-web.md).
 > **Kind:** host (a library, ASP.NET Core Identity) · **Path:** `src/hosts/LouisAgent.Accounts/`
 > **Also shows:** `component`
 
-![Accounts, and their parts: ASP.NET Core Identity, our routes beside it, and the tenant](diagrams/LouisAgent.Accounts.svg)
+![Accounts, and their parts: ASP.NET Core Identity, our routes beside it, and the tenants](diagrams/LouisAgent.Accounts.svg)
 
 ## Purpose
 
 Puls's chat spends the API key, so a public site needs to know who's asking. `LouisAgent.Accounts` is the
 framework's answer: sign-in, registration and a profile, on ASP.NET Core Identity.
 
-Every account has a **tenant** from day one. A tenant is whose site the account belongs to. So the public site is one
-tenant, and a company on a business site is just another row, not another deployment.
+A person has one account, whichever of the host's products they come to. What they work in is a **tenant**: a
+household, a company, or whoever runs the host. A person can belong to several, and each time that is a row, a
+**membership**, not another account. A second company is just another row too, not another deployment.
 
 A demo's program calls three methods beside the API's, and the framework's web draws the pages.
 `LouisAgent.Accounts.Contracts` holds the records the browser reads and sends, just as `LouisAgent.Api.Contracts`
 does for the API. Three programs turn accounts on today: Puls's API, the coding agent's API and the starter's API.
 
 The rest of this doc starts with the three calls a program makes, then follows a person through Identity's routes and
-ours, the cookie, the tenant, the agent's key gate, confirming an email, the three ways to sign in that aren't a
+ours, the cookie, the product and the tenants, the agent's key gate, confirming an email, the three ways to sign in that aren't a
 password, mail and storage. It ends with the files, the settings and the tests, to look things up.
 
 *Decided in:* F61.2, [ADR 0045](../adr/0045-typed-answers-and-a-shared-contract.md).
@@ -34,8 +35,8 @@ which references no engine, and the API, whose stages it runs in. It does what t
 place:
 
 ```csharp
-services.AddAccounts(options);   // while AddLouisAgent runs: Identity, the tenant, the cookie, the database
-app.UseLouisAgentAccounts();     // the who-you-are stage: migrate, then the tenant, who the cookie says, what they may do
+services.AddAccounts(options);   // while AddLouisAgent runs: Identity, the product, the cookie, the database
+app.UseLouisAgentAccounts();     // the who-you-are stage: migrate, then the product, who the cookie says, what they may do
 app.MapLouisAgentAccounts();     // the routes stage: /account/*, Identity's routes and ours
 ```
 
@@ -72,19 +73,33 @@ sign-in providers this instance has keys for. The whole table is pinned in `Acco
 The cookie (`Config/AccountCookies`) is HttpOnly, SameSite Lax, secure wherever the request is, and lasts 14 days,
 sliding. A call without it gets a 401, never a redirect.
 
-### 4. The tenant
+### 4. The product and the tenants
 
-The tenant comes from the site's address. `Tenants/TenantHost` tidies the host, as a product's address is tidied:
-lower case, no port, no `www.`.
-`HostTenantResolver` finds the row that owns that host, or falls back to `Accounts:DefaultTenant`. `UseTenant` fills the
-request's `CurrentTenant`. Then `Store/AccountUserStore` looks a person up within that tenant, and stamps it on any new
-account. The store refuses to work without a tenant.
+The address a request came to names the product, and nothing more. It says what somebody asks for, never whose data
+they may read. `Products/CurrentProductMiddleware` looks the address up among the host's products and fills in the
+request's `CurrentProduct`, before any account route runs.
 
-The cookie carries the tenant too (`Users/AccountClaimsFactory`; the claim's name is in the contracts'
-`AccountClaims`). So when the API opens a session, it reads who opened it, and where, from the cookie alone
+Finding a person doesn't depend on it. An email and a user name each stand once in the whole table, so the same person
+signs in at every product with the same account.
+
+*Making* an account does. A product may name an open tenant, `Products:{product}:OpenTenant`, and then
+`Store/AccountUserStore` puts everybody who registers there in it, as a member. Think of a public site, where anybody
+may walk in. The account and its membership go to the database in one save, so there is never an account that was
+meant to be in a tenant and isn't. A product that names no open tenant takes a new account into none. And an account
+made with no product known is refused.
+
+A membership (`Tenants/Membership`) says this person belongs to this tenant, as an `owner` or as a `member`. It goes
+when the account goes. The other way round is refused: a tenant that has people or products can't be deleted from under
+them. A tenant (`Users/Tenant`) has an id, a name, and a state, `active` or `paused`. `Tenants/TenantProduct` is a row
+for a product a tenant has: since when, and until when once it's taken away. These two are only kept so far. Nothing
+fills in a tenant's products yet, and nothing asks whether a tenant is paused.
+
+The cookie carries the person's tenant (`Users/AccountClaimsFactory`; the claim's name is in the contracts'
+`AccountClaims`) when they are in exactly one. Someone in none, or in several, is signed in without one, since nobody
+has said which. So when the API opens a session, it reads who opened it, and where, from the cookie alone
 (`SessionOpener`), never from the request's body.
 
-*Decided in:* [ADR 0088](../adr/0088-a-tenant-on-every-account.md).
+*Decided in:* [ADR 0147](../adr/0147-one-account-many-tenants-the-host-names-the-product.md).
 
 ### 5. A signed-in person gets past the agent's key gate
 
@@ -117,10 +132,11 @@ one answers by its own rule, `FindProvedEmail`. Google speaks for a Gmail addres
 Google Workspace that it marks as verified. LinkedIn proves an email only when it says it verified it, and it may
 leave that out. Microsoft says the email it gives isn't guaranteed, so a sign-in through it proves none.
 
-With a proved email that has no account yet, the person gets one in the current tenant, confirmed, with the name the
-provider gives them. The account and its login are written in one save, so there's never one without the other. When the
-database refuses that save, nothing is kept and the person goes back to the sign-in page. That happens when the same new
-person's sign-in arrives twice at once: the first makes the account, and the next try finds it.
+With a proved email that has no account yet, the person gets one, confirmed, with the name the provider gives them, in
+the product's open tenant when it names one. The account, its membership and its login are written in one save, so
+there's never one without the other. When the database refuses that save, nothing is kept and the person goes back to
+the sign-in page. That happens when the same new person's sign-in arrives twice at once: the first makes the account,
+and the next try finds it.
 
 With a proved email that has an account, nothing is joined: they sign in the way they did before, and then add the
 provider on their profile. With an email the provider doesn't prove, the person signs in or registers with their email
@@ -195,17 +211,39 @@ from Identity's HTML, and hashed unless `Agent:LogContent` is `full`. A real sen
 
 ### 11. Storage
 
-It's EF Core on SQL Server. `Store/AccountsDbContext` is Identity's context plus `Tenants`. Identity's unique indexes
-on the email and the user name are made again as (tenant, email) and (tenant, user name), so the same email can
-exist once per tenant.
+It's EF Core on SQL Server. `Store/AccountsDbContext` is Identity's context plus three tables of ours: `Tenants`,
+`Memberships` and `TenantProducts`. Identity makes its user name index unique, and we make the email's unique too, so
+both stand once in the whole table. A role and a state are kept by their names, `member` or `active`, and a name the
+code doesn't know stops the read instead of passing for the first one (`Store/WireNameConverter`).
 
 ![Accounts: the browser's calls through Identity's routes and ours to the store](diagrams/LouisAgent.Accounts-diagrams.svg)
 
-![Registering: the host picks the tenant, then Identity's route finds and creates the person within it and sends the confirmation](diagrams/LouisAgent.Accounts-diagrams-2.svg)
+![Registering: the address names the product, then Identity's route creates the person, who joins the product's open tenant in the same save, and sends the confirmation](diagrams/LouisAgent.Accounts-diagrams-2.svg)
 
 These are the types involved:
 
-![The types: the host's address names the tenant, the user store works within it, and each outside sign-in is a provider](diagrams/LouisAgent.Accounts-interface.svg)
+![The types: the address names the product, the user store puts a new account in its open tenant by a membership, and each outside sign-in is a provider](diagrams/LouisAgent.Accounts-interface.svg)
+
+The host brings the database up to date as it starts (`Store/AccountsMigrator`), and then makes sure every tenant its
+products name has a row, since a membership has to point at one.
+
+One migration moves people, so it is worth telling. `OneAccountManyTenants` takes a database where every account had
+one tenant written on it, and gives each of them a membership of that tenant instead. Ids, passwords, passkeys, linked
+logins and second steps stay just as they are.
+
+It starts by counting. An email may stand once from here on, and before, two tenants could each have one. If two
+accounts share an email or a user name, it stops there, before it changes anything. The host doesn't start, and it says
+how many there are and which, by their ids and never by an email. The earlier version still runs on that database, so a
+person can settle it there and start again.
+
+The count, the move and the new rules are in one migration on purpose, because EF Core gives each migration one
+transaction: a host that is stopped halfway leaves the old database whole, and the next start does it again from the
+beginning. EF Core also takes a lock on the whole database first, so of two copies that start together one does the
+work and the other finds it done. And the count holds both tables until the end, so somebody who registers with the
+earlier version at that very moment waits, and isn't missed. There is no migration back: the way back is a copy of the
+database taken before the upgrade.
+
+*Read on:* [how EF Core applies migrations, its lock and its transactions](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying).
 
 ## Structure
 
@@ -219,23 +257,26 @@ src/hosts/LouisAgent.Accounts/
 ├── External/            # IExternalProvider, ExternalProvider (the wire names), ProviderKeys, ExternalProviders, SaidEmail (the email a provider named, and its mark); Providers/ (Google, Microsoft, LinkedIn)
 ├── Mail/                # LogEmailSender behind Identity's IEmailSender
 ├── Messages/            # AccountErrorMessage, AccountLogMessage, AccountUserText (ADR 0009)
-├── Migrations/          # what `dotnet ef migrations add` wrote; a tool's record, not sized by the file rule
-├── Store/               # AccountsDbContext, AccountUserStore, AccountQueue (one request at a time for an account), AccountsMigrator, the design-time factory (names Identity's schema version 3)
-├── Tenants/             # TenantHost, ITenantResolver, HostTenantResolver, CurrentTenant, TenantMiddleware
-└── Users/               # AccountUser, Tenant, AccountClaimsFactory (the tenant on the cookie)
+├── Migrations/          # what `dotnet ef migrations add` wrote, not sized by the file rule; OneAccountManyTenants also counts and moves people, by hand
+├── Products/            # CurrentProduct (the product this request reached), CurrentProductMiddleware
+├── Store/               # AccountsDbContext, AccountUserStore, AccountQueue (one request at a time for an account), AccountsMigrator, WireNameConverter, the design-time factory (names Identity's schema version 3)
+├── Tenants/             # Membership, MembershipRole, TenantProduct
+└── Users/               # AccountUser, Tenant, TenantState, AccountClaimsFactory (the tenant on the cookie)
 src/hosts/LouisAgent.Accounts.Contracts/   # AccountInfo, ProfileBody, ProviderInfo, ExternalCodeBody, the Identity bodies (two-factor's too), the passkey bodies, AccountNames (AccountClaims, AccountPages, LoginQuery), AccountJson
-src/tests/hosts/LouisAgent.Accounts.Tests/             # pure: the host rule, the options, the cookie, the JSON pins
+src/tests/hosts/LouisAgent.Accounts.Tests/             # pure: the options, the model, the cookie, the JSON pins
 src/tests/hosts/LouisAgent.Accounts.IntegrationTests/ # against the Docker SQL Server (ACCOUNTS_SQL_TEST_URL)
 ```
 
-**Migrations.** The schema is EF Core migrations, in `Migrations/`. The host applies them at start-up, along with the
-default tenant's row. A schema change is made with:
+**Migrations.** The schema is EF Core migrations, in `Migrations/`. The host applies them at start-up, along with
+the rows of the tenants its products name. A schema change is made with:
 
 `dotnet ef migrations add {Name} --project src/hosts/LouisAgent.Accounts --startup-project src/hosts/LouisAgent.Accounts --output-dir Migrations --namespace LouisAgent.Accounts.Migrations`
 
 Run `dotnet tool restore` first, since `dotnet-ef` is in `.config/dotnet-tools.json`. The tool never connects to a
 database; it reads the model from the code. If it writes the model snapshot under `LouisAgent/Accounts/Migrations/`,
-move it to `Migrations/`.
+move it to `Migrations/`. Take the timestamp off the front of the class's name, in both files. And build before
+`dotnet ef migrations remove`: with `--no-build` it reads the last build, and removes the migration before the one you
+meant.
 
 ## Configuration
 
@@ -246,9 +287,9 @@ Accounts run inside a demo's API program, with its people and tenants in SQL Ser
 | Setting | Where it's set | Means |
 |---|---|---|
 | `Accounts:SqlUrl` | the program's user secrets, a secret | The database; unset, no accounts |
-| `Accounts:DefaultTenant` | the program's `appsettings.json` | The tenant for a host no row names (default `site`; Puls sets `puls`) |
 | `Accounts:CookieDomain` | the program's `appsettings.json` | The cookie's domain; unset, the request's host |
 | `Products` | the program's `appsettings.json` | The products and their addresses; at least one when accounts are on |
+| `Products:{product}:OpenTenant` | the program's `appsettings.json` | The tenant whoever registers there joins, as a member; unset, they join none (the starter's is `site`) |
 | `MSSQL_SA_PASSWORD` | Puls's `.env.sql` | The PC's SQL Server, read only by `puls-sql` |
 | `ACCOUNTS_SQL_TEST_URL` | shell, CI | The integration tests' server |
 | `Accounts:{Google,Microsoft,LinkedIn}:ClientId` and `:ClientSecret` | the program's user secrets; in Azure, the vault | A provider's keys; on only with both ([the guide](../guides/register-a-sign-in-provider.md)) |
@@ -260,15 +301,21 @@ database.
 
 ## Tests
 
-There are two test projects. `src/tests/hosts/LouisAgent.Accounts.Tests` needs no server. It covers the host rule,
-the options, the cookie's rules, the store's refusal, the mail sender, the 404 at an address no product lists, and
-the JSON pinned to Identity's request types. It also covers which email a sign-in proves: `ProviderRoundTrip` takes a browser through each provider's real
-handler, there and back, with the provider's answers played by the test in the shape the provider documents.
+There are two test projects. `src/tests/hosts/LouisAgent.Accounts.Tests` needs no server. It covers the options, the
+model and that the migrations make it, the cookie's rules, the store's refusal, the mail sender, the 404 at an address
+no product lists, and the JSON pinned to Identity's request types. It also covers which email a sign-in proves:
+`ProviderRoundTrip` takes a browser through each provider's real handler, there and back, with the provider's answers
+played by the test in the shape the provider documents.
 
-`LouisAgent.Accounts.IntegrationTests` runs against a real server. It covers the migrations and the per-tenant
-rule, the resolver, and the store. It has a test host that does what a program does: register, confirm from the
+`LouisAgent.Accounts.IntegrationTests` runs against a real server. It covers the migrations, one email across
+the table, the memberships, and the store. It has a test host that does what a program does: register, confirm from the
 mail, sign in with the cookie, read `/account/me`, change the name, sign out and delete. The route table is pinned
 there too. CI runs it against a SQL Server service container.
+
+The move to memberships is proved there on databases the earlier version made and used. `Store/Upgrade/Earlier` keeps
+that version's table as it was, with Identity's own routes on it, so a test can add people the old way, start the new
+host, and compare every row. `MembershipMigrationTests` signs those people in again by each way in, cuts the upgrade
+off after every one of its commands in turn, and starts two hosts at once.
 
 The callback and the second step's code run there on `ScriptedProvider`, which writes the external cookie as a
 provider's handler would.
@@ -291,14 +338,16 @@ Someone who only uses Microsoft registers with their email first, since a sign-i
 An account made through LinkedIn starts without a name, since the callback doesn't read the name LinkedIn's handler
 gives.
 
-A few smaller limits: one Google account links in one tenant only, and a tenant has at most one host. Identity's own
-validation messages, like a password that's too short, come in English whatever the site's language. And the
-cookie's `/account/refresh` route (for bearer tokens) is mapped but unused.
+Tenants are not used in full yet. Nothing makes a membership but registering at a product with an open tenant, so
+nobody can invite a person or choose between two tenants, and a tenant's products and state are kept but not read.
+
+A few smaller limits: one Google account links to one account only. Identity's own validation messages, like a
+password that's too short, come in English whatever the site's language. And the cookie's `/account/refresh` route (for bearer tokens) is mapped but unused.
 
 ## Related docs
 
 [LouisAgent.Api](LouisAgent.Api.md) · [LouisAgent.Web](LouisAgent.Web.md) · [ADR 0045](../adr/0045-typed-answers-and-a-shared-contract.md) ·
-[ADR 0087](../adr/0087-identity-is-the-identity-server.md) · [ADR 0088](../adr/0088-a-tenant-on-every-account.md)
+[ADR 0087](../adr/0087-identity-is-the-identity-server.md) · [ADR 0147](../adr/0147-one-account-many-tenants-the-host-names-the-product.md)
 
 ---
 [Docs index](../README.md) · Related: [Projects](README.md) · [Plans](../plans/README.md)

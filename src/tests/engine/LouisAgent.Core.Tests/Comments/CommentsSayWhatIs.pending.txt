@@ -214,7 +214,6 @@ src/evals/LouisAgent.Evals/Runs/Regrader.cs
 src/evals/LouisAgent.Evals/Runs/Stops/AccountLimitReachedException.cs
 src/evals/LouisAgent.Evals/Runs/Stops/AgentBudgetReachedException.cs
 src/hosts/LouisAgent.Accounts.Contracts/IdentityBodies.cs
-src/hosts/LouisAgent.Accounts/AccountsStartup.cs
 src/hosts/LouisAgent.Accounts/Endpoints/Passkeys/PasskeyHandlers.cs
 src/hosts/LouisAgent.Accounts/External/ExternalProvider.cs
 src/hosts/LouisAgent.Acp/Paths/GitRoots.cs
@@ -268,7 +267,6 @@ src/hosts/LouisAgent.Api/Sessions/Facts/ChatFacts.cs
 src/hosts/LouisAgent.Api/Sessions/Log/TurnLog.cs
 src/hosts/LouisAgent.Api/Sessions/Log/TurnLogRecord.cs
 src/hosts/LouisAgent.Api/Sessions/Opening/LookupChecks.cs
-src/hosts/LouisAgent.Api/Sessions/SessionOpener.cs
 src/hosts/LouisAgent.Api/Sessions/Store/ISessionStore.cs
 src/hosts/LouisAgent.Api/Sessions/Store/InMemorySessionStore.cs
 src/hosts/LouisAgent.Api/Sessions/Store/Mongo/TurnDocument.cs
@@ -487,7 +485,6 @@ src/tests/evals/LouisAgent.Evals.Tests/Runs/FakeSessionsApi.cs
 src/tests/evals/LouisAgent.Evals.Tests/Sessions/PageClientTests.cs
 src/tests/evals/LouisAgent.Evals.Tests/Sessions/SessionClientTests.cs
 src/tests/evals/LouisAgent.Evals.Tests/Transcripts/SaysTheSameTests.cs
-src/tests/hosts/LouisAgent.Accounts.Tests/Store/AccountsModelTests.cs
 src/tests/hosts/LouisAgent.Acp.IntegrationTests/AcpStopTests.cs
 src/tests/hosts/LouisAgent.Acp.Tests/Hosting/StdoutGateTests.cs
 src/tests/hosts/LouisAgent.Acp.Tests/Paths/ContainerPathsTests.cs

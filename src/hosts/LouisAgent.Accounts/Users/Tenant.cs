@@ -1,21 +1,24 @@
+using LouisAgent.Accounts.Tenants;
+
 namespace LouisAgent.Accounts.Users;
 
 /// <summary>
-/// Who the accounts belong to: the public site is one tenant, and a company on a business site is another. A tenant
-/// may own a host name, so a request to that host lands in it.
+/// A customer: a household, a company, or whoever runs the host. People belong to it, and it has products; it is
+/// never named by an address.
 /// </summary>
 /// <remarks>
-/// A class (ADR 0040): EF Core maps it, and a tenant's name and host change over its life. Tenancy as data, not
-/// deployment: one database, a tenant column on every account, and a second tenant is a row.
+/// A class (ADR 0040): EF Core maps it, and a tenant's name and state change over its life. Tenancy is data, not
+/// deployment: one database, a <see cref="Membership"/> for each of its people, and a second tenant is a row.
 /// </remarks>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0147-one-account-many-tenants-the-host-names-the-product.md">ADR 0147: one account, many tenants</seealso>
 public sealed class Tenant
 {
-    /// <summary>A short id in lower case, such as <c>puls</c>; what every account's <c>TenantId</c> points at.</summary>
+    /// <summary>A short id in lower case, such as <c>acme</c>; what a membership and a product's row point at.</summary>
     public string Id { get; set; } = "";
 
     /// <summary>The name people see.</summary>
     public string Name { get; set; } = "";
 
-    /// <summary>The host name that belongs to this tenant, lower case, no port; null when no host names it.</summary>
-    public string? Host { get; set; }
+    /// <summary>Whether it can be worked in; active until somebody pauses it.</summary>
+    public TenantState State { get; set; } = TenantState.Active;
 }

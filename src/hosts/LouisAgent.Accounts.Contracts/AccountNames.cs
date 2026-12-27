@@ -6,7 +6,7 @@ namespace LouisAgent.Accounts.Contracts;
 /// </summary>
 public static class AccountClaims
 {
-    /// <summary>The tenant the account is in (ADR 0088).</summary>
+    /// <summary>The tenant the account is in; an account in none carries no such claim (ADR 0147).</summary>
     public const string Tenant = "tenant";
 }
 

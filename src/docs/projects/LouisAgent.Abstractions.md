@@ -153,7 +153,7 @@ kind of draft, so the engine's check of a skill and a pack's check of its own dr
 
 The products a host serves are here too, in `Tenancy/`, since both the API and the accounts read them and the
 accounts reference no engine. `ProductOptions` is one entry of the `Products` setting, and `ProductHosts` answers
-which product an address names, after refusing settings that can't be right
+which product an address names, and what each product's settings say, after refusing settings that can't be right
 ([what the API does with it](LouisAgent.Api.md#1-starting-up)). `TenantScope` names whose data a request may reach: a
 product, a tenant and a person. Nothing builds one yet.
 

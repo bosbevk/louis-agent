@@ -9,14 +9,13 @@ namespace LouisAgent.Accounts.Tests.Config;
 /// </summary>
 public class AccountsOptionsTests
 {
-    /// <summary>With nothing set there are no accounts, and the default tenant.</summary>
+    /// <summary>With nothing set there are no accounts.</summary>
     [Test]
-    public void NothingSet_MeansNoAccounts_AndTheDefaultTenant()
+    public void NothingSet_MeansNoAccounts()
     {
         var options = AccountsOptions.From(Settings());
 
-        Assert.That((options.Enabled, options.DefaultTenant, options.CookieDomain),
-            Is.EqualTo((false, "site", (string?)null)));
+        Assert.That((options.Enabled, options.CookieDomain), Is.EqualTo((false, (string?)null)));
     }
 
     /// <summary>A database address of spaces is no address.</summary>
@@ -24,19 +23,17 @@ public class AccountsOptionsTests
     public void ABlankUrl_IsNoUrl() =>
         Assert.That(AccountsOptions.From(Settings(("Accounts:SqlUrl", "   "))).Enabled, Is.False);
 
-    /// <summary>Every setting is read from the section and trimmed, and a tenant's id is lower case.</summary>
+    /// <summary>Every setting is read from the section and trimmed.</summary>
     [Test]
     public void EverySetting_IsReadAndTrimmed()
     {
         var options = AccountsOptions.From(Settings(
             ("Accounts:SqlUrl", " Server=sql;Database=accounts "),
-            ("Accounts:DefaultTenant", " Home "),
             ("Accounts:CookieDomain", " .example.test ")));
 
         Assert.Multiple(() =>
         {
             Assert.That(options.SqlUrl, Is.EqualTo("Server=sql;Database=accounts"));
-            Assert.That(options.DefaultTenant, Is.EqualTo("home"), "a tenant id is lower case, as a row names it");
             Assert.That(options.CookieDomain, Is.EqualTo(".example.test"));
             Assert.That(options.Enabled, Is.True);
         });

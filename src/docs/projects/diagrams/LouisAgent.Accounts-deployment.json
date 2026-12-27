@@ -21,7 +21,7 @@
       },
       {
         "id": "accounts",
-        "label": "LouisAgent.Accounts\nIdentity, the tenant",
+        "label": "LouisAgent.Accounts\nIdentity, the tenants",
         "icon": "shield",
         "tone": "green",
         "group": "app"

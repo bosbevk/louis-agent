@@ -8,8 +8,8 @@ using Microsoft.Extensions.Options;
 namespace LouisAgent.Accounts.Config;
 
 /// <summary>
-/// The checks of the accounts' settings as the host starts: a database address the SQL client can read, each sign-in
-/// provider given both its keys or neither, and a plain default tenant, each failure naming its key.
+/// The checks of the accounts' settings as the host starts: a database address the SQL client can read, and each
+/// sign-in provider given both its keys or neither, each failure naming its key.
 /// </summary>
 public sealed class AccountsOptionsChecks : IValidateOptions<AccountsOptions>
 {
@@ -21,8 +21,7 @@ public sealed class AccountsOptionsChecks : IValidateOptions<AccountsOptions>
             UnreadableSqlUrl(options.SqlUrl),
             HalfSet(nameof(AccountsOptions.Google), options.Google),
             HalfSet(nameof(AccountsOptions.Microsoft), options.Microsoft),
-            HalfSet(nameof(AccountsOptions.LinkedIn), options.LinkedIn),
-            NotPlain(options.DefaultTenant)
+            HalfSet(nameof(AccountsOptions.LinkedIn), options.LinkedIn)
         ];
         var found = failures.OfType<string>().ToList();
         return found.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(found);
@@ -50,14 +49,5 @@ public sealed class AccountsOptionsChecks : IValidateOptions<AccountsOptions>
         if (keys.IsSet || keys is { ClientId: null, ClientSecret: null }) return null;
         var half = new ProviderHalfSetHoles(provider);
         return MessageText.Format(AccountErrorMessage.ProviderHalfSet, half);
-    }
-
-    /// <summary>The failure of a default tenant that isn't a plain name, or none.</summary>
-    private static string? NotPlain(string tenant)
-    {
-        if (tenant.Length > 0 && tenant.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-'))
-            return null;
-        var notPlain = new TenantNotPlainHoles(tenant);
-        return MessageText.Format(AccountErrorMessage.TenantNotPlain, notPlain);
     }
 }

@@ -156,10 +156,27 @@ came in on then says which product it asks for. A host with accounts needs at le
 }
 ```
 
-Today the host acts on the addresses. It reads and checks `Identity`, `Toolsets` and the tenants, and nothing uses
-them yet. The coding demo's API names a product `coding` and the starter's a product `starter`, each at `localhost`
-and `127.0.0.1`. Every other program names none unless you add one. What is refused at an unlisted address, and what
-stops the start, is in [the API's doc](projects/LouisAgent.Api.md#configuration).
+The host acts on the addresses. With accounts on, it uses the tenants too. Each tenant a product names, as `Tenant`
+or `OpenTenant`, gets its row as the host starts. A new account made at a product's address joins that product's
+`OpenTenant`, as a member. The host reads and checks `Identity` and `Toolsets`, and nothing uses those two yet.
+
+The coding demo's API names a product `coding` and the starter's a product `starter`, each at `localhost` and
+`127.0.0.1`. Every other program names none unless you add one. What is refused at an unlisted address, and what stops
+the start, is in [the API's doc](projects/LouisAgent.Api.md#configuration).
+
+### Upgrading an accounts database
+
+An accounts database from a version where each account carried one tenant is moved as the host starts. Take a copy of
+it first: no older version runs on the database afterwards, so the copy is the way back.
+
+The upgrade first counts the accounts that share an email or a user name. If any do, it changes nothing, and the host
+doesn't start. It says how many there are and lists their ids, and the older version still runs while you settle them.
+Otherwise each account becomes a member of the tenant it had, with its id, password, passkeys and logins as they were.
+[The accounts' doc](projects/LouisAgent.Accounts.md#11-storage) tells how.
+
+`Accounts:DefaultTenant` is no longer a setting. If anyone may register at your site, name your tenant as your
+product's `OpenTenant` in [`Products`](#products-the-products-a-host-serves). Your tenant is what `DefaultTenant`
+said, or `site` if you never set it.
 
 ### The other sections
 
@@ -169,7 +186,7 @@ stops the start, is in [the API's doc](projects/LouisAgent.Api.md#configuration)
 | `McpServers` | Other MCP servers whose tools the agent uses, in a program that says `AddMcpServers()`: under `Servers`, each one's `Address`, `Tools`, `Hash`, `Trusted`, `ReadsLinks` and `Skill`; under `Limits`, how long connecting, listing and a call or a read may take, how often a server is asked, how large a reply may be, and how many of a server's links a chat keeps and for how long. A server with no `Hash` is off until a person has read its tools ([Use a server's tools](guides/use-a-servers-tools.md)) |
 | `Acp` | Rider's ACP server: `MountMappings`, `host-path=container-path` pairs such as `C:\Code=/repositories`, so Rider's paths resolve in a container; `Rider:Endpoint`, `Rider:AutoDiscover` and `Rider:ProjectPath`, for Rider's MCP tools, which it lists in its log; `Limits:AttachmentCharacters` |
 | `AuditMongo` | The MongoDB audit store, read when `Agent:AuditStore` is `mongo`: `Url`, its database's address signing in as the store's own user, a secret given only through the environment (`AuditMongo__Url`), missing or unreadable stopping the start; and `WriterLease`, how long a writer counts as alive after each renewal (30 seconds, from 5 seconds to 10 minutes). A nonzero `Limits:Host:AuditRetentionMonths` beside it stops the start too. The setup a person runs first is in [its doc](projects/LouisAgent.Core.Audit.Mongo.md#6-the-setup-a-person-runs) |
-| `Accounts` | Signing in: `SqlUrl`, the accounts' database, a secret; `DefaultTenant`, `CookieDomain`, and each provider's `ClientId` and `ClientSecret` under `Google`, `Microsoft` and `LinkedIn`. A provider with half its keys, or an address that can't be read, stops the start ([Register a sign-in provider](guides/register-a-sign-in-provider.md)). With accounts on, the host also needs a product in [`Products`](#products-the-products-a-host-serves) |
+| `Accounts` | Signing in: `SqlUrl`, the accounts' database, a secret; `CookieDomain`, and each provider's `ClientId` and `ClientSecret` under `Google`, `Microsoft` and `LinkedIn`. A provider with half its keys, or an address that can't be read, stops the start ([Register a sign-in provider](guides/register-a-sign-in-provider.md)). With accounts on, the host also needs a product in [`Products`](#products-the-products-a-host-serves) |
 | `Evals` | The evals: `DataFolder`, where their runs are kept, `JudgeProfile`, `JudgeModel` and `JudgeThinking`, the profile, model and effort every run is judged on (Anthropic's, Sonnet 5.5, thinking high), and `TurnTime`, how long the agent may take over one turn ([Run an eval](guides/run-an-eval.md)) |
 | `Now` | The `/now` page's `GitHubToken`, optional and read-only: the calls that list the repository's commits count against its own limit rather than the 60 an hour GitHub allows an address ([its doc](projects/LouisAgent.SiteNow.md#configuration)) |
 | `Site` | A site's own `DataFolder`, where its host keeps what an admin saved, such as the CV |

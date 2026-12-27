@@ -37,9 +37,9 @@ public sealed class CookieAuthenticationStateProvider : AuthenticationStateProvi
         [
             new Claim(ClaimTypes.NameIdentifier, me.UserId),
             new Claim(ClaimTypes.Name, me.DisplayName ?? me.Email),
-            new Claim(ClaimTypes.Email, me.Email),
-            new Claim(AccountClaims.Tenant, me.TenantId)
+            new Claim(ClaimTypes.Email, me.Email)
         ], authenticationType: "cookie");
+        if (me.TenantId is not null) identity.AddClaim(new Claim(AccountClaims.Tenant, me.TenantId));
         return new ClaimsPrincipal(identity);
     }
 

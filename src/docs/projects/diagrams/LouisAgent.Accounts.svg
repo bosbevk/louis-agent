@@ -229,7 +229,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="crd-headline" x="448" y="92" text-anchor="middle">Accounts</text>
       <rect class="mrq-pill" x="371.4" y="108" width="153.2" height="24" rx="12" />
       <text class="mrq-code" x="448" y="124" text-anchor="middle">LouisAgent.Accounts</text>
-      <text class="crd-summary" x="448" y="160" text-anchor="middle">Sign-in, registration and a profile, with a tenant on every account from the first day.</text>
+      <text class="crd-summary" x="448" y="160" text-anchor="middle">Sign-in, registration and a profile: one account a person, at every product of the host.</text>
       <rect class="mrq-glass" x="0" y="222" width="284" height="132" rx="14" />
       <rect class="mrq-edge" x="28" y="221.5" width="228" height="1.6" rx="0" />
       <rect class="crd-tint" x="18" y="240" width="34" height="34" rx="10" />
@@ -261,9 +261,10 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M11.5 3a17 17 0 0 0 0 18" />
         <path d="M12.5 3a17 17 0 0 1 0 18" />
       </g>
-      <text class="crd-name" x="676" y="263" text-anchor="start">The tenant</text>
-      <text class="pic-text" x="630" y="298" text-anchor="start">Read from the host, so a business site</text>
-      <text class="pic-text" x="630" y="316" text-anchor="start">is another row, not another deployment.</text>
+      <text class="crd-name" x="676" y="263" text-anchor="start">The tenants</text>
+      <text class="pic-text" x="630" y="298" text-anchor="start">A membership for each one a person is</text>
+      <text class="pic-text" x="630" y="316" text-anchor="start">in. A new account joins the product's</text>
+      <text class="pic-text" x="630" y="334" text-anchor="start">open tenant.</text>
     </g>
     <rect class="mrq-rule" x="0" y="418" width="896" height="1" rx="0" />
     <g class="pic-brand" transform="translate(0 0)">

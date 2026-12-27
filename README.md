@@ -45,7 +45,7 @@ own agents.
 | **A showroom the agent runs:** the guide sits in an agent bar under the page, lights the part it explains, and opens each made-up business's own website in a window with that business's chat beside it | |
 | Louis's CV as a page on the site (`/cv`), edited in place in the admin and printed to PDF from the same page | |
 | Every diagram in the docs drawn from JSON by our own renderer, from flows and sequences to component and composite structure pictures | |
-| Accounts as a library a site opts into: sign-in, social logins, passkeys, a tenant from the host name | |
+| Accounts as a library a site opts into: sign-in, social logins, passkeys, one account a person with memberships in tenants | |
 | A new site from a template (`dotnet new louis-site`): a chat and an admin on the framework's web | |
 | Both sites running in Azure Container Apps, deployed from GitHub on every merge except one that changes only `.claude`, with no stored password, on one Bicep file a person deploys | |
 | **The framework as packages:** 36 projects that ship as packages on GitHub Packages, one tag each, and Puls built on them in its own repository | Moving to nuget.org at the first stable 1.0 |

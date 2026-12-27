@@ -254,7 +254,7 @@ and they expose part of git, not every command: nothing here pushes, pulls or re
 | Sign in elsewhere | Google, Microsoft and LinkedIn (through OpenID Connect), linked and unlinked at `/account/external/{provider}` | `LouisAgent.Accounts/` |
 | Passkeys | Add, list and remove passkeys, and sign in with one, under `/account/passkeys` | `LouisAgent.Accounts/Endpoints/AccountRoutes.cs` |
 | Two-factor | An authenticator app (TOTP) and recovery codes | `src/web/LouisAgent.Web.Accounts` |
-| Tenants | Every account belongs to a tenant, found from the site's host name, so one email can have an account on two sites | `LouisAgent.Accounts/Store/` |
+| Tenants | A person has one account, and a membership says which tenant they are in. The address names only the product, and a new account joins the product's open tenant when it names one | `LouisAgent.Accounts/Tenants/` |
 | Migrations | The database is brought up to date as the host starts | `LouisAgent.Accounts/Store/AccountsMigrator.cs` |
 | Mail | A sender behind Identity's `IEmailSender`; the one shipped logs the mail instead of sending it | `LouisAgent.Accounts/Mail/LogEmailSender.cs` |
 

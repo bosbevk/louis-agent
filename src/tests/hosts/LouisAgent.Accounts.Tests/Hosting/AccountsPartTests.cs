@@ -71,13 +71,11 @@ public class AccountsPartTests
 
     /// <summary>
     /// An accounts setting that can't be right stops the host as it starts, naming its key, as every other part's
-    /// does: a database address the SQL client can't read, a provider given half its keys, a tenant that isn't a
-    /// plain name.
+    /// does: a database address the SQL client can't read, or a provider given half its keys.
     /// </summary>
     [TestCase("SqlUrl", "not a connection string", "Accounts:SqlUrl")]
     [TestCase("Google:ClientId", "an-id", "Accounts:Google")]
     [TestCase("LinkedIn:ClientSecret", "a-secret", "Accounts:LinkedIn")]
-    [TestCase("DefaultTenant", "my site", "Accounts:DefaultTenant")]
     public void AnAccountsSettingThatCantBeRight_StopsTheStart_NamingIt(string key, string value, string named)
     {
         var app = HostWith(agent => agent.Accounts(), ($"Accounts:{key}", value));

@@ -7,8 +7,8 @@ using LouisAgent.Accounts.Endpoints.Confirmation;
 using LouisAgent.Accounts.External;
 using LouisAgent.Accounts.Mail;
 using LouisAgent.Accounts.Messages;
+using LouisAgent.Accounts.Products;
 using LouisAgent.Accounts.Store;
-using LouisAgent.Accounts.Tenants;
 using LouisAgent.Accounts.Users;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -18,13 +18,13 @@ namespace LouisAgent.Accounts;
 
 /// <summary>
 /// The accounts as building blocks your program calls beside the API's: the services, the middleware that finds the
-/// tenant and the person, and the <c>/account</c> routes. Without <c>Accounts:SqlUrl</c> every call is a quiet no:
+/// product and the person, and the <c>/account</c> routes. Without <c>Accounts:SqlUrl</c> every call is a quiet no:
 /// the host runs with no accounts, as it did before.
 /// </summary>
 /// <remarks>
 /// Extension Methods, as <c>ApiStartup</c>: a program reads as the app it is, and this library names no site. The
-/// routes fail closed: they refuse to map until the middleware has been put in, so a route can't run without a tenant
-/// or a person on the request.
+/// routes fail closed: they refuse to map until the middleware has been put in, so a route can't run without a
+/// product or a person on the request.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0074-the-folders-say-what-ships.md">ADR 0074: framework and implementation are split</seealso>
 public static class AccountsStartup
@@ -36,8 +36,7 @@ public static class AccountsStartup
     public const string Prefix = "/account";
 
     /// <summary>
-    /// Identity on the accounts database, inside the request's tenant, signing in with a cookie; nothing when the
-    /// options say there's no database.
+    /// Identity on the accounts database, signing in with a cookie; nothing when the options say there's no database.
     /// </summary>
     public static WebApplicationBuilder AddLouisAgentAccounts(this WebApplicationBuilder builder,
         AccountsOptions options)
@@ -47,7 +46,7 @@ public static class AccountsStartup
     }
 
     /// <summary>
-    /// The same services, on a host's collection, as the builder's accounts part registers them (F140.2).
+    /// The same services, on a host's collection, as the builder's accounts part registers them.
     /// </summary>
     public static IServiceCollection AddAccounts(this IServiceCollection services, AccountsOptions options)
     {
@@ -64,13 +63,11 @@ public static class AccountsStartup
         services.TryAddSingleton(provider => ProductHosts.Of(provider.GetRequiredService<IConfiguration>()
             .GetSection(ProductOptions.Section).Get<Dictionary<string, ProductOptions>>()));
 
-        // The request's tenant, and the rule that finds it.
-        services.AddScoped<CurrentTenant>();
-        services.AddScoped<ITenantResolver>(sp =>
-            new HostTenantResolver(sp.GetRequiredService<AccountsDbContext>(), options.DefaultTenant));
+        // The product this request reached, which the store reads for the tenant a new account joins.
+        services.AddScoped<CurrentProduct>();
 
-        // Identity: the cookie it signs in with, its managers over our tenant-aware store, and its JSON routes; then
-        // every sign-in provider this instance has keys for (F61.3), each under its own name.
+        // Identity: the cookie it signs in with, its managers over our store, and its JSON routes; then every sign-in
+        // provider this instance has keys for, each under its own name.
         services.AddAuthorization();
         var auth = services.AddAuthentication(IdentityConstants.ApplicationScheme);
         auth.AddIdentityCookies();
@@ -81,7 +78,7 @@ public static class AccountsStartup
             {
                 identity.User.RequireUniqueEmail = true;
                 identity.SignIn.RequireConfirmedEmail = true;
-                // Schema version 3 brings the passkey table (F61.5); the design-time factory names the same one.
+                // Schema version 3 brings the passkey table; the design-time factory names the same one.
                 identity.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
             })
             .AddUserStore<AccountUserStore>()
@@ -115,10 +112,13 @@ public static class AccountsStartup
         if (products.IsEmpty)
             throw new InvalidOperationException(MessageText.Format(AccountErrorMessage.ProductNeeded));
 
-        // The migrations run here, before the app listens, so a request never meets a half-built schema.
+        // The migrations run here, before the app listens, so a request never meets a half-built schema. A tenant a
+        // product names is a row like any other, so a membership can point at it.
+        var tenants = products.Products.Values.Select(product => product.Tenant ?? product.OpenTenant)
+            .OfType<string>().Distinct().ToList();
         using (var scope = app.Services.CreateScope())
-            AccountsMigrator.MigrateAsync(scope.ServiceProvider.GetRequiredService<AccountsDbContext>(),
-                options.DefaultTenant, app.Logger).GetAwaiter().GetResult();
+            AccountsMigrator.MigrateAsync(scope.ServiceProvider.GetRequiredService<AccountsDbContext>(), tenants,
+                app.Logger).GetAwaiter().GetResult();
 
         app.UseAccountMiddleware(products);
         ((IApplicationBuilder)app).Properties[Used] = true;
@@ -127,12 +127,12 @@ public static class AccountsStartup
 
     /// <summary>
     /// The accounts' middleware in its order: the product's addresses first, so an unlisted one reaches no database,
-    /// then the tenant, who the cookie says, and what they may do.
+    /// then the product itself, who the cookie says, and what they may do.
     /// </summary>
     internal static void UseAccountMiddleware(this WebApplication app, ProductHosts products)
     {
         app.UseProductAddresses(products);
-        app.UseTenant();
+        app.UseCurrentProduct(products);
         app.UseAuthentication();
         app.UseAuthorization();
     }
@@ -157,7 +157,7 @@ public static class AccountsStartup
         var options = app.Services.GetRequiredService<AccountsOptions>();
         if (!options.Enabled) return app;
 
-        // Fail closed: a route without the tenant middleware would land in no tenant at all.
+        // Fail closed: a route without the middleware would know neither the product nor the person.
         if (!((IApplicationBuilder)app).Properties.ContainsKey(Used))
             throw new InvalidOperationException(MessageText.Format(AccountErrorMessage.UseBeforeMap));
 

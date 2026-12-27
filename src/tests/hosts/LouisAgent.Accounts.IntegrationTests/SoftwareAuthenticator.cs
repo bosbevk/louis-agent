@@ -3,6 +3,7 @@ using System.Formats.Cbor;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Microsoft.AspNetCore.Identity;
 
 namespace LouisAgent.Accounts.IntegrationTests;
 
@@ -20,6 +21,16 @@ internal sealed class SoftwareAuthenticator : IDisposable
 
     /// <summary>The credential's id as the browser writes it.</summary>
     public string CredentialId => Base64Url.EncodeToString(_credentialId);
+
+    /// <summary>
+    /// The credential as Identity keeps it once it was made on this site, for an account written without its routes.
+    /// </summary>
+    public UserPasskeyInfo Kept(string rpId, DateTimeOffset madeAt) => new(_credentialId, CoseKey(), madeAt, Counter,
+        ["internal"], isUserVerified: true, isBackupEligible: false, isBackedUp: false,
+        AttestationObject(AuthenticatorData(rpId, flags: 0x45, withCredential: true)), clientDataJson: [])
+    {
+        Name = "Laptop"
+    };
 
     /// <summary>Answers the creation options with a new credential: what <c>navigator.credentials.create()</c> returns, as JSON.</summary>
     public string Create(string creationOptionsJson, string origin)

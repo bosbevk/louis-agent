@@ -119,6 +119,8 @@ than a flag that loosens the gate for everyone.
 **What was built.** The framework's accounts: ASP.NET Core Identity in `LouisAgent.Accounts`, signing in with a
 cookie, a tenant on every account from the host name, SQL Server behind EF Core ([ADR 0087](../adr/0087-identity-is-the-identity-server.md),
 [ADR 0088](../adr/0088-a-tenant-on-every-account.md)). Skill 15, and skill 9's first half: who a session belongs to.
+The tenant from the host name has since given way to one account with memberships
+([ADR 0147](../adr/0147-one-account-many-tenants-the-host-names-the-product.md)).
 
 **Where the credential lives is the whole question.** A bearer token the browser keeps in its storage is readable by
 any script on the page, including one an attacker slips into a markdown answer. A cookie marked HttpOnly never
@@ -179,7 +181,7 @@ No token is saved (`SaveTokens = false`), since nothing of ours calls a provider
 **A new account starts from a proved email.** Each provider says by its own rule which emails it proves
 (`FindProvedEmail`). A proved email that's new makes a confirmed account. When the email already has an account, or
 isn't proved, the person signs in or registers with it first, then adds the provider on their profile. One Google
-account links in one tenant only, since Identity keys a login by provider and id across the table.
+account links to one account only, since Identity keys a login by provider and id across the table.
 
 **Linking checks it's still you.** The challenge for a link carries the signed-in person's id in the state the
 provider echoes back (`XsrfId`), and the callback refuses a link whose state names someone else: otherwise a page

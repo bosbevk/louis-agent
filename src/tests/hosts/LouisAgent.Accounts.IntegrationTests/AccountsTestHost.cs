@@ -38,13 +38,16 @@ internal sealed class AccountsTestHost : IAsyncDisposable
         Client = NewBrowser();
     }
 
-    /// <summary>Starts the host on the fixture's database, in this default tenant.</summary>
-    public static async Task<AccountsTestHost> StartAsync(string database, string defaultTenant = "home",
-        Action<WebApplication>? map = null)
+    /// <summary>
+    /// Starts the host on the fixture's database, with one product whose new accounts join this open tenant. A test
+    /// about a host that doesn't start gives the log it reads.
+    /// </summary>
+    public static async Task<AccountsTestHost> StartAsync(string database, string? openTenant = "home",
+        Action<WebApplication>? map = null, KeptLog? log = null)
     {
         var address = new SqlConnectionStringBuilder(TestDatabase.Url) { InitialCatalog = database };
         var mail = new CapturingEmailSender();
-        var log = new KeptLog();
+        log ??= new KeptLog();
 
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
@@ -52,13 +55,10 @@ internal sealed class AccountsTestHost : IAsyncDisposable
             .AddFilter<KeptLog>("Microsoft.EntityFrameworkCore", LogLevel.Warning);
         // Accounts belong to a product, so the host names one, at the test server's address.
         builder.Configuration.AddInMemoryCollection([
-            KeyValuePair.Create<string, string?>("Products:test:Hosts:0", "localhost")
+            KeyValuePair.Create<string, string?>("Products:test:Hosts:0", "localhost"),
+            KeyValuePair.Create("Products:test:OpenTenant", openTenant)
         ]);
-        var accounts = new AccountsOptions
-        {
-            SqlUrl = address.ConnectionString,
-            DefaultTenant = defaultTenant
-        };
+        var accounts = new AccountsOptions { SqlUrl = address.ConnectionString };
         builder.AddLouisAgentAccounts(accounts);
         builder.Services.AddSingleton<IEmailSender<AccountUser>>(mail);
         var app = builder.Build();

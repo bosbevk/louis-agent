@@ -1,10 +1,11 @@
 using System.Security.Claims;
-using LouisAgent.Abstractions.Messages;
 using LouisAgent.Accounts.Contracts;
 using LouisAgent.Accounts.External;
 using LouisAgent.Accounts.Messages;
-using LouisAgent.Choices;
+using LouisAgent.Accounts.Messages.Holes.Endpoints;
+using LouisAgent.Accounts.Store;
 using LouisAgent.Accounts.Users;
+using LouisAgent.Choices;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Info = Microsoft.AspNetCore.Http.HttpResults.Results<
@@ -37,32 +38,31 @@ public static class AccountHandlers
     public const int MaxDisplayName = 256;
 
     /// <summary>Who the cookie says, with what the profile page shows.</summary>
-    public static async Task<Info> Me(ClaimsPrincipal principal, UserManager<AccountUser> users)
+    public static async Task<Info> Me(ClaimsPrincipal principal, UserManager<AccountUser> users, AccountsDbContext db)
     {
         var user = await users.GetUserAsync(principal);
         if (user is null) return TypedResults.Unauthorized();
 
-        return TypedResults.Json(await InfoOf(user, users), AccountJson.Web);
+        return TypedResults.Json(await ReadInfoAsync(user, users, db), AccountJson.Web);
     }
 
     /// <summary>Changes the name the person goes by; blank clears it.</summary>
     public static async Task<Changed> UpdateProfile(ClaimsPrincipal principal, ProfileBody body,
-        UserManager<AccountUser> users)
+        UserManager<AccountUser> users, AccountsDbContext db)
     {
         var user = await users.GetUserAsync(principal);
         if (user is null) return TypedResults.Unauthorized();
 
         string? name = string.IsNullOrWhiteSpace(body.DisplayName) ? null : body.DisplayName.Trim();
         if (name?.Length > MaxDisplayName)
-            return TypedResults.ValidationProblem(new Dictionary<string, string[]>
-            {
-                [nameof(ProfileBody.DisplayName)] =
-                    [MessageText.Format(AccountUserText.DisplayNameTooLong, new { Max = MaxDisplayName })]
-            });
+        {
+            var tooLong = new DisplayNameTooLongHoles(MaxDisplayName);
+            return AccountProblems.Of(nameof(ProfileBody.DisplayName), AccountUserText.DisplayNameTooLong, tooLong);
+        }
 
         user.DisplayName = name;
         await users.UpdateAsync(user);
-        return TypedResults.Json(await InfoOf(user, users), AccountJson.Web);
+        return TypedResults.Json(await ReadInfoAsync(user, users, db), AccountJson.Web);
     }
 
     /// <summary>Ends the sign-in: the cookie is cleared.</summary>
@@ -92,9 +92,10 @@ public static class AccountHandlers
             AccountJson.Web);
 
     /// <summary>The account as the browser sees it.</summary>
-    private static async Task<AccountInfo> InfoOf(AccountUser user, UserManager<AccountUser> users) => new(
+    private static async Task<AccountInfo> ReadInfoAsync(AccountUser user, UserManager<AccountUser> users,
+        AccountsDbContext db) => new(
         user.Id,
-        user.TenantId,
+        await db.FindOnlyTenantAsync(user.Id),
         user.Email ?? "",
         user.DisplayName,
         user.EmailConfirmed,

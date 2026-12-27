@@ -2,7 +2,6 @@ using System.Security.Claims;
 using LouisAgent.Accounts.Contracts;
 using LouisAgent.Accounts.External;
 using LouisAgent.Accounts.Store;
-using LouisAgent.Accounts.Tenants;
 using LouisAgent.Accounts.Users;
 using LouisAgent.Choices;
 using Microsoft.AspNetCore.Authentication;
@@ -45,7 +44,7 @@ public static class ExternalLoginHandlers
     /// </summary>
     public static async Task<RedirectHttpResult> Callback(ClaimsPrincipal principal,
         SignInManager<AccountUser> signIn, UserManager<AccountUser> users, IReadOnlyList<IExternalProvider> providers,
-        AccountsDbContext db, CurrentTenant tenant, TimeProvider time, string? returnUrl = null, bool link = false)
+        AccountsDbContext db, TimeProvider time, string? returnUrl = null, bool link = false)
     {
         string? userId = link ? users.GetUserId(principal) : null;
         var info = await signIn.GetExternalLoginInfoAsync(userId);
@@ -71,7 +70,7 @@ public static class ExternalLoginHandlers
         if (await users.FindByEmailAsync(email) is not null)
             return TypedResults.Redirect(SignInPage.SignInFirst(info.LoginProvider));
 
-        var made = await MakeAsync(info, email, users, db, tenant, time);
+        var made = await MakeAsync(info, email, users, db, time);
         if (made is null) return TypedResults.Redirect(SignInPage.Failed);
         await signIn.SignInAsync(made, isPersistent: true);
         return TypedResults.Redirect(LocalPath.Of(returnUrl));
@@ -177,13 +176,13 @@ public static class ExternalLoginHandlers
     }
 
     /// <summary>
-    /// A new account for an email the provider proved: in this tenant, confirmed, named as the provider names them,
-    /// with its login. Nothing is kept when either can't be.
+    /// A new account for an email the provider proved: confirmed, named as the provider names them, with its login.
+    /// Nothing is kept when either can't be.
     /// </summary>
     private static async Task<AccountUser?> MakeAsync(ExternalLoginInfo info, string email,
-        UserManager<AccountUser> users, AccountsDbContext db, CurrentTenant tenant, TimeProvider time)
+        UserManager<AccountUser> users, AccountsDbContext db, TimeProvider time)
     {
-        var user = AccountUser.New(tenant.Id, email, time.GetUtcNow());
+        var user = AccountUser.New(email, time.GetUtcNow());
         user.EmailConfirmed = true;
         user.DisplayName = info.Principal.FindFirstValue(ClaimTypes.Name);
 

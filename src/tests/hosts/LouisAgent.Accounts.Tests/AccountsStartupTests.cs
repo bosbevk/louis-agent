@@ -1,8 +1,8 @@
 using System.Net;
 using LouisAgent.Accounts.Config;
 using LouisAgent.Accounts.Mail;
+using LouisAgent.Accounts.Products;
 using LouisAgent.Accounts.Store;
-using LouisAgent.Accounts.Tenants;
 using LouisAgent.Accounts.Users;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -42,7 +42,7 @@ public class AccountsStartupTests
     }
 
     /// <summary>
-    /// A program that forgot the middleware is told so before it listens, not by a wrong tenant later.
+    /// A program that forgot the middleware is told so before it listens, not by an account with no product later.
     /// </summary>
     [Test]
     public void WithADatabase_MappingBeforeUse_Refuses()
@@ -59,11 +59,7 @@ public class AccountsStartupTests
     [Test]
     public void WithADatabase_TheServicesAreOurs()
     {
-        var accounts = new AccountsOptions
-        {
-            SqlUrl = "Server=nowhere;Encrypt=true",
-            DefaultTenant = "home"
-        };
+        var accounts = new AccountsOptions { SqlUrl = "Server=nowhere;Encrypt=true" };
         var app = Build(accounts);
         using var scope = app.Services.CreateScope();
 
@@ -73,7 +69,8 @@ public class AccountsStartupTests
                 Is.TypeOf<LogEmailSender>());
             Assert.That(scope.ServiceProvider.GetRequiredService<IUserStore<AccountUser>>(),
                 Is.TypeOf<AccountUserStore>());
-            Assert.That(scope.ServiceProvider.GetRequiredService<ITenantResolver>(), Is.TypeOf<HostTenantResolver>());
+            Assert.That(scope.ServiceProvider.GetRequiredService<CurrentProduct>().IsSet, Is.False,
+                "a request's product is its address's, so none is known before one");
         });
     }
 }

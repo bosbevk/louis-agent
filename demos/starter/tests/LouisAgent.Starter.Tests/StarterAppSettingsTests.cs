@@ -1,5 +1,4 @@
 using LouisAgent.Abstractions.Tenancy;
-using LouisAgent.Accounts.Config;
 using LouisAgent.Starter.Api;
 using LouisAgent.Testing.Containers;
 using LouisAgent.Testing.Secrets;
@@ -87,7 +86,7 @@ public class StarterAppSettingsTests
             Assert.That(hosts.ProductOf("localhost:5101"), Is.EqualTo("starter"));
             Assert.That(starter?.Audience, Is.EqualTo(ProductAudience.Customers));
             Assert.That(starter?.Toolsets, Is.Empty);
-            Assert.That(starter?.OpenTenant, Is.EqualTo(AccountsOptions.DefaultTenantId));
+            Assert.That(starter?.OpenTenant, Is.EqualTo("site"));
         });
     }
 

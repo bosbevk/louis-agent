@@ -11,30 +11,16 @@ namespace LouisAgent.Accounts.Config;
 public sealed class AccountsOptions
 {
     private string? _sqlUrl;
-    private string _defaultTenant = DefaultTenantId;
     private string? _cookieDomain;
 
     /// <summary>The section the settings are read from.</summary>
     public const string Section = "Accounts";
-
-    /// <summary>The tenant every account is in until a host picks another.</summary>
-    public const string DefaultTenantId = "site";
 
     /// <summary>The accounts database's connection string, a secret; without it there are no accounts.</summary>
     public string? SqlUrl
     {
         get => _sqlUrl;
         set => _sqlUrl = SettingText.Given(value);
-    }
-
-    /// <summary>
-    /// The tenant a request lands in when no tenant row names its host, lower case as a row names it; its row is made
-    /// at start-up if it's missing.
-    /// </summary>
-    public string DefaultTenant
-    {
-        get => _defaultTenant;
-        set => _defaultTenant = SettingText.Given(value)?.ToLowerInvariant() ?? DefaultTenantId;
     }
 
     /// <summary>The domain the sign-in cookie is set for; unset, the request's own host.</summary>

@@ -79,7 +79,7 @@ public class ExternalLoginTests
     }
 
     [Test, Order(1)]
-    public async Task AFirstSignIn_MakesAConfirmedAccount_InTheTenant_AndGoesBack()
+    public async Task AFirstSignIn_MakesAConfirmedAccount_InTheOpenTenant_AndGoesBack()
     {
         var ann = ScriptedAnswer.Proving("google", "g-1", "ann@example.com") with { Name = "Ann Example" };
         using var back = await ComeBackAsync(_host.Client, ann);
@@ -314,7 +314,7 @@ public class ExternalLoginTests
         using var back = await first.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
             await using var saving = await first.Database.BeginTransactionAsync();
-            var user = User("home", email);
+            var user = User(email);
             first.Users.Add(user);
             first.UserLogins.Add(new IdentityUserLogin<string>
             {

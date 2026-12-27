@@ -1,4 +1,6 @@
 using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Accounts.Messages.Holes.Endpoints;
 
 namespace LouisAgent.Accounts.Messages;
 
@@ -7,6 +9,7 @@ namespace LouisAgent.Accounts.Messages;
 public enum AccountUserText
 {
     [Description("A name is at most {Max} characters.")]
+    [Holes(typeof(DisplayNameTooLongHoles))]
     DisplayNameTooLong,
 
     [Description("This is the last way into the account: set a password first.")]

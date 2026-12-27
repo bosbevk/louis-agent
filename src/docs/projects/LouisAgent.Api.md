@@ -272,7 +272,7 @@ forget to ask. With `Api:Auth` off on purpose, every call it lets in has the ope
 
 The audit record names whom the gate authenticated, never whom a request's body says it is. The gate marks on the
 request what it checked, and `SessionCaller.PrincipalOf` reads only those marks: a signed-in person, a cookie the
-web's own call is accepted by, is their account, `{tenant}/{user}`; the key alone is a shared key named by its
+web's own call is accepted by, is their account, `{tenant}/{user}`, or `/{user}` when their cookie carries no tenant; the key alone is a shared key named by its
 setting, `Api:ApiKey`; and when a request brings both, the account is named and the rights stay the key's. A cookie
 without the web's header is never an account. The message route and the go-on run their turn for that principal, and
 the answer route writes the person's answer under whoever answered. A visitor the open door let in is named by the
@@ -823,7 +823,7 @@ written in the sessions API's snake case.
 | `Endpoints/*/…Handlers.cs` | Each route's named handler beside its `…Endpoints.cs` (sessions, info, admin) |
 | `Messages/` | The API's own texts as enums (ADR 0009): errors, log lines, what the model reads (`ApiModelText`), what the user reads (`ApiUserText`, with the git tabs' answers in `ApiGitText` and approvals' in `ApiApprovalText`), and their holes |
 | `Sessions/Owners/` | Who a chat answers to (part 8): `ChatOwner`, kept with the chat, the key alone, a person's id or a visitor's secret's hash; `SessionCaller`, who a request is, read once from the gate's mark, the claims and the `X-Chat-Secret` header; `OpeningOwner`, a new chat's owner, its parent's when it has one here; `FoundSession`, what a caller who asks for a chat gets: its session, nothing, or why it can't be opened right now |
-| `Sessions/SessionOpener.cs` | Who opened a session when a signed-in person did: their id and tenant, read from the cookie's claims; a session a key opened has none (ADR 0088) |
+| `Sessions/SessionOpener.cs` | Who opened a session when a signed-in person did: their id, and their tenant when the cookie carries one, read from its claims; a session a key opened has none (ADR 0147) |
 | `Sessions/Prompts/` | `TurnPrompt`, the message a turn sends the model, opened by our words asking it to carry on when the message carries on past a budget (`CarryOn`, F7.3), `PageBlock`, the page the visitor is reading, cut at the host's page length, and `AttachmentCut`, the one rule that cuts an attached text, as the prompt shows it and the session keeps it |
 | `Sessions/AgentSession.cs`, `AgentSessions.cs` | One conversation (id, engine, toolsets, depth, role, place, attachments, files, history, turn lock, cancellation), and the sessions in memory, read back from the store when one isn't there (part 8) |
 | `Sessions/Store/` | Where a session is kept beyond the process (part 8): `ISessionStore`, the seam; `InMemorySessionStore`; `TurnSave`, a turn's append |
@@ -880,8 +880,9 @@ as. Outside Docker,
 
 An id and a tenant are lower-case letters, digits and dashes. The start refuses a product with no address, an entry
 that isn't a host name, one address on two products, an operator's product with no `Tenant` or with an `OpenTenant`,
-and a customers' product with a `Tenant`. Today the address is what is acted on: `Identity`, `Toolsets` and the
-tenants are read and checked, and nothing else reads them yet.
+and a customers' product with a `Tenant`. Today the address and the tenants are acted on, the tenants by the accounts
+([how a new account joins one](LouisAgent.Accounts.md#4-the-product-and-the-tenants)). `Identity` and `Toolsets` are
+read and checked, and nothing else reads them yet.
 
 The admin routes use `Api:Admin:Key`, or `Api:ApiKey` when that's not set. `Api:Sessions:Store` keeps sessions in
 `memory`, the default, or in `mongo`, the MongoDB `Api:Sessions:Url` names, for `Api:Sessions:Retention` after their last

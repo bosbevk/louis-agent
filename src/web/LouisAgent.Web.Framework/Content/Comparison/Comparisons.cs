@@ -126,8 +126,8 @@ public static class Comparisons
             ComparisonTopic.UsersAndTenants => new ComparisonClaim("Users and tenants",
                 """
                 Accounts a site opts into, with sign-in by a passkey or an outside account such as Google,
-                and every request is resolved to its tenant
-                """, "src/hosts/LouisAgent.Accounts/Tenants/TenantMiddleware.cs",
+                and one account per person, who can belong to several tenants
+                """, "src/hosts/LouisAgent.Accounts/Tenants/Membership.cs",
                 "Self-hosted, you operate the routes, identity and authorization, its hosting page says", NotStated),
             ComparisonTopic.WhereItComesFrom => new ComparisonClaim("Where it comes from",
                 "Its own loop on Microsoft.Extensions.AI, not on Agent Framework",

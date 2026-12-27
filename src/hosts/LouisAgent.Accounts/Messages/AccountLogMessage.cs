@@ -24,8 +24,13 @@ public enum AccountLogMessage
     [Description("Accounts:SqlUrl isn't set: this instance has no accounts and no sign-in, and no /account route.")]
     NoAccounts,
 
-    [Description(
-        "The accounts database is up to date: {Applied} migration(s) applied; the default tenant is {Tenant}.")]
+    [Description("The accounts database is up to date: {Applied} migration(s) applied.")]
     [Holes(typeof(MigratedHoles))]
     Migrated,
+
+    [Description("""
+                 The accounts database wasn't upgraded, and nothing in it was changed: {Count} accounts share an email or a user name with another. By their ids: {Ids}
+                 """)]
+    [Holes(typeof(AccountsDoubledHoles))]
+    AccountsDoubled,
 }
