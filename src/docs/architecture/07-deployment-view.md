@@ -61,7 +61,8 @@ pwsh demos/louis-agent/docker/up.ps1 up -d --build api
 ```
 
 The API opens the guide to visitors without a sign-in (`Api:Door:Identities`), up to 50 sessions a day. It refuses
-to start without `Api:ApiKey`, unless `Api:Auth` set to `off` says so on purpose.
+to start without `Api:ApiKey`, unless `Api:Auth` set to `off` says so on purpose. The door and accounts can't both be
+on, so turning accounts on in this stack means emptying `Api:Door:Identities`.
 
 `Dockerfile.orchestrator` builds the orchestrator on the SDK image too, since it replays requests with `dotnet run`,
 runs the watched service's tests and checks commits with git. No compose file starts it, so the image sets its own

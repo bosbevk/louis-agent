@@ -52,6 +52,10 @@ files never need a key. The key is required: without one the API refuses to star
 machine may run it open on purpose (FX18). Run with no key, it answers only requests made to `localhost` or a loopback
 address, and refuses a page of another site with a `403`, even when it only links to a `/v1` address.
 
+The above is a host without accounts. On a host with them each route says who may call it, so the key opens only what is
+for another program, such as the chats, the skills and the identities' names. The admin and the workspace are the
+operator's sign-in, and no key opens them ([who may call what](projects/LouisAgent.Api.md#on-a-host-with-accounts-a-route-says-who-may-call-it)).
+
 **Errors** are JSON in Claude's shape, with a matching status code:
 
 ```json
@@ -226,7 +230,7 @@ Nothing here pushes: pushing is always left to you.
 ### Eval endpoints
 
 A site's API that maps the evals ([LouisAgent.Api.Evals](projects/LouisAgent.Api.Evals.md)) serves four more, all
-behind the admin key. A run plays in the background after its start is answered, and its address answers it as it
+behind the admin key, or with accounts on the operator's sign-in. A run plays in the background after its start is answered, and its address answers it as it
 goes and once it has ended, in the run's own JSON.
 
 | Endpoint | Request | What it does |
@@ -420,8 +424,10 @@ than its own file names. Here's what that call does, in order.
 
 It reads the address first, and refuses one the asker doesn't list, naming the ones it may ask. For an address on
 another server, it finds that server in `Agent:AgentPeers` and reads its `GET /v1/identities` with that server's own
-key from `Agent:PeerKeys`, keeping the answer for ten minutes. It refuses a server it doesn't know, a key the server
-refuses, a server that doesn't answer, or an identity the server doesn't list, each with its reason.
+key from `Agent:PeerKeys`, keeping the answer for ten minutes. A server with accounts answers that key with the names
+and which is the default, `voice` null and `packs` empty, which is all an ask needs. It refuses a server it doesn't
+know, a key the server refuses, a server that doesn't answer, or an identity the server doesn't list, each with its
+reason.
 
 Then it works out which model the agent runs on, before anything is sent. An agent's voice file may name a pair in its
 header, `metadata.model` and `metadata.effort`, and that is the pair an ask runs it on. An ask that names `model` and

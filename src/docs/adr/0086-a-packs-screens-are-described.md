@@ -2,7 +2,8 @@
 
 **Status:** Accepted, replaces how [ADR 0083](0083-packs-keep-reports-behind-the-admin-key.md) reaches the page · **Date:**
 2026-11-06 (Louis: "why don't packs have their own project, where the web controls live?", "should be overrideable and
-customised", "all our pack controls will work like that") · **Recorded:** 2026-11-07
+customised", "all our pack controls will work like that") · **Recorded:** 2026-11-07 · **Amended:** 2026-12-27 (F209.1,
+[ADR 0147](0147-one-account-many-tenants-the-host-names-the-product.md))
 
 **Updated (CL32, 2026-11-07):** the folders this ADR names are now one area, `packs/tools/`, `packs/evals/`, `packs/tests/` and `packs/web/` ([ADR 0090](0090-the-packs-are-one-area.md)); the rule is unchanged.
 
@@ -55,7 +56,8 @@ component replaces it by name, and the last to register wins.*
 - **Only a web address becomes a link.** A value can come from a page we read, and a `javascript:` address would run in the admin's
   tab, with its key.
 
-Everything sits behind the admin key, and none of it is a tool, so no model can call it.
+Everything sits behind the admin key, and none of it is a tool, so no model can call it. On a host with accounts the
+operator stands where that key does ([ADR 0147](0147-one-account-many-tenants-the-host-names-the-product.md)).
 
 ## Consequences
 

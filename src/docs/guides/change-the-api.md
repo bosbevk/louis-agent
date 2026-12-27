@@ -23,6 +23,9 @@ key, the API refuses to start, unless `Api:Auth` set to `off` says you mean it
 ([FX18](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/fixes/FX18-auth-fails-closed.md)). Then it answers
 only your own machine, so call it on `127.0.0.1` or `localhost`.
 
+A host with accounts needs its key check on, and then each route also says who may call it
+([who may call what](../projects/LouisAgent.Api.md#on-a-host-with-accounts-a-route-says-who-may-call-it)).
+
 ## Add an endpoint
 
 ![Adding an endpoint: the test first, named by the rule, mapped with its concern, protected by the key, then the route golden written again and reviewed](diagrams/change-the-api-flow.svg)
@@ -47,6 +50,16 @@ only your own machine, so call it on `127.0.0.1` or `localhost`.
    A host with a route of its own (louis-agent.dev keeps its CV) doesn't add it here: its program names it as a part,
    `.Routes(v1 => v1.MapSiteResume(resumes))`, which is handed the API's own `/v1` group in the routes stage, with the
    same key check, so the host's routes are closed until opened, like the framework's own.
+
+   Then say who may call it on a host with accounts, with `.WithCallers(…)` and one or more of `RouteCallers`:
+   `Anyone`, `SignedIn`, `Member`, `Operator` or `Key`. A customer's own route is
+   `.WithCallers(RouteCallers.Member)`. A route that says nothing answers only the operator, and the start names it in
+   the log. `RouteDoorsTests` fails until its table has a new route of the API's own.
+
+   A program outside this repository does the same for each route it maps itself, with
+   `using LouisAgent.Abstractions.Tenancy.Routes;` and `using LouisAgent.Api.Endpoints.Routing;`. With accounts on, it
+   also needs `Accounts:Operators` for its admin ([the operator](../SETUP.md#the-operator)), its key check on and no
+   visitors' door. Whatever it ran with the admin key needs the operator's sign-in instead.
 5. **Regenerate the route golden** (`LOUIS_UPDATE_GOLDEN=1 dotnet test src/tests/hosts/LouisAgent.Api.Tests --filter
    ApiRoutesSnapshotTests`) and review its diff: one line per route, with its method and who may call it.
    `ApiRouteRuleTests` checks the rule on the real table.
@@ -172,7 +185,8 @@ in-memory store, and against MongoDB when `BENCHMARKS_MONGO_URL` is set (CI sets
 (`ApiTestHost`): the table is pinned by `ApiRoutesSnapshot.json`, the key gate is tried on every route
 (`AgentKeyGateTests`), and the git routes run in a temporary repository (`GitResourceTests`, in
 `LouisAgent.Api.IntegrationTests`). A streamed turn needs
-the model, so check one by hand, and check a new route on the running stack with and without the key:
+the model, so check one by hand, and check a new route on the running stack with and without the key, as it answers
+without accounts:
 
 ```bash
 curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:5082/v1/your-endpoint                     # 401

@@ -80,7 +80,7 @@ Here are the 36 packages one by one, so you can find the one a product needs. A 
 | `LouisAgent.Cli` | The chat in a terminal, which a program runs on the toolsets it names ([what it does](hosts-and-api.md#the-cli)) | `src/hosts/` |
 | `LouisAgent.Api` | The HTTP API: chats, the admin, the skills, the site's pages | `src/hosts/` |
 | `LouisAgent.Api.Contracts` | The API's records and the options its JSON is written with | `src/hosts/` |
-| `LouisAgent.Api.Evals` | The eval routes a product's API maps, so someone with the admin key can start, follow, stop and read a run | `src/hosts/` |
+| `LouisAgent.Api.Evals` | The eval routes a product's API maps, so someone with the admin key, or with accounts on the operator, can start, follow, stop and read a run | `src/hosts/` |
 | `LouisAgent.Evals.Contracts` | The shapes of an eval file's runs: the records a run is written and read as, on nothing of ours | `src/evals/` |
 | `LouisAgent.Evals` | The evals engine: it reads an eval file, grades a turn, plays a run and keeps it | `src/evals/` |
 | `LouisAgent.Accounts` | Accounts on ASP.NET Identity and SQL Server | `src/hosts/` |

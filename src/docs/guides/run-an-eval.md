@@ -47,8 +47,11 @@ recording that is committed. The replay streams that copy again under the same c
 before these starts were kept plays as before, with no pair to check, and one made before they were slimmed still
 plays too, its whole start streamed as it was kept.
 
-Every eval route asks for the admin key, `Api:Admin:Key`, or `Api:ApiKey` when there is none. Read it from the
-site's store into your shell without printing it:
+Every eval route asks for the admin key, `Api:Admin:Key`, or `Api:ApiKey` when there is none. That is so on a host
+without accounts, as the sites and demos in this guide are unless you turn accounts on. With accounts on, no key opens
+these routes: they are the operator's, signed in on the web
+([Become the operator](spawn-a-site.md#become-the-operator)), and the commands below don't work there. Read the key from
+the site's store into your shell without printing it:
 
 ```bash
 KEY=$(dotnet user-secrets list --id louis-agent-site | grep -E '^Api:Admin:Key = ' | cut -d' ' -f3-)
@@ -269,8 +272,9 @@ shows as that answer and not as a failed start.
 `Evals:DataFolder`, where the runs are kept; without them a start is refused. The judge is read from `Evals:JudgeProfile`,
 `Evals:JudgeModel` and `Evals:JudgeThinking`, and the host's own model when they are unset. Every model profile in
 `Llm:Profiles` needs its `Alias`, since a run names its model by that word and an effort. The eval routes sit behind
-the admin group, so a start needs the admin key, `Api:Admin:Key`, or `Api:ApiKey` when there is none. The host is
-composed as any product's is, with `.Api().Evals()` added to the builder.
+the admin group, so a start needs the admin key, `Api:Admin:Key`, or `Api:ApiKey` when there is none, and on a host with
+accounts the operator's sign-in instead. The host is composed as any product's is, with `.Api().Evals()` added to the
+builder.
 
 **The agent is evaluated as its visitors get it.** An eval session opens with no toolsets named, so it loads the
 toolsets its voice's header declares: a `toolsets:` line under `metadata`

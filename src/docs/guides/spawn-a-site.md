@@ -33,11 +33,13 @@ path, not at its packages, so the site has to sit at `demos/{site}/web/{site}/`,
 2. **Add the project to `louis-agent-solution.sln`** under `demos/acme/web`, and to the list in `SolutionLayoutTests`,
    which holds that the solution's tree is the disk.
 3. **Serve it from a program.** The API serves a site from its own address, so a site needs no settings of its own. A
-   site is served by the program that references it, as `demos/louis-agent/hosts/LouisAgent.CodingApi` references
-   the code-review app. Copy that small program into `demos/acme/hosts/`, name your identities and packs in it, and
-   reference your site from it. Give its `appsettings.Development.json` an `Agent:AuditDirectory` outside the
-   repository, such as `../../../../louis-agent-audit/acme` beside the clone, as the other programs' do: a host
-   won't start with its audit record inside `Agent:WorkspaceRoot`, where the agent's file tools could change it.
+   site is served by the program that references it. Copy the starter's, `demos/starter/hosts/LouisAgent.Starter.Api`,
+   into `demos/acme/hosts/`, and add the copy to the solution and to `SolutionLayoutTests` too. Give the copy its own
+   project name, namespace and `UserSecretsId`, so it reads none of the starter's secrets. Point its project reference
+   and `.Site<…>` at your site, and name your identities and packs in it. Its `appsettings.Development.json` keeps
+   `Agent:AuditDirectory` outside the repository, so change only the last part, to
+   `../../../../../louis-agent-audit/acme`. A host won't start with its audit record inside `Agent:WorkspaceRoot`,
+   where the agent's file tools could change it.
 
 The site it makes offers two themes, glass and flat, and opens in glass, light. A visitor picks another with the
 switch in the chat's settings or at the foot of the admin's sidebar. The browser remembers it, so the next page and the
@@ -70,10 +72,11 @@ yours to fill:
 ## Name your product when accounts are on
 
 Accounts are on once the site's program has `Accounts:SqlUrl`. The program then needs your product in its `Products`
-section, or it doesn't start. The entry you copied with the program is the other program's, so make it yours in
-`appsettings.json`. Give it your own id and list every address the site is reached at. At any other address the pages
-still load, but the chat and the sign-in get a 404. [Setup](../SETUP.md#products-the-products-a-host-serves) has each
-setting and an example.
+section, or it doesn't start. The program you copied has two entries in `appsettings.json`, the starter's, so make them
+yours. `starter` is the product your customers use, and `starter-admin`, at `admin.localhost`, is the operator's: the
+one for whoever runs the site. Give each your own id and list every address it is reached at. At an address no entry
+lists, the pages still load, but the chat and the sign-in get a 404.
+[Setup](../SETUP.md#products-the-products-a-host-serves) has each setting and an example.
 
 A proxy in front of the program has to pass the visitor's `Host` header through, since that is the address the
 product is found by. And a site has accounts or the open door for visitors (`Api:Door:Identities`), not both.
@@ -81,8 +84,66 @@ product is found by. And a site has accounts or the open door for visitors (`Api
 Outside Development the program also needs `Accounts:SignInKeysDirectory`, a folder for the keys behind every
 sign-in, or it doesn't start. [Setup](../SETUP.md#the-keys-behind-every-sign-in) says what that folder has to be.
 
-With accounts off and no product named, there is nothing to set. Remove the copied entry then, because a named
+With accounts off and no product named, there is nothing to set. Remove the copied entries then, because a named
 product limits the addresses even without accounts.
+
+## Become the operator
+
+With accounts on, the site's admin doesn't open with a key. It opens for the operator: a person your settings name,
+signed in at the operator's address with a second step. A second step is the code from an authenticator app, or a
+passkey. A recovery code isn't one.
+
+![Becoming the operator: start the program, register at the operator's address, set up the second step, sign in with it, read your account's id, name it in the settings and start again](diagrams/spawn-a-site-operator.svg)
+
+First give the program an accounts database, a SQL Server you can reach, and a key of its own. A host with accounts
+doesn't start with the key check off, and no key, as the copied Development settings would leave it. Both are secrets,
+so they go in your program's user secrets:
+
+```bash
+dotnet user-secrets set "Accounts:SqlUrl" "your connection string" --project demos/acme/hosts/Acme.Api
+dotnet user-secrets set "Api:ApiKey" "a key of your own" --project demos/acme/hosts/Acme.Api
+```
+
+1. **Start the program, the first time.** No mail is sent yet, so the confirmation link goes to the log, and the log
+   shows it only in full when `Agent:LogContent` is `full`. That setting writes what people type into the log too, so
+   use it on your own machine alone:
+
+   ```bash
+   Agent__LogContent=full dotnet run --project demos/acme/hosts/Acme.Api
+   ```
+
+2. **Register at the operator's address**, `http://admin.localhost:5101/register` with the starter's port. Open the
+   confirmation link from the log, then sign in.
+3. **Set up the second step** on `/profile`. Turn two-factor on: add the key to your authenticator app and type its
+   code. Keep the recovery codes it shows, apart from your password. A passkey does the job too.
+4. **Sign out, then sign in again** with your password and the code, or with the passkey. The second step counts for
+   the sign-in it was done in.
+5. **Find your account's id.** Open `http://admin.localhost:5101/account/me` and copy `userId`.
+6. **Name yourself.** Only now, with the second step set up, put the id in `Accounts:Operators`:
+
+   ```json
+   "Accounts": {
+     "Operators": [ "the userId you copied" ]
+   }
+   ```
+
+7. **Start the program again.** `/account/me` now says `"operator": "ready"`, and `/admin` opens.
+
+A second step counts for twelve hours, which `Accounts:SecondStepMaxAge` changes. When the admin pages stop reading,
+sign out and in again with your code. A key typed into one of them opens nothing here.
+
+### If you lose your second step
+
+With a second passkey, sign in with it, and the admin opens at once. With a recovery code, you get in but the admin
+stays closed until you have a new second step:
+
+1. Sign in with your password, and type a recovery code where the code is asked for.
+2. On `/profile`, turn two-factor off.
+3. Set it up again, adding the key the page shows to the app on your new phone.
+4. Sign out, and sign in with the code from that app.
+
+With neither left, make a new account the same way, put its id in `Accounts:Operators` in the old one's place, and
+start the program again.
 
 ## Name your areas in one place
 

@@ -102,6 +102,13 @@ admin and other hosts need. Its routes are versioned under `/v1`, and a test pin
 of access. **Open** is anyone. **Key** is the agent's key, or a chat's secret for its own chat. **Host key** is
 another louis-agent host, and **admin** is the admin's key.
 
+That table of access is for a host without accounts. On a host with them, a route also says who may call it, and one
+that says nothing answers only the operator ([who may call what](../projects/LouisAgent.Api.md#on-a-host-with-accounts-a-route-says-who-may-call-it)).
+The chats are a tenant member's or another program's with the key. The workspace, git, the model profiles, the
+decision on a drafted skill and every **admin** route are the operator's, a named person signed in with a second step,
+and no key opens the admin. `GET /v1/identities` gives the operator each identity's voice and packs, and another program
+with the key the names alone.
+
 ### Chats
 
 | Route | Access | What it does |

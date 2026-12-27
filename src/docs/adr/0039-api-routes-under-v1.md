@@ -1,7 +1,8 @@
 # 0039. The agent API's routes follow one rule, under /v1
 
 **Status:** Accepted · **Date:** 2026-10-25 (Louis: "we should conform", and "also pin this rule") ·
-**Recorded:** 2026-10-25
+**Recorded:** 2026-10-25 · **Amended:** 2026-12-27 (F209.1,
+[ADR 0147](0147-one-account-many-tenants-the-host-names-the-product.md))
 
 ## Context
 
@@ -39,6 +40,8 @@ it separates the API from the pages.
   (`POST /v1/sessions/{id}/cancel`, `POST /v1/git/stage`). A `GET` never changes anything.
 - **Every `/v1` route needs the API key, unless the code marks it open.** Today that is the prices, the rates and their
   display. The admin routes keep their own key. An unknown `/v1` path is closed, and with the key it answers a JSON 404.
+  On a host with accounts a route says who may call it, and one that says nothing answers only the operator
+  ([ADR 0147](0147-one-account-many-tenants-the-host-names-the-product.md)).
 - **A client names the whole route, version included** (`v1/sessions`). The URL it is configured with names only the
   host.
 - **A test pins the table:** every route, its method and who may call it, in a golden file, with these rules checked on
