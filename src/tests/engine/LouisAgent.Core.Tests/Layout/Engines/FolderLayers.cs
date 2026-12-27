@@ -37,7 +37,8 @@ public sealed record FolderLayers(string RootNamespace, IReadOnlyDictionary<stri
         if (!Layers.TryGetValue(concern, out int layer)) yield break;
 
         // A folder of another concern breaks the rule at the file's own layer, as well as above it.
-        foreach (var (used, dependency) in code.FindFoldersReached(RootNamespace, projectUsings, owners))
+        foreach (var (used, dependency) in code.FindFoldersReached(RootNamespace, projectUsings, owners,
+                     Layers.Keys))
         {
             if (used == concern || !Layers.TryGetValue(used, out int usedLayer) || usedLayer < layer) continue;
 

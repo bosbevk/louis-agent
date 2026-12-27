@@ -189,6 +189,24 @@ public partial class ArchitectureTests
             Has.One.Contains("uses Hosting (layer 4)"));
     }
 
+    /// <summary>Config reaches Hosting through the enclosing Core namespace, without a using.</summary>
+    [Test]
+    public void ANameRelativeToCore_BreaksTheLayers()
+    {
+        var code = CodeFile.Parse(
+            """
+            namespace LouisAgent.Core.Config;
+
+            public sealed class Sample
+            {
+                private Hosting.AgentHostContext? _host;
+            }
+            """, "Config/Sample.cs");
+
+        Assert.That(FindLayerBreaks("Config/Sample.cs", code, [], CoreAlone),
+            Has.One.Contains("uses Hosting (layer 4)"));
+    }
+
     /// <summary>
     /// A name another engine project owns is that project's, never one of core's folders, though it starts with
     /// core's root: the web contracts and Core.Web are not core's Web folder.
@@ -406,7 +424,8 @@ public partial class ArchitectureTests
         string concern = FolderOf(file).Split('/')[0];
         if (!Layers.TryGetValue(concern, out int layer)) yield break;
 
-        foreach (var (used, dependency) in code.FindFoldersReached(RootNamespace, projectUsings, owners))
+        foreach (var (used, dependency) in code.FindFoldersReached(RootNamespace, projectUsings, owners,
+                     Layers.Keys))
         {
             if (Layers.TryGetValue(used, out int usedLayer) && usedLayer > layer)
             {

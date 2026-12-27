@@ -2,6 +2,8 @@ using LouisAgent.SessionStream.Wire.Requests.Approvals;
 using LouisAgent.Web.Chats;
 using LouisAgent.Web.Chats.Approvals;
 using LouisAgent.Web.Controls.Turns;
+using LouisAgent.Web.Controls.Turns.Approvals;
+using LouisAgent.Web.Testing;
 using LouisAgent.Web.Text;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -130,6 +132,18 @@ public class ApprovalCardTests
             Assert.That(cut.Find(".approval-card").TextContent,
                 Does.Contain(new ChatText().Approvals.WrittenOver));
         });
+    }
+
+    /// <summary>The waiting card shows the tool, its input and three ways to answer.</summary>
+    [Test]
+    public void AWaitingCall_MatchesTheGoldenFile()
+    {
+        using var ctx = Context();
+
+        var cut = ctx.Render<ApprovalCard>(p => p.Add(x => x.Request, Waiting().Approvals[0])
+            .Add(x => x.OnAnswer, _ => { }).Add(x => x.CanAnswer, true));
+
+        Snapshots.Match("Controls/Turns/Approvals/ApprovalCard.waiting.html", cut.Markup);
     }
 
     /// <summary>A test's own Blazor, with the chat's words.</summary>
