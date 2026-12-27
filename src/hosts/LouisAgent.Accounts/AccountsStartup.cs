@@ -4,6 +4,7 @@ using LouisAgent.Abstractions.Tenancy;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Accounts.Config;
 using LouisAgent.Accounts.Endpoints;
+using LouisAgent.Accounts.Endpoints.Addresses;
 using LouisAgent.Accounts.Endpoints.Confirmation;
 using LouisAgent.Accounts.External;
 using LouisAgent.Accounts.Mail;
@@ -184,7 +185,7 @@ public static class AccountsStartup
             throw new InvalidOperationException(MessageText.Format(AccountErrorMessage.UseBeforeMap));
 
         var account = app.MapGroup(Prefix);
-        account.MapIdentityApi<AccountUser>().WithConfirmationRedirect();
+        account.MapIdentityApi<AccountUser>().WithConfirmationRedirect().WithAddressLimit();
         account.MapAccountRoutes();
         return app;
     }

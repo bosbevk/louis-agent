@@ -1,3 +1,4 @@
+using LouisAgent.Accounts.Endpoints.Addresses;
 using LouisAgent.Accounts.Endpoints.External;
 using LouisAgent.Accounts.Endpoints.Passkeys;
 using LouisAgent.Accounts.Endpoints.Tenants;
@@ -35,7 +36,7 @@ public static class AccountRoutes
         passkeys.MapPost("", PasskeyHandlers.Add).RequireAuthorization();
         passkeys.MapGet("", PasskeyHandlers.List).RequireAuthorization();
         passkeys.MapDelete("/{id}", PasskeyHandlers.Remove).RequireAuthorization();
-        passkeys.MapPost("/request-options", PasskeyHandlers.RequestOptions);
+        passkeys.MapPost("/request-options", PasskeyHandlers.RequestOptions).WithAddressLimit();
         passkeys.MapPost("/login", PasskeyHandlers.Login);
         return account;
     }

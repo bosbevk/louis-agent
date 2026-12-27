@@ -12,6 +12,10 @@ public enum AccountUserText
     [Holes(typeof(DisplayNameTooLongHoles))]
     DisplayNameTooLong,
 
+    [Description("An email address is at most {Max} characters.")]
+    [Holes(typeof(EmailTooLongHoles))]
+    EmailTooLong,
+
     [Description("This is the last way into the account: set a password first.")]
     LastWayIn,
 

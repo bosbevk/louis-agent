@@ -35,12 +35,13 @@ public static class ConfirmationRedirect
             return answer;
         if (!WantsHtml(context.HttpContext.Request)) return answer;
 
-        // Identity answers Results<ContentHttpResult, UnauthorizedHttpResult>, a wrapper around the one it chose.
+        // Identity answers Results<ContentHttpResult, UnauthorizedHttpResult>, a wrapper around the one it chose; an
+        // address over the limit is answered before it, with a ValidationProblem.
         object? chosen = answer is INestedHttpResult nested ? nested.Result : answer;
         return chosen switch
         {
             ContentHttpResult => Results.Redirect(Landing(done: true)),
-            UnauthorizedHttpResult => Results.Redirect(Landing(done: false)),
+            UnauthorizedHttpResult or ValidationProblem => Results.Redirect(Landing(done: false)),
             _ => answer
         };
     }

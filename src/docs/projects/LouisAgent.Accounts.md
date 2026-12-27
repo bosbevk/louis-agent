@@ -60,6 +60,16 @@ Identity's routes under `/account` are Microsoft's own: `register`, `login?useCo
 `resendConfirmationEmail`, `forgotPassword`, `resetPassword`, `manage/info` and `manage/2fa`. A person can't sign in
 until they've clicked the link in the confirmation mail.
 
+An email address is at most 256 characters. That is no setting but a fact of the database: Identity makes the columns
+that hold an address that wide, and `LouisAgent.Accounts.Tests` holds the number to the model's own. An address is kept
+as it was typed and once more in the upper-case form Identity looks people up by, and both have to fit.
+
+`Endpoints/Addresses/AddressLimit` asks this in one place, before a route does anything with the address: a filter on
+Identity's routes, and on our own for a passkey's options. A longer address gets the same answer on every one of them, a
+400 that says what the limit is. Only the address decides, and no account is looked at, so the answer says nothing about
+who has an account. A browser that follows a link with a longer address in it lands on the web's page, failed (part 6),
+and one that comes from a provider goes back to the sign-in page (part 7).
+
 *Decided in:* [ADR 0087](../adr/0087-identity-is-the-identity-server.md).
 
 ### 2. Our routes beside them
@@ -376,6 +386,7 @@ src/hosts/LouisAgent.Accounts/
 │                        # SignInKeys (the folder the keys behind the cookie are kept in), SignInKeysGuard (that it is the app's alone),
 │                        # SignInKeysCheckTime (how long each of its checks may take, and the range)
 ├── Endpoints/           # AccountHandlers (named static methods), AccountRoutes (the map), AccountProblems (a refusal in Identity's shape);
+│                        # Addresses/ (AddressLimit: the longest email address, on every route that takes one),
 │                        # Confirmation/ (the link's landing), External/ (ExternalLoginHandlers: the challenge, the callback, the second step's code, unlink, a first password; SignInPage; LocalPath),
 │                        # Passkeys/ (the options, add, list, remove, sign in), Tenants/ (TenantHandlers: a person's own tenants, and the choice)
 ├── External/            # IExternalProvider, ExternalProvider (the wire names), ProviderKeys, ExternalProviders, SaidEmail (the email a provider named, and its mark); Providers/ (Google, Microsoft, LinkedIn)
@@ -442,7 +453,8 @@ played by the test in the shape the provider documents.
 `LouisAgent.Accounts.IntegrationTests` runs against a real server. It covers the migrations, one email across
 the table, the memberships, and the store. It has a test host that does what a program does: register, confirm from the
 mail, sign in with the cookie, read `/account/me`, change the name, sign out and delete. The route table is pinned
-there too. CI runs it against a SQL Server service container.
+there too. `AddressLimitTests` sends every route that takes an email address one at the limit and one over it, in plain
+letters and in accented ones. CI runs it all against a SQL Server service container.
 
 The move to memberships is proved there on databases the earlier version made and used. `Store/Upgrade/Earlier` keeps
 that version's table as it was, with Identity's own routes on it, so a test can add people the old way, start the new
