@@ -37,7 +37,7 @@ public static class AccountsPart
 
     /// <summary>
     /// The accounts' middleware, refused first where the API's door for visitors is open beside them, or where the
-    /// sign-in keys' folder lies in the agent's workspace. Both are asked here, the one place that knows both sides.
+    /// sign-in keys' folder lies in the agent's workspace. Both are asked here, before the database is touched.
     /// </summary>
     private static void UseAccounts(HostStageContext stage)
     {

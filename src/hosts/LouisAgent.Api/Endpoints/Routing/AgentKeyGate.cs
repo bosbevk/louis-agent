@@ -14,8 +14,8 @@ namespace LouisAgent.Api.Endpoints.Routing;
 /// <summary>
 /// The key every API call must present, since the agent can run commands and write files: a route under <c>/v1</c>
 /// is closed until the code opens it (ADR 0039). A signed-in person's call from the browser app counts in place of the
-/// key, at a listed address once a product is named and only for a tenant the accounts say is theirs, and whom it let
-/// in is marked on the request for the record.
+/// key and over it, at a listed address once a product is named and only for a tenant the accounts say is theirs, and
+/// whom it let in is marked on the request, the one place the rest reads that from.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0039-api-routes-under-v1.md">ADR 0039: the API routes live under /v1</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0147-one-account-many-tenants-the-host-names-the-product.md">ADR 0147: one account, many tenants</seealso>
@@ -62,20 +62,32 @@ internal static class AgentKeyGate
     /// <summary>Marks a request as one that came with the key.</summary>
     internal static void MarkKeyed(HttpContext context) => context.Items[KeyedMark] = true;
 
-    /// <summary>Whether the gate saw the key on this request.</summary>
+    /// <summary>
+    /// Whether this request is the key's: the gate saw the key, and no person the accounts know beside it.
+    /// </summary>
     internal static bool IsKeyed(HttpContext context) => context.Items.ContainsKey(KeyedMark);
 
     /// <summary>Where the gate marks a request whose signed-in person it took, on the web's own call.</summary>
     private const string SignedInMark = "louis-agent.signed-in";
 
-    /// <summary>Whether the gate took the cookie's person on this request, whether or not the key came too.</summary>
+    /// <summary>
+    /// Whether the gate took the cookie's person on this request. It is the one thing that makes a request a person's:
+    /// a cookie on any other call, and somebody who has no tenant here, are nobody.
+    /// </summary>
     internal static bool IsSignedIn(HttpContext context) => context.Items.ContainsKey(SignedInMark);
 
     /// <summary>Where the gate keeps whose work a signed-in person's request is.</summary>
     private const string ScopeMark = "louis-agent.scope";
 
-    /// <summary>Keeps on the request whose work it is.</summary>
-    internal static void MarkScope(HttpContext context, TenantScope scope) => context.Items[ScopeMark] = scope;
+    /// <summary>
+    /// Marks a request as its signed-in person's, with whose work it is; that is none only on a host whose accounts
+    /// know no tenants.
+    /// </summary>
+    internal static void MarkSignedIn(HttpContext context, TenantScope? scope)
+    {
+        context.Items[SignedInMark] = true;
+        if (scope is not null) context.Items[ScopeMark] = scope;
+    }
 
     /// <summary>
     /// Whose work the request is, as the host's accounts said while it came in; none when they were asked about nobody.
@@ -148,16 +160,26 @@ internal static class AgentKeyGate
     private static async Task GuardAsync(HttpContext context, RequestDelegate next, string apiKey, OpenDoor? door,
         ProductHosts? products)
     {
-        // The guide's door first: a visitor it admits passes, and one past the day's cap hears so. It is told
-        // whether the key came, so an operator's run is no visitor.
-        bool keyed = BringsKey(context, apiKey);
-        if (keyed) MarkKeyed(context);
-        // The cookie is weighed on a route a person may call even when the key came, so the record can name them.
+        // The cookie is weighed first on a route a person may call, whether or not the key came. Somebody signed in who
+        // has no tenant here now may do nothing a sign-in lets others do.
         var access = AccessFor(context.Request.Path, context.GetEndpoint());
-        bool signedIn = access == RouteAccess.Key && CookieCounts(context);
-        if (signedIn) context.Items[SignedInMark] = true;
-        // Somebody signed in who has no tenant here now may do nothing a sign-in lets others do.
-        bool inNoTenant = signedIn && !await FindScopeAsync(context, products);
+        bool cookieCounts = access == RouteAccess.Key && CookieCounts(context);
+        bool signedIn = cookieCounts && await TryTakePersonAsync(context, products);
+        bool inNoTenant = cookieCounts && !signedIn;
+
+        // A person wins over the key: one the accounts know is that person and no more, and one in no tenant isn't let
+        // in by it.
+        bool keyed = BringsKey(context, apiKey) && ScopeOf(context) is null;
+        if (keyed && inNoTenant)
+        {
+            await AnswerNothingAsync(context);
+            return;
+        }
+
+        if (keyed) MarkKeyed(context);
+
+        // Then the guide's door: a visitor it admits passes, and one past the day's cap hears so. It is told whether
+        // the key counts, so an operator's run is no visitor.
         var answer = door is null ? OpenDoorAnswer.NotMine : await door.ConsiderAsync(context, keyed);
         if (answer == OpenDoorAnswer.Capped)
         {
@@ -166,7 +188,7 @@ internal static class AgentKeyGate
             return;
         }
 
-        if (answer == OpenDoorAnswer.Pass || MayPass(access, keyed, signedIn && !inNoTenant))
+        if (answer == OpenDoorAnswer.Pass || MayPass(access, keyed, signedIn))
         {
             await next(context);
             return;
@@ -185,12 +207,16 @@ internal static class AgentKeyGate
     }
 
     /// <summary>
-    /// Asks the host's accounts whose work a signed-in person's call is, and keeps the answer on the request. False
-    /// when it is nobody's; a host whose accounts know no tenants has nothing to ask.
+    /// Asks the host's accounts whose work a signed-in person's call is, and marks the request as theirs once that is
+    /// known. False when it is nobody's; a host whose accounts know no tenants has nothing to ask.
     /// </summary>
-    private static async Task<bool> FindScopeAsync(HttpContext context, ProductHosts? products)
+    private static async Task<bool> TryTakePersonAsync(HttpContext context, ProductHosts? products)
     {
-        if (context.RequestServices.GetService<ITenantAccess>() is not { } access) return true;
+        if (context.RequestServices.GetService<ITenantAccess>() is not { } access)
+        {
+            MarkSignedIn(context, scope: null);
+            return true;
+        }
 
         string? product = products?.ProductOf(context.Request.Host.Value);
         string? person = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -202,7 +228,7 @@ internal static class AgentKeyGate
         string? chosen = signIn?.Properties?.GetString(SignInNotes.Tenant);
         if (await access.FindScopeAsync(product, person, chosen, context.RequestAborted) is not { } scope) return false;
 
-        MarkScope(context, scope);
+        MarkSignedIn(context, scope);
         return true;
     }
 

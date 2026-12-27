@@ -24,20 +24,25 @@ public class SessionOpenerTests
     public void ASignedInPerson_IsTheOpener_WithTheRequestsTenant()
     {
         var request = Request(true, new Claim(ClaimTypes.NameIdentifier, "u1"));
-        AgentKeyGate.MarkScope(request, new TenantScope("one", "home", "u1"));
+        AgentKeyGate.MarkSignedIn(request, new TenantScope("one", "home", "u1"));
 
         Assert.That(SessionOpener.Of(request), Is.EqualTo(new SessionOpener("u1", "home")));
     }
 
-    /// <summary>Nobody signed in, or somebody with no id, opens nothing in a name.</summary>
+    /// <summary>Nobody the gate took, or somebody with no id, opens nothing in a name.</summary>
     [Test]
     public void NobodySignedIn_IsNoOpener()
     {
+        var withNoId = Request(true);
+        AgentKeyGate.MarkSignedIn(withNoId, scope: null);
+
         Assert.Multiple(() =>
         {
             Assert.That(SessionOpener.Of(new DefaultHttpContext()), Is.Null);
             Assert.That(SessionOpener.Of(Request(false, new Claim(ClaimTypes.NameIdentifier, "u1"))), Is.Null);
-            Assert.That(SessionOpener.Of(Request(true)), Is.Null, "signed in with no id is nobody");
+            Assert.That(SessionOpener.Of(Request(true, new Claim(ClaimTypes.NameIdentifier, "u1"))), Is.Null,
+                "a cookie the gate didn't count is nobody");
+            Assert.That(SessionOpener.Of(withNoId), Is.Null, "signed in with no id is nobody");
         });
     }
 
@@ -47,6 +52,7 @@ public class SessionOpenerTests
     {
         var request = Request(true, new Claim(ClaimTypes.NameIdentifier, "u1"),
             new Claim(AccountClaims.Tenant, "home"));
+        AgentKeyGate.MarkSignedIn(request, scope: null);
 
         Assert.That(SessionOpener.Of(request), Is.EqualTo(new SessionOpener("u1", "")));
     }

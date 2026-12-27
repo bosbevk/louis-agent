@@ -90,6 +90,17 @@ public class NamingATenantTests
         Assert.That(await browser.ReadScopeAsync(tenantHeader: "acme"), Is.EqualTo(scope));
     }
 
+    /// <summary>The shared key beside a sign-in gives a person no more than they have, here nothing.</summary>
+    [Test]
+    public async Task WithTheSharedKey_APersonInNoTenant_IsStillInNone()
+    {
+        using var browser = _host.OpenBrowser();
+        await browser.SignInAsync("nobody");
+        browser.Headers["x-api-key"] = ApiKey;
+
+        Assert.That(await browser.ReadScopeAsync(), Is.EqualTo("404"));
+    }
+
     /// <summary>
     /// A tenant that isn't this person's here now isn't found: another's, a made-up one, a paused one, one without
     /// this product, one whose product ended, and no name at all. Every answer is the same, and the sign-in stays.

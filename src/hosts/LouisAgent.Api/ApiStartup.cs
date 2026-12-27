@@ -55,6 +55,9 @@ public static class ApiStartup
         bool lastingHashKey = app.Services.GetRequiredService<AgentOptions>().AuditHashKey is not null;
         // Read here, so a product that can't be right stops the start with the key check off too.
         app.Services.GetRequiredService<ProductHosts>();
+        // Asked of every program, also of one that puts the accounts in by hand: here both sides are known.
+        if (HasAccounts(app.Services) && app.Services.GetService<OpenDoorOptions>() is { Identities.Count: > 0 })
+            throw new InvalidOperationException(MessageText.Format(ApiErrorMessage.AccountsWithTheVisitorsDoor));
         switch (HostAuth.AtStartup(settings.Auth, apiKey, lastingHashKey))
         {
             case HostAuthDecision.Refuse:
@@ -77,6 +80,10 @@ public static class ApiStartup
         ((IApplicationBuilder)app).Properties[KeyChecked] = true;
         return app;
     }
+
+    /// <summary>Whether this host has accounts, which are what answers whose work a person's call is.</summary>
+    private static bool HasAccounts(IServiceProvider services) =>
+        services.GetRequiredService<IServiceProviderIsService>().IsService(typeof(ITenantAccess));
 
     /// <summary>
     /// Every route of the agent's API and the admin portal, and what the portal starts in the background. It refuses to

@@ -51,8 +51,9 @@ Accounts belong to products, so a host that turns them on has to name at least o
 ([what a product holds](LouisAgent.Api.md#configuration)), or it stops before it touches the database. Under
 `/account`, an address no product lists gets a bare 404, whoever calls, and that is asked first, so such a request
 reaches no database either. The same part refuses a start with accounts on and the API's door for visitors open
-(`Api:Door:Identities`): a host has one or the other. That check lives in `LouisAgent.Accounts.Hosting`, the one
-place that knows both, so a program that wires the accounts and the API by hand doesn't get it.
+(`Api:Door:Identities`): a host has one or the other. That check lives in `LouisAgent.Accounts.Hosting`, so it comes
+before the database is touched. A program that wires the accounts and the API by hand doesn't pass there, and is
+stopped by the API's own key check instead (`UseLouisAgentKey`), which asks the same.
 
 ### 1. Identity is the identity server
 

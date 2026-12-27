@@ -51,25 +51,35 @@ the key, the files, the pages, then the routes, and within a stage in the order 
 writes no order of its own, and the accounts come before the key whatever order it names them in. In the key stage
 `Api()`'s part calls `UseLouisAgentKey()`, which decides on the key with core's `HostAuth`. Without `Api:ApiKey`,
 the start-up stops before it listens, unless `Api:Auth` set to `off` says the API is open on purpose, which is logged as a
-warning. With a key, it adds `AgentKeyGate`, which asks the open door first.
+warning. With a key, it adds `AgentKeyGate`, which asks the open door before it turns a call away. It also stops the
+start when the host has accounts and the open door is open, since a host has one or the other. Every program calls it,
+so one that puts the accounts in by hand is asked too.
 
 One host can serve several products, and the address a request came in on says which one is asked for. A product is
 an entry of the `Products` section: the addresses it is reached at, and later the agent, the tools and the people it is
 for. Once any product is named, the key gate answers a `/v1` call at an address none of them lists with the same 404
 as a route that isn't there. The gate asks this before the door, so such a visitor isn't counted. A call that brings
-the key is let through whatever its address, since our own programs reach the API at inside addresses, such as
-`api:8080`, that no product lists. An API open on purpose has no key gate, and keeps to this machine as above. An
-address names a product and nothing more: it gives nobody a right to anything. With no product named, the gate behaves
-as though products didn't exist. The settings are read as the gate is put in, and ones that can't be right stop the
-start, naming the key.
+the key, and no person beside it, is let through whatever its address, since our own programs reach the API at inside
+addresses, such as `api:8080`, that no product lists. An API open on purpose has no key gate, and keeps to this machine
+as above. An address names a product and nothing more: it gives nobody a right to anything. With no product named, the
+gate behaves as though products didn't exist. The settings are read as the gate is put in, and ones that can't be right
+stop the start, naming the key.
 
 On a host with accounts, the gate asks one more thing of a signed-in person's call: which tenant they are in here. It
 hands `ITenantAccess` the product, the person and the tenant they chose, and the accounts answer from their database,
 on every such call. The choice comes from the sign-in's own notes and from nowhere else in the request. The answer, a
 `TenantScope`, is kept on the request, and what comes later reads it there. When there is none, the sign-in opens
-nothing: the call gets the 404 of a route that isn't there, unless it brings the key as well. Which tenants are a
-person's own is [the accounts' to say](LouisAgent.Accounts.md#4-the-product-and-the-tenants), and a host whose
-accounts register no `ITenantAccess` is asked nothing.
+nothing: the call gets the 404 of a route that isn't there. Which tenants are a person's own is
+[the accounts' to say](LouisAgent.Accounts.md#4-the-product-and-the-tenants), and a host whose accounts register no
+`ITenantAccess` is asked nothing.
+
+Somebody counts as signed in only once their tenant is found, and from then on they win over the key. A call that
+brings both is that person's: it reaches their own chats and nobody else's, and nothing after the gate sees a key. With
+no tenant, the key beside them doesn't help, and they get the same 404. That way a key left in a browser, or added by
+something in between, never turns a customer into the operator. A cookie on a call the web didn't make isn't weighed at
+all, so with the key it is the key's call and with nothing else it is nobody's. The gate writes what it found on the
+request, and that mark is the only place the rest of the API learns who a person is. The routes only the key opens,
+such as the skills', never look at the cookie.
 
 The address is the request's `Host` header, tidied by `ProductHosts`: lower case, no port, no leading `www.`. The API
 reads no `X-Forwarded-Host`, and .NET's `ASPNETCORE_FORWARDEDHEADERS_ENABLED` doesn't process that header either
@@ -294,19 +304,19 @@ sent back once as `secret` in the created reply and never kept as itself. A chat
 ask opens one with the key and a `parent`, takes its parent's owner, so a visitor's window reaches it with the secret
 it already holds; a parent here that isn't the caller's is refused as unknown. Every route that takes a chat's id
 reads who is calling (`SessionCaller`): the key, which the gate marks on the request and which reaches every chat;
-the signed-in person's id; or the secret in the `X-Chat-Secret` header, compared in fixed time. Then it looks the
-chat up through `AgentSessions.GetAsync(id, caller)`, and a chat that isn't the caller's is a `404`, as for one that
-never was. What comes back is a `FoundSession`: the session, or nothing, or the reason a chat that is there can't be
-opened right now, which the route answers as a `503`. Who the chat answers to is read before anything else, so only
-its own caller ever learns that it is there. The unscoped lookup is private to `AgentSessions`, so a new route can't
-forget to ask. With `Api:Auth` off on purpose, every call it lets in has the operator's rights.
+the id of the signed-in person the gate took; or the secret in the `X-Chat-Secret` header, compared in fixed time. Then
+it looks the chat up through `AgentSessions.GetAsync(id, caller)`, and a chat that isn't the caller's is a `404`, as for
+one that never was. What comes back is a `FoundSession`: the session, or nothing, or the reason a chat that is there
+can't be opened right now, which the route answers as a `503`. Who the chat answers to is read before anything else, so
+only its own caller ever learns that it is there. The unscoped lookup is private to `AgentSessions`, so a new route
+can't forget to ask. With `Api:Auth` off on purpose, every call it lets in has the operator's rights.
 
 The audit record names whom the gate authenticated, never whom a request's body says it is. The gate marks on the
 request what it checked, and `SessionCaller.PrincipalOf` reads only those marks: a signed-in person, a cookie the
-web's own call is accepted by, is their account, `{tenant}/{user}`, or `/{user}` when the gate found no tenant of
-theirs, which a call can only have when it brought the key too, or on a host that has no tenants to ask about; the key
-alone is a shared key named by its setting, `Api:ApiKey`; and when a request brings both, the account is named and the
-rights stay the key's. A cookie without the web's header is never an account. The message route and the go-on run their turn for that principal, and
+web's own call is accepted by, is their account, `{tenant}/{user}`, or `/{user}` on a host that has no tenants to ask
+about; the key alone is a shared key named by its setting, `Api:ApiKey`; and when a request brings both, the account is
+named, and on a host with accounts the rights are that person's too. A cookie without the web's header is never an
+account. The message route and the go-on run their turn for that principal, and
 the answer route writes the person's answer under whoever answered. A visitor the open door let in is named by the
 engine itself, every line of their turn a visitor's with their day tag, and their values hashed under the process's
 own key, nothing readable. With `Api:Auth` off nobody is authenticated, so nobody is named and every line says
@@ -864,7 +874,7 @@ written in the sessions API's snake case.
 | `Endpoints/Answers/CreatedJson.cs` | A `201` with its `Location` and its JSON body |
 | `Endpoints/*/…Handlers.cs` | Each route's named handler beside its `…Endpoints.cs` (sessions, info, admin) |
 | `Messages/` | The API's own texts as enums (ADR 0009): errors, log lines, what the model reads (`ApiModelText`), what the user reads (`ApiUserText`, with the git tabs' answers in `ApiGitText` and approvals' in `ApiApprovalText`), and their holes |
-| `Sessions/Owners/` | Who a chat answers to (part 8): `ChatOwner`, kept with the chat, the key alone, a person's id or a visitor's secret's hash; `SessionCaller`, who a request is, read once from the gate's mark, the claims and the `X-Chat-Secret` header; `OpeningOwner`, a new chat's owner, its parent's when it has one here; `FoundSession`, what a caller who asks for a chat gets: its session, nothing, or why it can't be opened right now |
+| `Sessions/Owners/` | Who a chat answers to (part 8): `ChatOwner`, kept with the chat, the key alone, a person's id or a visitor's secret's hash; `SessionCaller`, who a request is, read once from the gate's marks and the `X-Chat-Secret` header; `OpeningOwner`, a new chat's owner, its parent's when it has one here; `FoundSession`, what a caller who asks for a chat gets: its session, nothing, or why it can't be opened right now |
 | `Sessions/SessionOpener.cs` | Who opened a session when a signed-in person did: their id from the sign-in, and the tenant the gate found for the request; a session a key opened has none (ADR 0147) |
 | `Sessions/Prompts/` | `TurnPrompt`, the message a turn sends the model, opened by our words asking it to carry on when the message carries on past a budget (`CarryOn`, F7.3), `PageBlock`, the page the visitor is reading, cut at the host's page length, and `AttachmentCut`, the one rule that cuts an attached text, as the prompt shows it and the session keeps it |
 | `Sessions/AgentSession.cs`, `AgentSessions.cs` | One conversation (id, engine, toolsets, depth, role, place, attachments, files, history, turn lock, cancellation), and the sessions in memory, read back from the store when one isn't there (part 8) |
@@ -958,8 +968,10 @@ database is `MongoStandIn`, so they need no MongoDB. What the store keeps is tes
 `LouisAgent.Api.IntegrationTests`.
 
 For the routes, `ApiRoutesSnapshot.json` pins every route, its method and who may call it, and `ApiRouteRuleTests`
-checks ADR 0039's rule on that table. The in-memory host, `ApiTestHost`, runs the key gate (`AgentKeyGateTests`), a
-session's `201` (`SessionCreatedTests`), and the git resources in a temporary repository (`GitResourceTests`).
+checks ADR 0039's rule on that table. `RouteDoorsTests` holds who a call is taken for on a host with accounts: the
+person, the key or a visitor, whatever else the call brings. The in-memory host, `ApiTestHost`, runs the key gate
+(`AgentKeyGateTests`), a session's `201` (`SessionCreatedTests`), and the git resources in a temporary repository
+(`GitResourceTests`).
 
 For the site's pages, `PagePrerendererTests` draw a sample page, and `PageShellTests` fill the code-review site's real
 `index.html`. `SitePagesTests` ask the test server for a page, a section, a page with no description, one that throws,

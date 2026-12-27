@@ -14,10 +14,13 @@ public sealed record SessionOpener(string UserId, string TenantId)
     /// <summary>The account this person is, as the audit record names it: their tenant and their user.</summary>
     public TurnPrincipal Principal => new(PrincipalKind.Account, $"{TenantId}/{UserId}");
 
-    /// <summary>The person this request's sign-in names, or null for a call with a key and no person.</summary>
+    /// <summary>
+    /// The person the key gate took this request for; none for any other call, a cookie the gate didn't count among
+    /// them.
+    /// </summary>
     public static SessionOpener? Of(HttpContext context)
     {
-        if (context.User.Identity?.IsAuthenticated != true) return null;
+        if (!AgentKeyGate.IsSignedIn(context)) return null;
 
         string? user = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(user)) return null;

@@ -116,9 +116,9 @@ public class SessionCallerPrincipalTests
         });
     }
 
-    /// <summary>The key and an accepted cookie together name the person, while the rights stay the key's.</summary>
+    /// <summary>The key and an accepted cookie together name the person, and the rights are that person's.</summary>
     [Test]
-    public async Task TheKeyAndAnAcceptedCookie_NameTheAccount_WithTheKeysRights()
+    public async Task TheKeyAndAnAcceptedCookie_NameTheAccount_WithThePersonsRights()
     {
         var (status, seen) = await CallAsync(new Call(SignedIn: true, WebsHeader: true, WithKey: true));
 
@@ -126,7 +126,7 @@ public class SessionCallerPrincipalTests
         {
             Assert.That(status, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(seen.Principal, Is.EqualTo(Ann));
-            Assert.That(seen.Caller, Is.EqualTo(SessionCaller.Operator));
+            Assert.That(seen.Caller, Is.EqualTo(new SessionCaller(Keyed: false, "ann")));
         });
     }
 

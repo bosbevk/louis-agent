@@ -43,13 +43,17 @@ public class GateAsksTheAccountsTests
         });
     }
 
-    /// <summary>In no tenant, a person is answered as at a route that doesn't exist, body and all.</summary>
-    [Test]
-    public async Task InNoTenant_TheAnswerIsThatOfNoSuchRoute()
+    /// <summary>
+    /// In no tenant, a person is answered as at a route that doesn't exist, body and all, and the key beside them opens
+    /// nothing.
+    /// </summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task InNoTenant_TheAnswerIsThatOfNoSuchRoute(bool withKey)
     {
         var accounts = new PlayedAccounts("ann", tenant: null);
 
-        var refused = await CallAsync(accounts);
+        var refused = await CallAsync(accounts, withKey: withKey);
 
         Assert.Multiple(() =>
         {
@@ -59,13 +63,13 @@ public class GateAsksTheAccountsTests
         });
     }
 
-    /// <summary>The key still opens its routes, for somebody in no tenant too, and names no tenant then.</summary>
+    /// <summary>With the key as well, a person's call is still their own work, in their own tenant.</summary>
     [Test]
-    public async Task WithTheKey_ACallPasses_AndIsNobodysWork()
+    public async Task WithTheKey_ACallIsStillThePersonsWork()
     {
-        var answer = await CallAsync(new PlayedAccounts("ann", tenant: null), withKey: true);
+        var answer = await CallAsync(new PlayedAccounts("ann", "acme"), withKey: true);
 
-        Assert.That((answer.Status, answer.Body), Is.EqualTo((HttpStatusCode.OK, "nobody's")));
+        Assert.That((answer.Status, answer.Body), Is.EqualTo((HttpStatusCode.OK, "one/acme/ann")));
     }
 
     /// <summary>A route only the key opens asks nothing about the person, and takes no sign-in.</summary>

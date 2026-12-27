@@ -754,7 +754,7 @@ worth, so the name comes from the place the check happened. The console, a one-s
 name the person at this machine by the operating-system account, since whoever started them is at the keyboard. The
 API's key gate marks on the request what it checked, and `SessionCaller` reads only those marks: the key alone is a
 shared key named by its setting, a signed-in person is their account, and a request bringing both names the account
-while keeping the key's rights. The MCP server does the same through a call filter, the key over HTTP, the person over
+with the key's rights on a host without accounts and the person's own on a host with them. The MCP server does the same through a call filter, the key over HTTP, the person over
 stdio. The orchestrator has no caller at all, so it names no one and gives the error it triages as each turn's cause.
 
 The first design had the gate name the open door's visitor too, and it was dropped. The engine already makes every
