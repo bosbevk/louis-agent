@@ -24,13 +24,13 @@ public class AccountsPartTests
     public void TheAccounts_ReadTheirOwnSection()
     {
         var agent = new LouisAgentBuilder(new ServiceCollection(), new ConfigurationBuilder()
-            .AddInMemoryCollection([KeyValuePair.Create<string, string?>("Accounts:CookieDomain", ".example.test")])
+            .AddInMemoryCollection([KeyValuePair.Create<string, string?>("Accounts:CopyTakenBefore", "an-upgrade")])
             .Build());
 
         agent.Accounts();
 
         var options = agent.Services.Select(service => service.ImplementationInstance).OfType<AccountsOptions>();
-        Assert.That(options.Single().CookieDomain, Is.EqualTo(".example.test"));
+        Assert.That(options.Single().CopyTakenBefore, Is.EqualTo("an-upgrade"));
     }
 
     /// <summary>The accounts' two parts: their middleware before the key, and their routes.</summary>

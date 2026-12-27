@@ -121,6 +121,8 @@ suite".
   of those rules, which goes stale when a rule is added. So a test added under a demo's `tests/` is checked against
   them before it is committed: FX386's test of a demo's message enums, put in a `Messages/` folder beside what it
   tested, failed that rule, and moved to its project's root it made seven files there.
+- **A new or removed route** needs its row in `src/docs/catalogue` in the same step (`CatalogueTests`). That file is
+  the technical writer's, so the builder names the route in the hand-back.
 - **Every project that reads a shared file.** What you touch is every project that reads the file, not the folder
   the file is in. A name added to the framework's colour list,
   `src/web/LouisAgent.Web/Styles/web/settings/_colours.scss`, is tested twice outside the framework. Each theme must

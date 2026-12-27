@@ -11,7 +11,6 @@ namespace LouisAgent.Accounts.Config;
 public sealed class AccountsOptions
 {
     private string? _sqlUrl;
-    private string? _cookieDomain;
     private string? _copyTakenBefore;
 
     /// <summary>The section the settings are read from.</summary>
@@ -22,13 +21,6 @@ public sealed class AccountsOptions
     {
         get => _sqlUrl;
         set => _sqlUrl = SettingText.Given(value);
-    }
-
-    /// <summary>The domain the sign-in cookie is set for; unset, the request's own host.</summary>
-    public string? CookieDomain
-    {
-        get => _cookieDomain;
-        set => _cookieDomain = SettingText.Given(value);
     }
 
     /// <summary>

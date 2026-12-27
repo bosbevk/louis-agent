@@ -32,16 +32,6 @@ public sealed class AccountsDbContext(DbContextOptions<AccountsDbContext> option
     /// <summary>Which products each tenant has, and had.</summary>
     public DbSet<TenantProduct> TenantProducts => Set<TenantProduct>();
 
-    /// <summary>
-    /// The tenant this account is in; none when it is in none, and none when it is in several, since nobody chose.
-    /// </summary>
-    public async Task<string?> FindOnlyTenantAsync(string accountId, CancellationToken cancellationToken = default)
-    {
-        var tenants = await Memberships.Where(m => m.AccountId == accountId).Select(m => m.TenantId)
-            .OrderBy(id => id).Take(2).ToListAsync(cancellationToken);
-        return tenants.Count == 1 ? tenants[0] : null;
-    }
-
     /// <summary>Identity's tables, then ours, then the email's uniqueness.</summary>
     protected override void OnModelCreating(ModelBuilder builder)
     {

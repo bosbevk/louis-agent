@@ -66,9 +66,9 @@ public class AccountStateTests
         Assert.That(seen, Is.EqualTo(new[] { true, false }));
     }
 
-    /// <summary>Blazor's principal carries the same claims the server's cookie does.</summary>
+    /// <summary>Blazor's principal says who is signed in, and which tenant they are in now.</summary>
     [Test]
-    public void ThePrincipal_HasTheCookiesClaims()
+    public void ThePrincipal_SaysWho_AndInWhichTenant()
     {
         var principal = CookieAuthenticationStateProvider.PrincipalOf(Ann);
 

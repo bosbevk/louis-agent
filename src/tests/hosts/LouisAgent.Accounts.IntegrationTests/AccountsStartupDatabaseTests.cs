@@ -85,8 +85,8 @@ public class AccountsStartupDatabaseTests
 
         await using var db = Open(Database);
         var ann = await db.Users.SingleAsync(u => u.NormalizedEmail == "ANN@EXAMPLE.COM");
-        Assert.That(await db.FindOnlyTenantAsync(ann.Id), Is.EqualTo("home"),
-            "registered through Identity's route, put in the open tenant by our store");
+        Assert.That(await db.Memberships.Where(m => m.AccountId == ann.Id).Select(m => m.TenantId).ToListAsync(),
+            Is.EqualTo(new[] { "home" }), "registered through Identity's route, put in the open tenant by our store");
     }
 
     /// <summary>Without the cookie, a route that needs a person answers 401, never a page.</summary>

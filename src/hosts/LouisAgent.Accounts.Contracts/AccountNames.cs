@@ -1,13 +1,27 @@
 namespace LouisAgent.Accounts.Contracts;
 
 /// <summary>
-/// The claims the sign-in cookie carries beyond Identity's own (the user id is <c>ClaimTypes.NameIdentifier</c>),
-/// named once here so the accounts library writes them and the API reads them by the same name.
+/// The claims the browser app gives a signed-in person beyond the usual ones (the user id is
+/// <c>ClaimTypes.NameIdentifier</c>). They are for its pages to read: no route of the server takes one.
 /// </summary>
 public static class AccountClaims
 {
-    /// <summary>The tenant the account is in; an account in none carries no such claim (ADR 0147).</summary>
+    /// <summary>The tenant the person is in now; somebody in none carries no such claim.</summary>
     public const string Tenant = "tenant";
+}
+
+/// <summary>
+/// What a sign-in keeps beside the person, in the cookie's own sealed properties: named once here, so the accounts
+/// write them and the API reads them by the same name.
+/// </summary>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0147-one-account-many-tenants-the-host-names-the-product.md">ADR 0147: one account, many tenants</seealso>
+public static class SignInNotes
+{
+    /// <summary>The product it was made at, the only one it opens.</summary>
+    public const string Product = "louis-agent.product";
+
+    /// <summary>The tenant the person chose there: only their wish, and whoever reads it asks if it holds.</summary>
+    public const string Tenant = "louis-agent.tenant";
 }
 
 /// <summary>

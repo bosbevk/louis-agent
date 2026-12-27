@@ -1,41 +1,53 @@
 using System.Security.Claims;
+using LouisAgent.Abstractions.Tenancy;
 using LouisAgent.Accounts.Contracts;
+using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions;
+using Microsoft.AspNetCore.Http;
 
 namespace LouisAgent.Api.Tests.Sessions;
 
-/// <summary>Who opened a session comes from the cookie's claims, and only from a signed-in person's.</summary>
+/// <summary>
+/// Who opened a session is the signed-in person, and their tenant is what the accounts said of this request, never what
+/// a sign-in says of itself.
+/// </summary>
 public class SessionOpenerTests
 {
-    private static ClaimsPrincipal Principal(bool authenticated, params Claim[] claims) =>
-        new(new ClaimsIdentity(claims, authenticated ? "cookie" : null));
-
-    [Test]
-    public void ASignedInPerson_IsTheOpener_WithTheirTenant()
+    /// <summary>A request with this person on it, signed in or not.</summary>
+    private static DefaultHttpContext Request(bool authenticated, params Claim[] claims) => new()
     {
-        var principal = Principal(true, new Claim(ClaimTypes.NameIdentifier, "u1"),
-            new Claim(AccountClaims.Tenant, "home"));
+        User = new ClaimsPrincipal(new ClaimsIdentity(claims, authenticated ? "cookie" : null))
+    };
 
-        Assert.That(SessionOpener.Of(principal), Is.EqualTo(new SessionOpener("u1", "home")));
+    /// <summary>The opener is in the tenant the gate kept on the request.</summary>
+    [Test]
+    public void ASignedInPerson_IsTheOpener_WithTheRequestsTenant()
+    {
+        var request = Request(true, new Claim(ClaimTypes.NameIdentifier, "u1"));
+        AgentKeyGate.MarkScope(request, new TenantScope("one", "home", "u1"));
+
+        Assert.That(SessionOpener.Of(request), Is.EqualTo(new SessionOpener("u1", "home")));
     }
 
+    /// <summary>Nobody signed in, or somebody with no id, opens nothing in a name.</summary>
     [Test]
     public void NobodySignedIn_IsNoOpener()
     {
         Assert.Multiple(() =>
         {
-            Assert.That(SessionOpener.Of(null), Is.Null);
-            Assert.That(SessionOpener.Of(Principal(false, new Claim(ClaimTypes.NameIdentifier, "u1"))), Is.Null);
-            Assert.That(SessionOpener.Of(Principal(true)), Is.Null, "signed in with no id is nobody");
+            Assert.That(SessionOpener.Of(new DefaultHttpContext()), Is.Null);
+            Assert.That(SessionOpener.Of(Request(false, new Claim(ClaimTypes.NameIdentifier, "u1"))), Is.Null);
+            Assert.That(SessionOpener.Of(Request(true)), Is.Null, "signed in with no id is nobody");
         });
     }
 
-    /// <summary>A cookie from before the tenant claim existed names an empty tenant, never a wrong one.</summary>
+    /// <summary>A claim that names a tenant counts for nothing: with no word from the accounts there is none.</summary>
     [Test]
-    public void ACookieWithoutATenant_HasAnEmptyOne()
+    public void AClaimThatNamesATenant_IsNotRead()
     {
-        var principal = Principal(true, new Claim(ClaimTypes.NameIdentifier, "u1"));
+        var request = Request(true, new Claim(ClaimTypes.NameIdentifier, "u1"),
+            new Claim(AccountClaims.Tenant, "home"));
 
-        Assert.That(SessionOpener.Of(principal), Is.EqualTo(new SessionOpener("u1", "")));
+        Assert.That(SessionOpener.Of(request), Is.EqualTo(new SessionOpener("u1", "")));
     }
 }

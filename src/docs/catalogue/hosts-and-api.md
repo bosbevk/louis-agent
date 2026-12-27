@@ -255,7 +255,7 @@ pushes, pulls or rebases.
 | Sign in elsewhere | Google, Microsoft and LinkedIn (through OpenID Connect), linked and unlinked at `/account/external/{provider}` | `LouisAgent.Accounts/` |
 | Passkeys | Add, list and remove passkeys, and sign in with one, under `/account/passkeys` | `LouisAgent.Accounts/Endpoints/AccountRoutes.cs` |
 | Two-factor | An authenticator app (TOTP) and recovery codes | `src/web/LouisAgent.Web.Accounts` |
-| Tenants | A person has one account, and a membership says which tenant they are in. The address names only the product, and a new account joins the product's open tenant when it names one | `LouisAgent.Accounts/Tenants/` |
+| Tenants | A person has one account, and a membership says which tenant they are in. The address names only the product, and a new account joins the product's open tenant when it names one. A person chooses among their own, and every signed-in call to an agent route checks it | `LouisAgent.Accounts/Tenants/` |
 | Migrations | The database is brought up to date as the host starts. One that holds accounts waits for your word, `Accounts:CopyTakenBefore`, that a copy was taken | `LouisAgent.Accounts/Store/AccountsMigrator.cs` |
 | Mail | A sender behind Identity's `IEmailSender`; the one shipped logs the mail instead of sending it | `LouisAgent.Accounts/Mail/LogEmailSender.cs` |
 
@@ -281,6 +281,8 @@ a provider or signs in with a passkey has no sign-in cookie of ours yet.
 | `POST /account/logout` | signed in | Signs them out |
 | `DELETE /account` | signed in | Deletes the account |
 | `GET /account/providers` | open | The outside sign-ins this site offers |
+| `GET /account/tenants` | signed in | The person's own tenants for this product, each with its id, name and whether it is the chosen one. A paused one is left out |
+| `PUT /account/tenant` | signed in | Chooses one of their own tenants. Any other id is a 404 |
 | `GET /account/external/{provider}` | open | Sends the person to a provider to sign in |
 | `GET /account/external/callback` | open | Where the provider sends them back |
 | `POST /account/external/code` | open | Takes the second step's code after a provider |

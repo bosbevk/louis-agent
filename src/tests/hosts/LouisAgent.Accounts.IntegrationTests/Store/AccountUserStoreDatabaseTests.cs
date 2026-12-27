@@ -90,21 +90,4 @@ public class AccountUserStoreDatabaseTests
             Assert.That(user.CreatedAt, Is.EqualTo(Now));
         });
     }
-
-    /// <summary>Someone in one tenant is in that one; in two nobody chose yet, and in none there is none.</summary>
-    [Test]
-    public async Task TheOnlyTenant_IsNone_ForSomeoneInSeveralOrInNone()
-    {
-        await using var db = Open(Database);
-        var cat = User("cat@example.com");
-        var dan = User("dan@example.com");
-        db.Users.AddRange(cat, dan);
-        db.Memberships.Add(new Membership(cat.Id, "acme"));
-        await db.SaveChangesAsync();
-        var ann = await db.Users.SingleAsync(u => u.Email == "ann@example.com");
-
-        Assert.That(await db.FindOnlyTenantAsync(cat.Id), Is.EqualTo("acme"));
-        Assert.That(await db.FindOnlyTenantAsync(ann.Id), Is.Null, "in two");
-        Assert.That(await db.FindOnlyTenantAsync(dan.Id), Is.Null, "in none");
-    }
 }

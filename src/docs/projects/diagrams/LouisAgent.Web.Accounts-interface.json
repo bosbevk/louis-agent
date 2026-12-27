@@ -28,7 +28,8 @@
           "+MeAsync() AccountInfo?",
           "+RegisterAsync, LoginAsync, SignInWithCodeAsync, LogoutAsync",
           "+ConfirmEmailAsync, ForgotPasswordAsync, ResetPasswordAsync",
-          "+UpdateProfileAsync, DeleteAccountAsync, passkeys"
+          "+UpdateProfileAsync, DeleteAccountAsync, passkeys",
+          "+ReadTenantsAsync, ChooseTenantAsync"
         ]
       },
       {

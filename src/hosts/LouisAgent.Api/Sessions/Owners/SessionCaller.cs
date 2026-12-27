@@ -33,7 +33,7 @@ public sealed record SessionCaller(bool Keyed, string? UserId = null, string? Se
     {
         if (AgentKeyGate.IsKeyed(context)) return Operator;
         string? secret = context.Request.Headers[ApiHeaders.ChatSecret].FirstOrDefault();
-        return new SessionCaller(false, SessionOpener.Of(context.User)?.UserId, secret);
+        return new SessionCaller(false, SessionOpener.Of(context)?.UserId, secret);
     }
 
     /// <summary>The key, named by the setting that holds it, never by a person.</summary>
@@ -47,7 +47,7 @@ public sealed record SessionCaller(bool Keyed, string? UserId = null, string? Se
     public static TurnPrincipal? PrincipalOf(HttpContext context)
     {
         if (AgentKeyGate.IsOpenMode(context)) return null;
-        if (AgentKeyGate.IsSignedIn(context) && SessionOpener.Of(context.User) is { } person) return person.Principal;
+        if (AgentKeyGate.IsSignedIn(context) && SessionOpener.Of(context) is { } person) return person.Principal;
         return AgentKeyGate.IsKeyed(context) ? TheKey : null;
     }
 }

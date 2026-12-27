@@ -64,14 +64,30 @@ until they've clicked the link in the confirmation mail.
 A few routes are ours, in `Endpoints/AccountHandlers`, as named static methods. `GET /account/me` gives the
 `AccountInfo` the profile shows. `PUT /account/profile` changes the display name. `POST /account/logout` signs out.
 `DELETE /account` lets a person delete their own account, as POPIA asks. And `GET /account/providers` lists the
-sign-in providers this instance has keys for. The whole table is pinned in `AccountsRoutesSnapshot.json`.
+sign-in providers this instance has keys for. Two more, in `Endpoints/Tenants/TenantHandlers`, are for choosing a
+tenant: `GET /account/tenants` and `PUT /account/tenant` (part 4). The whole table is pinned in
+`AccountsRoutesSnapshot.json`.
 
 *Decided in:* [ADR 0051](../adr/0051-flat-conditionals-and-named-endpoints.md).
 
 ### 3. The cookie
 
 The cookie (`Config/AccountCookies`) is HttpOnly, SameSite Lax, secure wherever the request is, and lasts 14 days,
-sliding. A call without it gets a 401, never a redirect.
+sliding. It names no domain, so a browser sends it back only to the address it came from. A call without it gets a
+401, never a redirect.
+
+A sign-in belongs to one product. As a person signs in, the product they are at is written in the sign-in's own notes
+(`SignInNotes` in the contracts), which ASP.NET Core seals inside the cookie beside the person. On every request the
+host compares that note with the product the address names. When they differ, or there is no note, nobody is signed in
+and the cookie is cleared. So a person with two products signs in at each of them, with the same account.
+
+That check comes before Identity's own and never instead of it. Identity's looks at the account again every half hour,
+and ends the sign-ins made before a password was changed.
+
+One thing follows for whoever runs a host. The note holds the product's id, so when a product gets another id, the
+people signed in there have to sign in again.
+
+*Decided in:* [ADR 0147](../adr/0147-one-account-many-tenants-the-host-names-the-product.md).
 
 ### 4. The product and the tenants
 
@@ -91,8 +107,27 @@ made with no product known is refused.
 A membership (`Tenants/Membership`) says this person belongs to this tenant, as an `owner` or as a `member`. It goes
 when the account goes. The other way round is refused: a tenant that has people or products can't be deleted from under
 them. A tenant (`Users/Tenant`) has an id, a name, and a state, `active` or `paused`. `Tenants/TenantProduct` is a row
-for a product a tenant has: since when, and until when once it's taken away. No request reads either of them yet:
-nothing asks whether a tenant is paused, or whether it has the product.
+for a product a tenant has: since when, and until when once it's taken away.
+
+Those rows say which tenants a person may work in. A tenant is theirs at a product when three things hold now: they
+are a member of it, it is active, and it has the product. `Tenants/TenantAccess` is the one place that asks, and it
+asks the database each time. It never looks at a product's `OpenTenant`: that setting says where a new account goes,
+and gives nobody a way in. The API knows it only as `ITenantAccess`, an interface in
+[LouisAgent.Abstractions](LouisAgent.Abstractions.md), so the API needs no reference to the accounts.
+
+Somebody with exactly one tenant is in it, without choosing. Somebody with several is in none until they say which.
+`GET /account/tenants` lists their own for this product, by name, and marks the one they are in. `PUT /account/tenant`
+takes the id of one of them. Any id that isn't theirs here now gets a 404, and the answer doesn't say why.
+
+The choice is kept in the sign-in's notes, beside the product (`Tenants/ChosenTenant`). It stays when the cookie is
+renewed, and goes when the person signs out. It is a wish and not a right. On every call to the agent the key gate asks
+`ITenantAccess` whether the choice still holds, so when somebody leaves a tenant, or it is paused, or it loses the
+product, their next call finds nothing (part 5). They aren't moved to another tenant by themselves, not even when just
+one is left, since work would then land where nobody asked for it. They choose again.
+
+The cookie's claims say who the person is, and never a tenant. `GET /account/me` gives the tenant they are in now, or
+none. And when the API opens a session, it takes who opened it from the sign-in and the tenant from the gate's answer
+(`SessionOpener`), never from the request's body, its address or a header.
 
 The products' own tenants come from the settings. At every start, `Tenants/ProductTenants` goes through the host's
 products and makes the tenant each one names, if it isn't there yet: a customers' product's open tenant, and the
@@ -106,7 +141,8 @@ finds it.
 
 A tenant can also be left with people and no product. That happens after the upgrade below, when a tenant had an
 address of its own and no product lists that address yet, or later, when its product is taken away. The start writes a
-warning for each, with the tenant's id and how many people it has, and never an email.
+warning for each, with the tenant's id and how many people it has, and never an email. Until the tenant gets a product,
+its people can sign in, and are in no tenant.
 
 A site by invitation only has no open tenant, yet its old tenant needs the product too. So for one start it names that
 tenant as its `OpenTenant`, and the start gives it the product. Then the setting is emptied again. The tenant keeps the
@@ -116,11 +152,6 @@ joins nobody. While that one start runs, though, anybody who can reach the site 
 And the operator's tenant is nobody's open tenant. If a customers' product named it as one, whoever registers there
 would join it, so the host doesn't start and names both settings.
 
-The cookie carries the person's tenant (`Users/AccountClaimsFactory`; the claim's name is in the contracts'
-`AccountClaims`) when they are in exactly one. Someone in none, or in several, is signed in without one, since nobody
-has said which. So when the API opens a session, it reads who opened it, and where, from the cookie alone
-(`SessionOpener`), never from the request's body.
-
 *Decided in:* [ADR 0147](../adr/0147-one-account-many-tenants-the-host-names-the-product.md).
 
 ### 5. A signed-in person gets past the agent's key gate
@@ -128,6 +159,10 @@ has said which. So when the API opens a session, it reads who opened it, and whe
 A `/v1` call gets through with the API's key, `Api:ApiKey`, or with the cookie *and* the header
 `X-Requested-With: LouisAgent.Web`. The framework's web sends that header on every call, and a form on another site
 can't. The accounts' middleware runs before the gate, so the gate already knows who the person is.
+
+Being signed in isn't enough by itself: the person also needs a tenant here (part 4). When they have none, or several
+and no choice, a call that rests on their sign-in gets the answer of a route that isn't there. The `/account` routes
+still work for them, so they can see their tenants and choose.
 
 *Decided in:* F61.2.
 
@@ -289,19 +324,19 @@ accounts in it, since only the host gives the word.
 ```
 src/hosts/LouisAgent.Accounts/
 ├── AccountsStartup.cs   # AddAccounts (and AddLouisAgentAccounts by hand), UseLouisAgentAccounts, MapLouisAgentAccounts
-├── Config/              # AccountsOptions (the settings), AccountCookies (the cookie's rules)
+├── Config/              # AccountsOptions (the settings), AccountCookies (the cookie's rules, and that it works at one product)
 ├── Endpoints/           # AccountHandlers (named static methods), AccountRoutes (the map), AccountProblems (a refusal in Identity's shape);
 │                        # Confirmation/ (the link's landing), External/ (ExternalLoginHandlers: the challenge, the callback, the second step's code, unlink, a first password; SignInPage; LocalPath),
-│                        # Passkeys/ (the options, add, list, remove, sign in)
+│                        # Passkeys/ (the options, add, list, remove, sign in), Tenants/ (TenantHandlers: a person's own tenants, and the choice)
 ├── External/            # IExternalProvider, ExternalProvider (the wire names), ProviderKeys, ExternalProviders, SaidEmail (the email a provider named, and its mark); Providers/ (Google, Microsoft, LinkedIn)
 ├── Mail/                # LogEmailSender behind Identity's IEmailSender
 ├── Messages/            # AccountErrorMessage, AccountLogMessage, AccountUserText (ADR 0009)
 ├── Migrations/          # what `dotnet ef migrations add` wrote, not sized by the file rule; OneAccountManyTenants also counts and moves people, by hand
 ├── Products/            # CurrentProduct (the product this request reached), CurrentProductMiddleware
 ├── Store/               # AccountsDbContext, AccountUserStore, AccountQueue (one request at a time for an account), AccountsMigrator, WireNameConverter, the design-time factory (names Identity's schema version 3)
-├── Tenants/             # Membership, MembershipRole, TenantProduct, ProductTenants (the tenants the products name, made as the host starts)
-└── Users/               # AccountUser, Tenant, TenantState, AccountClaimsFactory (the tenant on the cookie)
-src/hosts/LouisAgent.Accounts.Contracts/   # AccountInfo, ProfileBody, ProviderInfo, ExternalCodeBody, the Identity bodies (two-factor's too), the passkey bodies, AccountNames (AccountClaims, AccountPages, LoginQuery), AccountJson
+├── Tenants/             # Membership, MembershipRole, TenantProduct, ProductTenants (the tenants the products name, made as the host starts), TenantAccess (which are a person's own now), ChosenTenant (the choice, in the sign-in's notes)
+└── Users/               # AccountUser, Tenant, TenantState
+src/hosts/LouisAgent.Accounts.Contracts/   # AccountInfo, ProfileBody, ProviderInfo, ExternalCodeBody, the Identity bodies (two-factor's too), the passkey bodies, AccountNames (AccountClaims, SignInNotes, AccountPages, LoginQuery), AccountJson; Tenants/ (TenantChoice, its reply and the body that chooses)
 src/tests/hosts/LouisAgent.Accounts.Tests/             # pure: the options, the model, the cookie, the JSON pins
 src/tests/hosts/LouisAgent.Accounts.IntegrationTests/ # against the Docker SQL Server (ACCOUNTS_SQL_TEST_URL)
 ```
@@ -326,7 +361,6 @@ Accounts run inside a demo's API program, with its people and tenants in SQL Ser
 | Setting | Where it's set | Means |
 |---|---|---|
 | `Accounts:SqlUrl` | the program's user secrets, a secret | The database; unset, no accounts |
-| `Accounts:CookieDomain` | the program's `appsettings.json` | The cookie's domain; unset, the request's host |
 | `Accounts:CopyTakenBefore` | where the host runs, for one upgrade; empty in the program's `appsettings.json` | The word that a copy of the database was taken: the whole name of the newest upgrade it waits for, as the error gives it. Empty, a database that holds accounts isn't upgraded and the host doesn't start |
 | `Products` | the program's `appsettings.json` | The products and their addresses; at least one when accounts are on |
 | `Products:{product}:OpenTenant` | the program's `appsettings.json` | The tenant whoever registers there joins, as a member; unset, they join none (the starter's is `site`). Never an operator's product's tenant |
@@ -361,8 +395,16 @@ another upgrade's name, or lets the first person register while the host waits i
 database before and after. For the tenants the start makes, it holds a table so that two hosts both stand at the missing
 row, and then lets them go together. `ProductTenantsDatabaseTests` has the rest of what the start does with tenants.
 
-The callback and the second step's code run there on `ScriptedProvider`, which writes the external cookie as a
-provider's handler would.
+What a sign-in may reach is proved through the API as well, in `LouisAgent.Api.IntegrationTests`, folder `Tenancy/`.
+One host there has the accounts, the key gate and two products, and a test browser signs in at one address or the
+other. `NamingATenantTests` names a tenant every way a call can, in a body, a header, the address, an old cookie and a
+changed one, and only a person's own ever answers. `SignInPerProductTests` holds that a sign-in works at its own
+product and no other, and that the choice stays when the cookie is renewed. `ByInvitationTests` starts a site by
+invitation a second time without its open tenant: the old member still gets in, and an account made afterwards is in
+no tenant.
+
+The callback and the second step's code run on `ScriptedProvider`, which writes the external cookie as a provider's
+handler would.
 
 Passkeys and two-factor need no device. The passkey routes are proved with a software authenticator the tests write
 themselves (`SoftwareAuthenticator`: an ES256 key, a "none" attestation, and the CBOR by hand on
@@ -383,7 +425,8 @@ An account made through LinkedIn starts without a name, since the callback doesn
 gives.
 
 Tenants are not used in full yet. Nothing makes a membership but registering at a product with an open tenant, so
-nobody can invite a person or choose between two tenants, and no request reads a tenant's products or its state.
+nobody can invite a person. The two routes to choose a tenant are there and so are the web client's calls to them, but
+no page asks a person which one yet.
 
 A few smaller limits: one Google account links to one account only. Identity's own validation messages, like a
 password that's too short, come in English whatever the site's language. And the cookie's `/account/refresh` route (for bearer tokens) is mapped but unused.

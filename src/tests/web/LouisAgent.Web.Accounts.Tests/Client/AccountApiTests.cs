@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using LouisAgent.Accounts.Contracts;
+using LouisAgent.Accounts.Contracts.Tenants;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Web.Accounts.Client;
 
@@ -116,6 +117,52 @@ public class AccountApiTests
             ("http://localhost/account/external/code",
                 (string?)"""{"twoFactorCode":"123456","twoFactorRecoveryCode":null}""")
         }));
+    }
+
+    /// <summary>The tenants to choose from are read as the route orders them, with the one the person is in.</summary>
+    [Test]
+    public async Task TheTenants_AreRead_WithTheChosenOne()
+    {
+        var (api, handler) = Api(HttpStatusCode.OK,
+            """{"tenants":[{"id":"acme","name":"Acme","chosen":false},{"id":"home","name":"Home","chosen":true}]}""");
+
+        var reply = await api.ReadTenantsAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(handler.Requests.Select(r => (r.Method, r.Url)),
+                Is.EqualTo(new[] { (HttpMethod.Get, "http://localhost/account/tenants") }));
+            Assert.That(reply.Tenants, Is.EqualTo(new[]
+            {
+                new TenantChoice("acme", "Acme", false), new TenantChoice("home", "Home", true)
+            }));
+        });
+    }
+
+    /// <summary>The choice goes to its own route, as the contract's record.</summary>
+    [Test]
+    public async Task ATenant_IsChosen_ByItsId()
+    {
+        var (api, handler) = Api(HttpStatusCode.NoContent);
+
+        await api.ChooseTenantAsync(new ChooseTenantBody("acme"));
+
+        Assert.That(handler.Requests.Select(r => (r.Method, r.Url, r.Body)), Is.EqualTo(new[]
+        {
+            (HttpMethod.Put, "http://localhost/account/tenant", (string?)"""{"id":"acme"}""")
+        }));
+    }
+
+    /// <summary>A tenant that isn't theirs here now is a refusal the page can tell by its status.</summary>
+    [Test]
+    public void ATenantThatIsntTheirs_IsARefusal()
+    {
+        var (api, _) = Api(HttpStatusCode.NotFound);
+
+        var refused = Assert.ThrowsAsync<AccountApiException>(() =>
+            api.ChooseTenantAsync(new ChooseTenantBody("another")));
+
+        Assert.That(refused!.Status, Is.EqualTo(HttpStatusCode.NotFound));
     }
 
     [Test]

@@ -1,15 +1,16 @@
 using System.Net;
 using System.Net.Http.Json;
 using LouisAgent.Accounts.Contracts;
+using LouisAgent.Accounts.Contracts.Tenants;
 using LouisAgent.Api.Contracts;
 
 namespace LouisAgent.Web.Accounts.Client;
 
 /// <summary>
 /// How the browser app talks to the <c>/account</c> routes, which the same API serves: register and confirm, sign in
-/// and out with the cookie, forgot and reset, the profile, and the providers. Every call carries the header that
-/// makes the cookie count (<see cref="ApiHeaders"/>); a refusal is an <see cref="AccountApiException"/> with what the
-/// route said.
+/// and out with the cookie, forgot and reset, the profile, the tenants to choose from, and the providers. Every call
+/// carries the header that makes the cookie count (<see cref="ApiHeaders"/>); a refusal is an
+/// <see cref="AccountApiException"/> with what the route said.
 /// </summary>
 /// <remarks>
 /// Gateway (Fowler, PoEAA), as <c>AgentApi</c> is for the agent's routes: one class knows the addresses, the header,
@@ -87,6 +88,21 @@ public sealed class AccountApi(HttpClient http)
     {
         using var response = await SendAsync(HttpMethod.Put, "account/profile", body);
         return (await response.Content.ReadFromJsonAsync<AccountInfo>(AccountJson.Web))!;
+    }
+
+    /// <summary>The person's own tenants at this product, by name, and which one they are in.</summary>
+    public async Task<TenantChoicesReply> ReadTenantsAsync()
+    {
+        using var response = await SendAsync(HttpMethod.Get, "account/tenants");
+        return (await response.Content.ReadFromJsonAsync<TenantChoicesReply>(AccountJson.Web))!;
+    }
+
+    /// <summary>
+    /// Works in this tenant from the next call on; one that isn't the person's here now is refused with a 404.
+    /// </summary>
+    public async Task ChooseTenantAsync(ChooseTenantBody body)
+    {
+        using var _ = await SendAsync(HttpMethod.Put, "account/tenant", body);
     }
 
     /// <summary>Deletes the signed-in person's account.</summary>

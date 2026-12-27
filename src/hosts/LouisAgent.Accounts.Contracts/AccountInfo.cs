@@ -1,8 +1,9 @@
 namespace LouisAgent.Accounts.Contracts;
 
 /// <summary>
-/// Who is signed in, as <c>GET /account/me</c> tells the browser app: the id, the tenant they are in when they are in
-/// one, the email and whether it's confirmed, the name they go by, the providers linked, and whether it has a password.
+/// Who is signed in, as <c>GET /account/me</c> tells the browser app: the id, the tenant they are in now (the one they
+/// chose, or the only one they have here; else none), the email and whether it's confirmed, the name they go by, the
+/// providers linked, and whether it has a password.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0045-typed-answers-and-a-shared-contract.md">ADR 0045: typed answers and a shared contract</seealso>
 public sealed record AccountInfo(

@@ -29,7 +29,10 @@ public sealed class CookieAuthenticationStateProvider : AuthenticationStateProvi
         return new AuthenticationState(PrincipalOf(_state.Me));
     }
 
-    /// <summary>Claims as the server's cookie carries them, so a page reads the same names on both sides.</summary>
+    /// <summary>
+    /// The person's claims, under the names the server uses for theirs, and the tenant they are in now, which only a
+    /// page here reads: the server asks its database.
+    /// </summary>
     public static ClaimsPrincipal PrincipalOf(AccountInfo? me)
     {
         if (me is null) return new ClaimsPrincipal(new ClaimsIdentity());

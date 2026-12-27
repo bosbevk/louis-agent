@@ -15,7 +15,7 @@ public class AccountsOptionsTests
     {
         var options = AccountsOptions.From(Settings());
 
-        Assert.That((options.Enabled, options.CookieDomain), Is.EqualTo((false, (string?)null)));
+        Assert.That((options.Enabled, options.SqlUrl), Is.EqualTo((false, (string?)null)));
     }
 
     /// <summary>A database address of spaces is no address.</summary>
@@ -34,14 +34,12 @@ public class AccountsOptionsTests
     {
         var options = AccountsOptions.From(Settings(
             ("Accounts:SqlUrl", " Server=sql;Database=accounts "),
-            ("Accounts:CookieDomain", " .example.test "),
             ("Accounts:CopyTakenBefore", " 20270101000000_AnUpgrade ")));
 
         Assert.Multiple(() =>
         {
             Assert.That(options.CopyTakenBefore, Is.EqualTo("20270101000000_AnUpgrade"));
             Assert.That(options.SqlUrl, Is.EqualTo("Server=sql;Database=accounts"));
-            Assert.That(options.CookieDomain, Is.EqualTo(".example.test"));
             Assert.That(options.Enabled, Is.True);
         });
     }

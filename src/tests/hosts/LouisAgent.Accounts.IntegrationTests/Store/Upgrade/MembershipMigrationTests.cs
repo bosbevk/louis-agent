@@ -95,9 +95,10 @@ public class MembershipMigrationTests
             await GoogleAsync(host, Ann),
             await PasskeyAsync(host, phone, handle)
         };
+        // Ben is still in Acme, which nobody gave this product yet, so here he is in no tenant.
         Assert.That(signedIn, Is.EqualTo(new[]
         {
-            (ben, "acme"), (ben, "acme"),
+            (ben, null), (ben, null),
             ("nobody", null), (ann, "home"), (ann, "home"), (ann, "home")
         }), "Ben's password and Google; Ann's password alone, with the code, Google with the code, and the passkey");
     }
@@ -174,8 +175,8 @@ public class MembershipMigrationTests
         }
 
         await using var host = await StartAsync();
-        Assert.That(await PasswordAsync(host, new LoginBody(Ben.Email, Password)), Is.EqualTo((ben, "acme")));
-        Assert.That(await MembershipsAsync(), Has.Count.EqualTo(3));
+        Assert.That((await PasswordAsync(host, new LoginBody(Ben.Email, Password))).UserId, Is.EqualTo(ben));
+        Assert.That(await MembershipsAsync(), Has.Count.EqualTo(3).And.Member((ben, "acme", MembershipRole.Member)));
     }
 
     /// <summary>
@@ -269,7 +270,8 @@ public class MembershipMigrationTests
             Assert.That(cutAfter, Has.Some.Contains("INTO [__EFMigrationsHistory]"), "and after its last command");
             Assert.That(now.Rows["Memberships"], Has.Count.EqualTo(2), "and what follows the old one is the whole new");
             Assert.That(now.Rows["__EFMigrationsHistory"], Has.Count.EqualTo(2));
-            Assert.That(await PasswordAsync(host, new LoginBody(Ben.Email, Password)), Is.EqualTo((ben, "acme")));
+            Assert.That((await PasswordAsync(host, new LoginBody(Ben.Email, Password))).UserId, Is.EqualTo(ben));
+            Assert.That(await MembershipsAsync(), Has.Member((ben, "acme", MembershipRole.Member)));
         });
     }
 
@@ -296,10 +298,11 @@ public class MembershipMigrationTests
         var now = await DatabaseContents.ReadAsync(Database);
         Assert.Multiple(async () =>
         {
-            Assert.That(await MembershipsAsync(), Has.Count.EqualTo(2));
+            Assert.That(await MembershipsAsync(),
+                Has.Count.EqualTo(2).And.Member((ben, "acme", MembershipRole.Member)));
             Assert.That(now.Rows["__EFMigrationsHistory"], Has.Count.EqualTo(2), "the first migration, and this one");
             foreach (var host in new[] { first, second })
-                Assert.That(await PasswordAsync(host, new LoginBody(Ben.Email, Password)), Is.EqualTo((ben, "acme")));
+                Assert.That((await PasswordAsync(host, new LoginBody(Ben.Email, Password))).UserId, Is.EqualTo(ben));
         });
     }
 

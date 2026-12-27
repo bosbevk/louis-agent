@@ -343,7 +343,7 @@ The limits are read the way the providers' own are. OpenAI's project limits chec
 reserves an estimate before each request ([LiteLLM](https://docs.litellm.ai/docs/proxy/users)), which is what the
 hard limit below would add.
 
-A budget will belong to a tenant when tenants come (F43). Today a session knows its opener's tenant
+A budget will belong to a tenant when tenants come (F43). Today a session knows the tenant its opener was in
 (`SessionOpener.TenantId`), but the ledger's records carry none, so the budgets are the whole instance's. With
 tenants, a budget names its tenant, its use is read from that tenant's requests once the ledger carries them, the
 check applies a tenant's budgets to that tenant's sessions only, and a tenant's admin sees and sets only theirs. The

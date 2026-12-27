@@ -1,18 +1,23 @@
+using System.Security.Claims;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tenancy;
+using LouisAgent.Accounts.Contracts;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Routes;
 using LouisAgent.Core.Guardrails.Auth;
+using Microsoft.AspNetCore.Authentication;
 
 namespace LouisAgent.Api.Endpoints.Routing;
 
 /// <summary>
 /// The key every API call must present, since the agent can run commands and write files: a route under <c>/v1</c>
 /// is closed until the code opens it (ADR 0039). A signed-in person's call from the browser app counts in place of the
-/// key, at a listed address once a product is named, and whom it let in is marked on the request for the record.
+/// key, at a listed address once a product is named and only for a tenant the accounts say is theirs, and whom it let
+/// in is marked on the request for the record.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0039-api-routes-under-v1.md">ADR 0039: the API routes live under /v1</seealso>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0147-one-account-many-tenants-the-host-names-the-product.md">ADR 0147: one account, many tenants</seealso>
 internal static class AgentKeyGate
 {
     /// <summary>
@@ -24,7 +29,7 @@ internal static class AgentKeyGate
         var products = app.Services.GetService<ProductHosts>();
         app.Use((context, next) => IsAtNoProduct(context, apiKey, products)
             ? AnswerNothingAsync(context)
-            : GuardAsync(context, next, apiKey, door));
+            : GuardAsync(context, next, apiKey, door, products));
         return app;
     }
 
@@ -64,6 +69,17 @@ internal static class AgentKeyGate
 
     /// <summary>Whether the gate took the cookie's person on this request, whether or not the key came too.</summary>
     internal static bool IsSignedIn(HttpContext context) => context.Items.ContainsKey(SignedInMark);
+
+    /// <summary>Where the gate keeps whose work a signed-in person's request is.</summary>
+    private const string ScopeMark = "louis-agent.scope";
+
+    /// <summary>Keeps on the request whose work it is.</summary>
+    internal static void MarkScope(HttpContext context, TenantScope scope) => context.Items[ScopeMark] = scope;
+
+    /// <summary>
+    /// Whose work the request is, as the host's accounts said while it came in; none when they were asked about nobody.
+    /// </summary>
+    internal static TenantScope? ScopeOf(HttpContext context) => context.Items[ScopeMark] as TenantScope;
 
     /// <summary>Where the gate marks a request let in with the key check off, apart from one with the key.</summary>
     private const string OpenModeMark = "louis-agent.open-mode";
@@ -127,7 +143,8 @@ internal static class AgentKeyGate
     }
 
     /// <summary>Lets one call through, or answers it with why not.</summary>
-    private static async Task GuardAsync(HttpContext context, RequestDelegate next, string apiKey, OpenDoor? door)
+    private static async Task GuardAsync(HttpContext context, RequestDelegate next, string apiKey, OpenDoor? door,
+        ProductHosts? products)
     {
         // The guide's door first: a visitor it admits passes, and one past the day's cap hears so. It is told
         // whether the key came, so an operator's run is no visitor.
@@ -137,6 +154,8 @@ internal static class AgentKeyGate
         var access = AccessFor(context.Request.Path, context.GetEndpoint());
         bool signedIn = access == RouteAccess.Key && CookieCounts(context);
         if (signedIn) context.Items[SignedInMark] = true;
+        // Somebody signed in who has no tenant here now may do nothing a sign-in lets others do.
+        bool inNoTenant = signedIn && !await FindScopeAsync(context, products);
         var answer = door is null ? OpenDoorAnswer.NotMine : await door.ConsiderAsync(context, keyed);
         if (answer == OpenDoorAnswer.Capped)
         {
@@ -145,9 +164,15 @@ internal static class AgentKeyGate
             return;
         }
 
-        if (answer == OpenDoorAnswer.Pass || MayPass(access, keyed, signedIn))
+        if (answer == OpenDoorAnswer.Pass || MayPass(access, keyed, signedIn && !inNoTenant))
         {
             await next(context);
+            return;
+        }
+
+        if (inNoTenant)
+        {
+            await AnswerNothingAsync(context);
             return;
         }
 
@@ -155,6 +180,28 @@ internal static class AgentKeyGate
         context.Response.StatusCode = StatusCodes.Status401Unauthorized;
         await context.Response.WriteAsJsonAsync(ApiErrors.Body(ApiErrorKind.Authentication,
             MessageText.Format(ApiUserText.InvalidApiKey)));
+    }
+
+    /// <summary>
+    /// Asks the host's accounts whose work a signed-in person's call is, and keeps the answer on the request. False
+    /// when it is nobody's; a host whose accounts know no tenants has nothing to ask.
+    /// </summary>
+    private static async Task<bool> FindScopeAsync(HttpContext context, ProductHosts? products)
+    {
+        if (context.RequestServices.GetService<ITenantAccess>() is not { } access) return true;
+
+        string? product = products?.ProductOf(context.Request.Host.Value);
+        string? person = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (product is null || person is null) return false;
+
+        // The choice comes from the sign-in's own notes and from nowhere else in the call, and is still only asked
+        // about: the accounts answer from their database.
+        var signIn = context.Features.Get<IAuthenticateResultFeature>()?.AuthenticateResult;
+        string? chosen = signIn?.Properties?.GetString(SignInNotes.Tenant);
+        if (await access.FindScopeAsync(product, person, chosen, context.RequestAborted) is not { } scope) return false;
+
+        MarkScope(context, scope);
+        return true;
     }
 
     /// <summary>

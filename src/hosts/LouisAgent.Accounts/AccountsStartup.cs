@@ -67,6 +67,10 @@ public static class AccountsStartup
         // The product this request reached, which the store reads for the tenant a new account joins.
         services.AddScoped<CurrentProduct>();
 
+        // Whose work a person's request is, asked of the database by our own routes and by the API's gate.
+        services.AddScoped<TenantAccess>();
+        services.AddScoped<ITenantAccess>(provider => provider.GetRequiredService<TenantAccess>());
+
         // Identity: the cookie it signs in with, its managers over our store, and its JSON routes; then every sign-in
         // provider this instance has keys for, each under its own name.
         services.AddAuthorization();
@@ -74,7 +78,7 @@ public static class AccountsStartup
         auth.AddIdentityCookies();
         foreach (var provider in ExternalProviders.Configured(options)) provider.AddTo(auth);
         services.AddSingleton(ExternalProviders.Of(options));
-        services.ConfigureApplicationCookie(cookie => AccountCookies.Configure(cookie, options));
+        services.ConfigureApplicationCookie(AccountCookies.Configure);
         services.AddIdentityCore<AccountUser>(identity =>
             {
                 identity.User.RequireUniqueEmail = true;
@@ -87,10 +91,8 @@ public static class AccountsStartup
             .AddDefaultTokenProviders()
             .AddApiEndpoints();
 
-        // The mail seam, after Identity's own no-op sender so this one is the one resolved; and the cookie's claims,
-        // with the tenant on them.
+        // The mail seam, after Identity's own no-op sender so this one is the one resolved.
         services.AddTransient<IEmailSender<AccountUser>, LogEmailSender>();
-        services.AddScoped<IUserClaimsPrincipalFactory<AccountUser>, AccountClaimsFactory>();
         services.TryAddSingleton(TimeProvider.System);
         return services;
     }

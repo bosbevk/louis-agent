@@ -1,9 +1,9 @@
 using System.Net;
 using System.Security.Claims;
 using LouisAgent.Abstractions.Sessions;
-using LouisAgent.Accounts.Contracts;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions.Owners;
+using LouisAgent.Api.Tests.Tenancy;
 using LouisAgent.Core.Guardrails.Auth;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -56,6 +56,7 @@ public class SessionCallerPrincipalTests
         var seen = new Seen();
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
+        new PlayedAccounts("ann", "tenant-1").AddTo(builder.Services);
         await using var app = builder.Build();
         app.Use((context, next) =>
         {
@@ -77,10 +78,9 @@ public class SessionCallerPrincipalTests
         return (response.StatusCode, seen);
     }
 
-    /// <summary>The person the accounts' cookie signed in, with their tenant.</summary>
+    /// <summary>The person the accounts' cookie signed in; their tenant is the accounts' to say.</summary>
     private static ClaimsPrincipal Person() =>
-        new(new ClaimsIdentity(
-            [new Claim(ClaimTypes.NameIdentifier, "ann"), new Claim(AccountClaims.Tenant, "tenant-1")], "cookie"));
+        new(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "ann")], "cookie"));
 
     /// <summary>Keeps what the route read of its request.</summary>
     private static string Record(HttpContext context, Seen seen)

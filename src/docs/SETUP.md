@@ -161,8 +161,9 @@ product names, as `Tenant` or `OpenTenant`, and gives that tenant the product. I
 a row, so a product somebody took away stays away. A new account made at a product's address joins that product's
 `OpenTenant`, as a member.
 
-The host reads and checks `Identity` and `Toolsets`, and nothing uses those two yet. Choosing a tenant, a sign-in for
-each product and the operator's own access aren't there yet either.
+A sign-in belongs to the product it was made at, and a signed-in person chooses which of their own tenants to work in.
+The host reads and checks `Identity` and `Toolsets`, and nothing uses those two yet. The operator's own access isn't
+there yet either.
 
 The coding demo's API names a product `coding` and the starter's a product `starter`, each at `localhost` and
 `127.0.0.1`. Every other program names none unless you add one. What is refused at an unlisted address, and what stops
@@ -216,8 +217,12 @@ ids. To settle it:
 The upgrade makes each account a member of the tenant it had, with its id, password, passkeys and logins as they were.
 [The accounts' doc](projects/LouisAgent.Accounts.md#11-storage) tells how.
 
-After the start, look in the log for a warning that a tenant has members and no product. If those people had a web
-address of their own, name a product with that address, and name the tenant there.
+After this version everybody signs in again, once. A sign-in belongs to a product's id, so giving a product another id
+signs its people out. `Accounts:CookieDomain` is no longer a setting.
+
+After the start, look in the log for a warning that a tenant has members and no product. It matters: those people can
+sign in, but they are in no tenant until theirs gets a product. If they had a web address of their own, name a product
+with that address, and name the tenant there.
 
 ### The other sections
 
@@ -227,7 +232,7 @@ address of their own, name a product with that address, and name the tenant ther
 | `McpServers` | Other MCP servers whose tools the agent uses, in a program that says `AddMcpServers()`: under `Servers`, each one's `Address`, `Tools`, `Hash`, `Trusted`, `ReadsLinks` and `Skill`; under `Limits`, how long connecting, listing and a call or a read may take, how often a server is asked, how large a reply may be, and how many of a server's links a chat keeps and for how long. A server with no `Hash` is off until a person has read its tools ([Use a server's tools](guides/use-a-servers-tools.md)) |
 | `Acp` | Rider's ACP server: `MountMappings`, `host-path=container-path` pairs such as `C:\Code=/repositories`, so Rider's paths resolve in a container; `Rider:Endpoint`, `Rider:AutoDiscover` and `Rider:ProjectPath`, for Rider's MCP tools, which it lists in its log; `Limits:AttachmentCharacters` |
 | `AuditMongo` | The MongoDB audit store, read when `Agent:AuditStore` is `mongo`: `Url`, its database's address signing in as the store's own user, a secret given only through the environment (`AuditMongo__Url`), missing or unreadable stopping the start; and `WriterLease`, how long a writer counts as alive after each renewal (30 seconds, from 5 seconds to 10 minutes). A nonzero `Limits:Host:AuditRetentionMonths` beside it stops the start too. The setup a person runs first is in [its doc](projects/LouisAgent.Core.Audit.Mongo.md#6-the-setup-a-person-runs) |
-| `Accounts` | Signing in: `SqlUrl`, the accounts' database, a secret; `CopyTakenBefore`, empty by default, your word that a copy was taken before [an upgrade](#upgrading-an-accounts-database); `CookieDomain`, and each provider's `ClientId` and `ClientSecret` under `Google`, `Microsoft` and `LinkedIn`. A provider with half its keys, or an address that can't be read, stops the start ([Register a sign-in provider](guides/register-a-sign-in-provider.md)). With accounts on, the host also needs a product in [`Products`](#products-the-products-a-host-serves) |
+| `Accounts` | Signing in: `SqlUrl`, the accounts' database, a secret; `CopyTakenBefore`, empty by default, your word that a copy was taken before [an upgrade](#upgrading-an-accounts-database); and each provider's `ClientId` and `ClientSecret` under `Google`, `Microsoft` and `LinkedIn`. A provider with half its keys, or an address that can't be read, stops the start ([Register a sign-in provider](guides/register-a-sign-in-provider.md)). With accounts on, the host also needs a product in [`Products`](#products-the-products-a-host-serves) |
 | `Evals` | The evals: `DataFolder`, where their runs are kept, `JudgeProfile`, `JudgeModel` and `JudgeThinking`, the profile, model and effort every run is judged on (Anthropic's, Sonnet 5.5, thinking high), and `TurnTime`, how long the agent may take over one turn ([Run an eval](guides/run-an-eval.md)) |
 | `Now` | The `/now` page's `GitHubToken`, optional and read-only: the calls that list the repository's commits count against its own limit rather than the 60 an hour GitHub allows an address ([its doc](projects/LouisAgent.SiteNow.md#configuration)) |
 | `Site` | A site's own `DataFolder`, where its host keeps what an admin saved, such as the CV |

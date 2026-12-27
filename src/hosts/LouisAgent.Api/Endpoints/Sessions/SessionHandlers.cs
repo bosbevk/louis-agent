@@ -1,5 +1,4 @@
 using LouisAgent.Api.Sessions.Owners;
-using System.Security.Claims;
 using LouisAgent.Abstractions.Logging;
 using LouisAgent.Abstractions.Logging.Content;
 using LouisAgent.Abstractions.Messages;
@@ -77,8 +76,7 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
 
     /// <summary>Validates the request and opens its session.</summary>
     private async Task<CreatedAnswer> CreateSessionCore(CreateSessionRequest? request, AgentSessions sessions,
-        ClaimsPrincipal principal, HttpContext context, OpenDoor door, AgentEngineFactory engines,
-        CancellationToken cancellationToken = default)
+        HttpContext context, OpenDoor door, AgentEngineFactory engines, CancellationToken cancellationToken = default)
     {
         // A visitor the door admitted gets the open identity it admitted, and that identity's own toolsets,
         // whatever the body asked.
@@ -110,8 +108,8 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
                 out string? refusal))
             return RefuseBadRequest(refusal!);
 
-        // Who opened it, when a signed-in person did: read from the cookie's claims, never from the body.
-        var opener = SessionOpener.Of(principal);
+        // Who opened it, when a signed-in person did, and for which tenant: never read from the body.
+        var opener = SessionOpener.Of(context);
         // A visitor's session carries their day's tag, made here from the address the door counted, never
         // asked of the body, so nobody can name another visitor's.
         var tags = request is null

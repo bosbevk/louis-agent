@@ -57,9 +57,9 @@ The repo already holds most of the plumbing. The accounts library signs people i
 handler (`src/hosts/LouisAgent.Accounts/External/Providers/GoogleProvider.cs`), but it asks Google for no API
 permissions. Its database has Identity's `AspNetUserTokens` table, keyed by user, provider and name, and nothing
 writes to it yet. A person belongs to tenants by a membership, and an address names only the product
-([ADR 0147](../adr/0147-one-account-many-tenants-the-host-names-the-product.md)). The cookie carries the tenant of a
-person who is in exactly one, and a session records who opened it (`SessionOpener`: a user id and a tenant, empty for
-someone in none or in several). A pack's tools see only `IPackContext`. The engine builds that context, and the tools, **once per toolset list**
+([ADR 0147](../adr/0147-one-account-many-tenants-the-host-names-the-product.md)). Each signed-in call to an agent route
+is for the tenant the person chose, or their only one, and a session records who opened it (`SessionOpener`: a user id
+and that tenant). A pack's tools see only `IPackContext`. The engine builds that context, and the tools, **once per toolset list**
 (`AgentEngineFactory`), and every chat shares them. So a tool can't hold "this chat's business" as a field. It has to
 read it on each call, the same way `InATrial` reads `SessionReplay.Current` today.
 
@@ -216,7 +216,7 @@ src/engine/LouisAgent.Abstractions/   ...  Connections/   (new: the contract)
 | The OAuth client | The Google Cloud OAuth client "Sign in with Google" already uses, with a second redirect address |
 | Storing the refresh token | Identity's `AspNetUserTokens` table and `UserManager`'s token methods, already in the accounts database |
 | Encrypting it | ASP.NET Core Data Protection, with its keys on the app's share once the keys fix is merged |
-| Which tenant | For a signed-in person, their membership, the cookie's tenant and `SessionOpener` (ADR 0147); nothing names a visitor's yet |
+| Which tenant | For a signed-in person, their membership, the request's tenant and `SessionOpener` (ADR 0147); nothing names a visitor's yet |
 | Calling Google | `Google.Apis.Sheets.v4`, `Google.Apis.Calendar.v3` and, later, `.Drive.v3` and `.Gmail.v1`, Apache-2.0. **New packages**: Louis picked Google's own client on 2026-11-17, and each child names its exact package and version in its plan |
 | A write only on a yes | The lead's pattern (ADR 0101) |
 | The section's look | The framework's `Band`, `CardDeck` and `Card` (ADR 0125), and the showroom (ADR 0115) |

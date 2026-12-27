@@ -19,7 +19,7 @@
       },
       {
         "id": "ours",
-        "label": "AccountHandlers",
+        "label": "AccountHandlers,\nTenantHandlers",
         "icon": "settings",
         "tone": "green"
       },
@@ -64,7 +64,7 @@
       {
         "from": "browser",
         "to": "ours",
-        "word": "GET /account/me\nPUT /profile\nPOST /logout\nDELETE /account"
+        "word": "GET /account/me\nPUT /profile\nGET /tenants, PUT /tenant\nPOST /logout\nDELETE /account"
       },
       {
         "from": "identity",
@@ -73,6 +73,11 @@
       {
         "from": "ours",
         "to": "managers"
+      },
+      {
+        "from": "ours",
+        "to": "db",
+        "word": "a person's own tenants"
       },
       {
         "from": "managers",

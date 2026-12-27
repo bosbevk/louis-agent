@@ -40,6 +40,9 @@ change, and each section asks the account API for its own data.
 the app's own with `X-Requested-With`. That marker is what lets a signed-in person's cookie count instead of a key.
 When the API says no, the client throws an `AccountApiException` carrying the route's `AccountProblem`.
 
+A person can belong to several tenants, such as two households. `ReadTenantsAsync` gives their own for this product and
+says which one they are in, and `ChooseTenantAsync` picks another. No page calls the two yet.
+
 The client also copes with a host that has no accounts at all. Such a host doesn't map `/account`. The API's own
 site answers an address it doesn't know with its page and a 404, which the client reads as nobody signed in and no
 accounts, and the providers' refusal shows no providers. A host that serves only the web app, such as the WebAssembly

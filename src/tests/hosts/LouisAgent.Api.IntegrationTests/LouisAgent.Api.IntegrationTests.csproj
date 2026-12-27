@@ -19,6 +19,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\src\hosts\LouisAgent.Api\LouisAgent.Api.csproj" />
+    <!-- The accounts beside the API, as a program has them, for the tests that sign a person in at a product. -->
+    <ProjectReference Include="..\..\..\..\src\hosts\LouisAgent.Accounts\LouisAgent.Accounts.csproj" />
     <ProjectReference Include="..\..\..\..\src\tests\shared\LouisAgent.Testing\LouisAgent.Testing.csproj" />
     <!-- F18 step 7.6.3: the in-memory API host the unit tests share. -->
     <ProjectReference Include="..\LouisAgent.Api.Testing\LouisAgent.Api.Testing.csproj" />

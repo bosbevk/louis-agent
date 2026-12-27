@@ -97,7 +97,7 @@ internal sealed class AccountsTestHost : IAsyncDisposable
     public Task SignInAsync(string email, string password) => SignInAsync(Client, email, password);
 
     /// <summary>Signs in with the password, in this browser.</summary>
-    private static async Task SignInAsync(HttpClient browser, string email, string password)
+    public static async Task SignInAsync(HttpClient browser, string email, string password)
     {
         var login = new LoginBody(email, password);
         using var signedIn = await browser.PostAsJsonAsync("/account/login?useCookies=true", login, AccountJson.Web);

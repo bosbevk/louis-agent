@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Accounts: the interface design",
-  "caption": "One account a person: the address names the product, a membership puts a new account in its open tenant, and each outside sign-in is a provider of its own.",
+  "caption": "One account a person: the address names the product, a membership puts a new account in its open tenant, one class says which tenants are a person's own, and each outside sign-in is a provider.",
   "classes": {
     "types": [
       {
@@ -18,7 +18,7 @@
         "name": "AccountsOptions",
         "kind": "record",
         "members": [
-          "+SqlUrl, CookieDomain, CopyTakenBefore",
+          "+SqlUrl, CopyTakenBefore",
           "+Google, Microsoft, LinkedIn ProviderKeys?"
         ]
       },
@@ -37,7 +37,24 @@
         "kind": "static",
         "members": [
           "+MapAccountRoutes(account)",
-          "/me /profile /logout /providers, passkeys"
+          "/me /profile /logout /providers, passkeys",
+          "/tenants, /tenant"
+        ]
+      },
+      {
+        "id": "itenantaccess",
+        "name": "ITenantAccess",
+        "kind": "interface, what the API asks",
+        "members": [
+          "+FindScopeAsync(product, person, chosen) TenantScope?"
+        ]
+      },
+      {
+        "id": "tenantaccess",
+        "name": "TenantAccess",
+        "kind": "class, which tenants are a person's own",
+        "members": [
+          "+ListAsync(product, person)"
         ]
       },
       {
@@ -135,7 +152,10 @@
       { "from": "membership", "to": "tenant", "kind": "uses", "word": "joins" },
       { "from": "tenantproduct", "to": "tenant", "kind": "uses" },
       { "from": "providers", "to": "iprovider", "kind": "implements" },
-      { "from": "routes", "to": "store", "kind": "uses", "word": "through UserManager" }
+      { "from": "routes", "to": "store", "kind": "uses", "word": "through UserManager" },
+      { "from": "routes", "to": "tenantaccess", "kind": "uses", "word": "lists, checks a choice" },
+      { "from": "tenantaccess", "to": "itenantaccess", "kind": "implements" },
+      { "from": "tenantaccess", "to": "db", "kind": "holds" }
     ]
   }
 }

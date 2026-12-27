@@ -1,5 +1,6 @@
 using LouisAgent.Accounts.Endpoints.External;
 using LouisAgent.Accounts.Endpoints.Passkeys;
+using LouisAgent.Accounts.Endpoints.Tenants;
 
 namespace LouisAgent.Accounts.Endpoints;
 
@@ -14,6 +15,10 @@ public static class AccountRoutes
         account.MapPost("/logout", AccountHandlers.Logout).RequireAuthorization();
         account.MapDelete("", AccountHandlers.DeleteAccount).RequireAuthorization();
         account.MapGet("/providers", AccountHandlers.Providers);
+
+        // The person's own tenants for the product at this address, and which of them they work in.
+        account.MapGet("/tenants", TenantHandlers.List).RequireAuthorization();
+        account.MapPut("/tenant", TenantHandlers.Choose).RequireAuthorization();
 
         // Through a provider: the challenge, the callback and the second step's code are open, since a browser arrives
         // from the provider with no sign-in of ours yet; unlinking and a first password are the person's own.
