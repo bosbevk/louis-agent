@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using LouisAgent.Choices;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
@@ -24,7 +25,9 @@ public sealed class LinkedInProvider(ProviderKeys keys) : IExternalProvider
 
     public bool IsConfigured => keys.IsSet;
 
-    /// <summary>LinkedIn's OpenID Connect flow, back at <c>/signin-linkedin</c>, into Identity's external cookie.</summary>
+    /// <summary>
+    /// LinkedIn's OpenID Connect flow, back at <c>/signin-linkedin</c>, into Identity's external cookie.
+    /// </summary>
     public void AddTo(AuthenticationBuilder auth) => auth.AddOpenIdConnect(Name.Wire(), Label, linkedin =>
     {
         linkedin.Authority = Authority;
@@ -40,5 +43,15 @@ public sealed class LinkedInProvider(ProviderKeys keys) : IExternalProvider
         linkedin.Scope.Add("email");
         linkedin.GetClaimsFromUserInfoEndpoint = true;
         linkedin.SaveTokens = false;
+
+        // The generic handler calls the email "email"; Identity and the callback read it under .NET's own name. The
+        // mark beside it isn't handed on unless asked for.
+        linkedin.ClaimActions.MapUniqueJsonKey(ClaimTypes.Email, "email");
+        linkedin.ClaimActions.MapUniqueJsonKey(SaidEmail.VerifiedClaim, SaidEmail.VerifiedClaim);
     });
+
+    /// <summary>LinkedIn proves its member's email only when it says it was verified; it may leave that out.</summary>
+    /// <seealso href="https://learn.microsoft.com/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2">LinkedIn: sign in with OpenID Connect</seealso>
+    public string? FindProvedEmail(ClaimsPrincipal person) =>
+        SaidEmail.From(person) is { IsMarkedVerified: true } said ? said.Address : null;
 }

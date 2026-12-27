@@ -36,7 +36,7 @@ you're new: the engine first, since everything else is built around it.
 |---|---|
 | [The engine](engine.md) | The agent loop, tools, tool search, skills, prompts, delegation to other agents, sequences, model providers, the web the engine reads, files and replay |
 | [Usage, costs and budgets](usage-and-budgets.md) | How every model request is measured and priced, the ledger, the running totals, and the budgets that warn, ask or stop |
-| [Safety](safety.md) | Approvals, the workspace boundary, running processes safely, the network guards, keys, chat ownership and the open door |
+| [Safety](safety.md) | Approvals, the workspace boundary, running processes safely, the network guards, keys, chat ownership, the open door and signing in |
 | [Hosts and the API](hosts-and-api.md) | The one builder every host composes through, the CLI, Rider's ACP host, the MCP server, every HTTP route, accounts and stored sessions |
 | [Packs and identities](packs-and-identities.md) | The contracts an agent is built from, every pack and its tools, the data feeds, imports and screens |
 | [Evals](evals.md) | Eval files, the facts checked in code, the judge, runs, replay and the admin pages |

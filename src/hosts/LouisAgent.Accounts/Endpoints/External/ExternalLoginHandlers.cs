@@ -1,32 +1,26 @@
 using System.Security.Claims;
 using LouisAgent.Accounts.Contracts;
 using LouisAgent.Accounts.External;
+using LouisAgent.Accounts.Store;
 using LouisAgent.Accounts.Tenants;
 using LouisAgent.Accounts.Users;
 using LouisAgent.Choices;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace LouisAgent.Accounts.Endpoints.External;
 
 /// <summary>
-/// Signing in through someone else (F61.3): the challenge sends the browser to the provider, the callback reads what
-/// the provider said from Identity's external cookie and signs the person in, making the account in the current
-/// tenant if it's their first time, or links the provider to the signed-in account when asked to.
+/// Signing in through someone else: off to the provider, back with what it said, and the second step when the account
+/// has one. A signed-in person links a provider the same way, unlinks it, and sets a first password here too.
 /// </summary>
-/// <remarks>
-/// Named static methods on Identity's <c>SignInManager</c>, the way Identity's own scaffolded pages do it (ADR
-/// 0051). A browser lands here from a provider, so every answer is a redirect, never JSON: to the page it came from
-/// on a yes, to the sign-in page with <c>?failed=external</c> on a no.
-/// </remarks>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0051-flat-conditionals-and-named-endpoints.md">ADR 0051: flat conditionals and named endpoints</seealso>
 public static class ExternalLoginHandlers
 {
     /// <summary>The route the provider comes back to, through Identity's external cookie.</summary>
     public const string CallbackPath = "/account/external/callback";
-
-    /// <summary>Where a provider that said no, or nothing, lands: the sign-in page says it didn't work.</summary>
-    private static string Failed => $"/{AccountPages.Login}?failed=external";
 
     /// <summary>
     /// Sends the browser to the provider. With <c>link=true</c> a signed-in person is linking the provider to their
@@ -45,34 +39,54 @@ public static class ExternalLoginHandlers
         return TypedResults.Challenge(properties, [provider]);
     }
 
-    /// <summary>What the provider said, turned into a sign-in, a new account, or a linked login.</summary>
+    /// <summary>
+    /// What the provider said, turned into a sign-in, a new account, or a linked login. A browser lands here from the
+    /// provider, so every answer is a redirect: to the page it came from, or to <see cref="SignInPage"/>.
+    /// </summary>
     public static async Task<RedirectHttpResult> Callback(ClaimsPrincipal principal,
-        SignInManager<AccountUser> signIn, UserManager<AccountUser> users, CurrentTenant tenant,
-        TimeProvider time, string? returnUrl = null, bool link = false)
+        SignInManager<AccountUser> signIn, UserManager<AccountUser> users, IReadOnlyList<IExternalProvider> providers,
+        AccountsDbContext db, CurrentTenant tenant, TimeProvider time, string? returnUrl = null, bool link = false)
     {
         string? userId = link ? users.GetUserId(principal) : null;
         var info = await signIn.GetExternalLoginInfoAsync(userId);
-        if (info is null) return TypedResults.Redirect(Failed);
+        // What the provider said is for this one answer, whichever it is.
+        await signIn.Context.SignOutAsync(IdentityConstants.ExternalScheme);
+        if (info is null) return TypedResults.Redirect(SignInPage.Failed);
 
         if (link) return await LinkAsync(info, principal, signIn, users);
 
-        // Someone who signed in this way before: straight in.
-        var known = await signIn.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, isPersistent: true,
-            bypassTwoFactor: true);
-        if (known.Succeeded) return await Done(returnUrl, signIn);
-        if (known.IsLockedOut) return TypedResults.Redirect(Failed);
+        // Someone who signed in this way before: their account's own answer is the last word.
+        var known = await users.FindByLoginAsync(info.LoginProvider, info.ProviderKey);
+        if (known is not null) return await SignInKnownAsync(info, returnUrl, signIn);
 
-        // First time: the provider's email finds an existing account in this tenant, or makes one, confirmed by the
-        // provider having sent the person here.
-        string? email = info.Principal.FindFirstValue(ClaimTypes.Email);
-        if (string.IsNullOrWhiteSpace(email)) return TypedResults.Redirect(Failed);
-        var user = await users.FindByEmailAsync(email) ?? await MakeAsync(info, email, users, tenant, time);
-        if (user is null) return TypedResults.Redirect(Failed);
+        // First time: only an email the provider proves goes any further. The accounts aren't looked at before that,
+        // so the answer can't depend on them.
+        if (!info.Principal.HasClaim(claim => claim.Type == ClaimTypes.Email))
+            return TypedResults.Redirect(SignInPage.Failed);
+        string? email = providers.FirstOrDefault(provider => provider.Name.Wire() == info.LoginProvider)
+            ?.FindProvedEmail(info.Principal);
+        if (email is null) return TypedResults.Redirect(SignInPage.Unproved(info.LoginProvider));
 
-        var linked = await users.AddLoginAsync(user, info);
-        if (!linked.Succeeded) return TypedResults.Redirect(Failed);
-        await signIn.SignInAsync(user, isPersistent: true);
-        return await Done(returnUrl, signIn);
+        // An account that has the email is its person's to add the provider to, once they are signed in.
+        if (await users.FindByEmailAsync(email) is not null)
+            return TypedResults.Redirect(SignInPage.SignInFirst(info.LoginProvider));
+
+        var made = await MakeAsync(info, email, users, db, tenant, time);
+        if (made is null) return TypedResults.Redirect(SignInPage.Failed);
+        await signIn.SignInAsync(made, isPersistent: true);
+        return TypedResults.Redirect(LocalPath.Of(returnUrl));
+    }
+
+    /// <summary>
+    /// The second step after a provider: the app's code or a recovery code signs in. A no carries Identity's own word
+    /// for it, as its sign-in route does.
+    /// </summary>
+    public static async Task<Results<Ok, ProblemHttpResult>> SignInWithCode(ExternalCodeBody body,
+        SignInManager<AccountUser> signIn, UserManager<AccountUser> users, AccountsDbContext db)
+    {
+        var result = await TakeCodeAsync(body, signIn, users, db);
+        if (result.Succeeded) return TypedResults.Ok();
+        return TypedResults.Problem(result.ToString(), statusCode: StatusCodes.Status401Unauthorized);
     }
 
     /// <summary>Takes a provider off the account; refused when it's the last way in and there's no password.</summary>
@@ -108,34 +122,89 @@ public static class ExternalLoginHandlers
         return TypedResults.NoContent();
     }
 
+    /// <summary>Signs in through a login we know: straight in, to the second step, or a no.</summary>
+    private static async Task<RedirectHttpResult> SignInKnownAsync(ExternalLoginInfo info, string? returnUrl,
+        SignInManager<AccountUser> signIn)
+    {
+        var result = await signIn.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, isPersistent: true,
+            bypassTwoFactor: false);
+        if (result.Succeeded) return TypedResults.Redirect(LocalPath.Of(returnUrl));
+        return TypedResults.Redirect(result.RequiresTwoFactor ? SignInPage.Code(returnUrl) : SignInPage.Failed);
+    }
+
+    /// <summary>Takes a code for the account a provider's sign-in left waiting in this browser.</summary>
+    private static async Task<SignInResult> TakeCodeAsync(ExternalCodeBody body, SignInManager<AccountUser> signIn,
+        UserManager<AccountUser> users, AccountsDbContext db)
+    {
+        var waiting = await signIn.GetTwoFactorAuthenticationUserAsync();
+        if (waiting is null) return SignInResult.Failed;
+        if (string.IsNullOrEmpty(body.TwoFactorCode) && string.IsNullOrEmpty(body.TwoFactorRecoveryCode))
+            return SignInResult.TwoFactorRequired;
+
+        // One code at a time for an account, so each is checked after the one before it was counted.
+        return await AccountQueue.RunAsync(db, waiting.Id, () => CheckCodeAsync(body, signIn, users));
+    }
+
+    /// <summary>Checks the app's code or the recovery code against the account as it is now.</summary>
+    private static async Task<SignInResult> CheckCodeAsync(ExternalCodeBody body, SignInManager<AccountUser> signIn,
+        UserManager<AccountUser> users)
+    {
+        // This step doesn't remember the browser, so the next sign-in through the provider asks again.
+        if (!string.IsNullOrEmpty(body.TwoFactorCode))
+            return await signIn.TwoFactorAuthenticatorSignInAsync(body.TwoFactorCode, isPersistent: true,
+                rememberClient: false);
+
+        // Identity's recovery sign-in leaves the lockout alone, so both halves of it are done here.
+        var waiting = await signIn.GetTwoFactorAuthenticationUserAsync();
+        if (waiting is null) return SignInResult.Failed;
+        if (await users.IsLockedOutAsync(waiting)) return SignInResult.LockedOut;
+        var result = await signIn.TwoFactorRecoveryCodeSignInAsync(body.TwoFactorRecoveryCode!);
+        if (result.Succeeded) return result;
+        await users.AccessFailedAsync(waiting);
+        return await users.IsLockedOutAsync(waiting) ? SignInResult.LockedOut : SignInResult.Failed;
+    }
+
     /// <summary>Attaches the provider to the signed-in account, then back to the profile.</summary>
     private static async Task<RedirectHttpResult> LinkAsync(ExternalLoginInfo info, ClaimsPrincipal principal,
         SignInManager<AccountUser> signIn, UserManager<AccountUser> users)
     {
         var user = await users.GetUserAsync(principal);
-        if (user is null) return TypedResults.Redirect(Failed);
+        if (user is null) return TypedResults.Redirect(SignInPage.Failed);
         var linked = await users.AddLoginAsync(user, info);
-        await signIn.Context.SignOutAsync(IdentityConstants.ExternalScheme);
         if (!linked.Succeeded) return TypedResults.Redirect($"/{AccountPages.Profile}?failed=link");
         await signIn.RefreshSignInAsync(user);
         return TypedResults.Redirect($"/{AccountPages.Profile}");
     }
 
-    /// <summary>A new account from what the provider said: in this tenant, confirmed, named as the provider names them.</summary>
+    /// <summary>
+    /// A new account for an email the provider proved: in this tenant, confirmed, named as the provider names them,
+    /// with its login. Nothing is kept when either can't be.
+    /// </summary>
     private static async Task<AccountUser?> MakeAsync(ExternalLoginInfo info, string email,
-        UserManager<AccountUser> users, CurrentTenant tenant, TimeProvider time)
+        UserManager<AccountUser> users, AccountsDbContext db, CurrentTenant tenant, TimeProvider time)
     {
         var user = AccountUser.New(tenant.Id, email, time.GetUtcNow());
         user.EmailConfirmed = true;
         user.DisplayName = info.Principal.FindFirstValue(ClaimTypes.Name);
-        var made = await users.CreateAsync(user);
-        return made.Succeeded ? user : null;
-    }
 
-    /// <summary>The external cookie has done its work; back to where the person was.</summary>
-    private static async Task<RedirectHttpResult> Done(string? returnUrl, SignInManager<AccountUser> signIn)
-    {
-        await signIn.Context.SignOutAsync(IdentityConstants.ExternalScheme);
-        return TypedResults.Redirect(LocalPath.Of(returnUrl));
+        // The login waits in the context, so the save that makes the account writes both, or neither.
+        var login = new IdentityUserLogin<string>
+        {
+            UserId = user.Id,
+            LoginProvider = info.LoginProvider,
+            ProviderKey = info.ProviderKey,
+            ProviderDisplayName = info.ProviderDisplayName
+        };
+        db.UserLogins.Add(login);
+        try
+        {
+            var made = await users.CreateAsync(user);
+            return made.Succeeded ? user : null;
+        }
+        catch (DbUpdateException)
+        {
+            // The database refused a row, as when the same person's other request was saved first.
+            return null;
+        }
     }
 }

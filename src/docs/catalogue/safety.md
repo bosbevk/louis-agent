@@ -1,12 +1,12 @@
 # Safety
 
-> **Reference.** Every guard the framework puts between an agent and harm: approvals, the workspace boundary,
-> processes, the network, keys and who owns a chat, and what the model reads. Each guard and where its code lives,
-> where it lives.
+> **Reference.** Every guard the framework puts between an agent and harm, and around signing in: approvals, the
+> workspace boundary, processes, the network, keys and who owns a chat, accounts, and what the model reads. Each
+> guard and where its code lives.
 > **Elsewhere:** the approval rule in [ADR 0138](../adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md);
 > spending limits in [Usage, costs and budgets](usage-and-budgets.md).
 
-![Safety: a tool call passes the host's policy, then the workspace, process and network guards, while keys and chat secrets guard who may ask at all](diagrams/safety.svg)
+![Safety: a tool call passes the host's policy, then the workspace, process and network guards, while keys and chat secrets guard who may ask at all, and accounts guard signing in](diagrams/safety.svg)
 
 An agent runs code, writes files and fetches pages because a model asked it to, and a model can be wrong or be
 tricked by what it reads. So the framework never trusts the model's request on its own. A call the host's policy
@@ -15,7 +15,8 @@ host's secrets. A fetch reaches only the public internet. A host on the network 
 comes back from outside reaches the model framed, as data it is told never to obey.
 
 The tables go from the call outwards: approvals, then the workspace, processes and the network, then who may
-reach a host at all, and last what the model reads when an answer comes back. A path is under `src/engine/` unless it starts at `src/`, `packs/` or `demos/`, and a bare file
+reach a host at all, how a person signs in to an account, and last what the model reads when an answer comes back.
+A path is under `src/engine/` unless it starts at `src/`, `packs/` or `demos/`, and a bare file
 name, such as `ProcessRunner.cs`, is the one file of that name in the repo, written in full in its row or the row
 above.
 
@@ -99,6 +100,14 @@ named is really the guard, which stays a person's review.
 | HK9 | No other site's page over MCP | Over HTTP the MCP server refuses, with 403 and before the key is looked at, a request whose `Origin` isn't `localhost` or a loopback address, so a web page can't call the tools through a visitor's browser; a request with no `Origin` is a program's and goes on | `src/hosts/LouisAgent.Mcp/McpOriginGate.cs`, `LouisAgent.Core/Guardrails/Auth/ThisMachine.cs` | `ForeignOriginTests.AForeignOrigin_IsRefused_AndNoToolRuns` |
 | HK10 | An API with no key answers only this machine | With `Api:Auth` off and no key, the API refuses, with 403, a request whose `Host` isn't `localhost` or a loopback address, or whose `Origin` is a page this machine didn't serve, and under `/v1` one with no `Origin` that the browser marks as cross-site, so a web page elsewhere can't use it through the browser of someone on this machine; the app's own pages and `/health` can still be loaded from another site, and a browser from before March 2023 may not send the mark; a program on another machine can write any `Host`, so the port still stays on `127.0.0.1`; with a key nothing changes | `src/hosts/LouisAgent.Api/Endpoints/Routing/AgentKeyGate.cs`, `LouisAgent.Core/Guardrails/Auth/ThisMachine.cs` | `OnlyThisMachineTests.WithTheKeyOff_AnotherSitesCall_IsRefused` |
 
+## Accounts
+
+| Id | Feature | What it does | Where it lives | Held by |
+| --- | --- | --- | --- | --- |
+| AC1 | A provider's login and its account | A provider's login joins an account only while its owner is signed in, and makes a new one only from an email the provider proves | `src/hosts/LouisAgent.Accounts/Endpoints/External/ExternalLoginHandlers.cs`, `src/hosts/LouisAgent.Accounts/External/Providers/` | `ExternalLoginTests.AKnownEmail_IsAskedToSignInFirst`, `ExternalLoginTests.AnUnprovedEmail_MakesNoAccount` |
+| AC2 | The second step after a provider | A sign-in through a provider asks an account with two-factor on for its code, as a password sign-in does | `src/hosts/LouisAgent.Accounts/Endpoints/External/ExternalLoginHandlers.cs` | `ExternalCodeTests.AnAccountWithTwoSteps_IsStillAskedForItsCode` |
+| AC4 | The second step's lockout | Wrong codes after a provider's sign-in count towards the account's lockout, across every instance of the API | `src/hosts/LouisAgent.Accounts/Endpoints/External/ExternalLoginHandlers.cs`, `src/hosts/LouisAgent.Accounts/Store/AccountQueue.cs` | `ExternalCodeTests.WrongCodes_LockTheAccount`, `ExternalCodeTests.WrongCodesSentAtOnce_EachCount` |
+
 ## What the model reads
 
 A page can hold words written to trick the model that reads it, and so can a search result or another agent's
@@ -119,4 +128,4 @@ path that carries it has a bound, so nothing that cuts or condenses it can leave
 
 ---
 [Docs index](../README.md) · Related: [the catalogue](README.md), [the engine](engine.md),
-[Hosts and the API](hosts-and-api.md)
+[Hosts and the API](hosts-and-api.md), [LouisAgent.Accounts](../projects/LouisAgent.Accounts.md)

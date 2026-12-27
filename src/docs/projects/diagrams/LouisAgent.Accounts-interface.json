@@ -89,7 +89,8 @@
         "name": "IExternalProvider",
         "kind": "interface",
         "members": [
-          "+AddTo(AuthenticationBuilder)"
+          "+AddTo(AuthenticationBuilder)",
+          "+FindProvedEmail(person) string?"
         ]
       },
       {

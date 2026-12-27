@@ -15,14 +15,15 @@ public static class AccountRoutes
         account.MapDelete("", AccountHandlers.DeleteAccount).RequireAuthorization();
         account.MapGet("/providers", AccountHandlers.Providers);
 
-        // Through a provider (F61.3): the challenge and the callback are open, since a browser arrives from the
-        // provider with no cookie of ours yet; unlinking and a first password are the person's own.
+        // Through a provider: the challenge, the callback and the second step's code are open, since a browser arrives
+        // from the provider with no sign-in of ours yet; unlinking and a first password are the person's own.
         account.MapGet("/external/{provider}", ExternalLoginHandlers.Challenge);
         account.MapGet("/external/callback", ExternalLoginHandlers.Callback);
+        account.MapPost("/external/code", ExternalLoginHandlers.SignInWithCode);
         account.MapDelete("/external/{provider}", ExternalLoginHandlers.Unlink).RequireAuthorization();
         account.MapPost("/password", ExternalLoginHandlers.SetPassword).RequireAuthorization();
 
-        // Passkeys (F61.5): making and keeping one is the person's own; the options to sign in, and the sign-in, are
+        // Passkeys: making and keeping one is the person's own; the options to sign in, and the sign-in, are
         // open, since the person has no cookie of ours yet.
         var passkeys = account.MapGroup("/passkeys");
         passkeys.MapPost("/options", PasskeyHandlers.CreationOptions).RequireAuthorization();

@@ -261,7 +261,7 @@ and they expose part of git, not every command: nothing here pushes, pulls or re
 These are the accounts' routes. The first ten are ASP.NET Core Identity's own, mapped by `MapIdentityApi` in
 `LouisAgent.Accounts/AccountsStartup.cs`, and the rest are ours, in `LouisAgent.Accounts/Endpoints/AccountRoutes.cs`.
 A route marked "signed in" needs the person's cookie. The others are open, since a person who registers, arrives from
-a provider or signs in with a passkey has no cookie of ours yet.
+a provider or signs in with a passkey has no sign-in cookie of ours yet.
 
 | Route | Access | What it does |
 |---|---|---|
@@ -282,6 +282,7 @@ a provider or signs in with a passkey has no cookie of ours yet.
 | `GET /account/providers` | open | The outside sign-ins this site offers |
 | `GET /account/external/{provider}` | open | Sends the person to a provider to sign in |
 | `GET /account/external/callback` | open | Where the provider sends them back |
+| `POST /account/external/code` | open | Takes the second step's code after a provider |
 | `DELETE /account/external/{provider}` | signed in | Unlinks a provider |
 | `POST /account/password` | signed in | Sets a first password on an account made through a provider |
 | `POST /account/passkeys/options` | signed in | The options to make a passkey |

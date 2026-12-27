@@ -1,12 +1,15 @@
 using System.Net.Http.Json;
 using LouisAgent.Accounts.Config;
+using LouisAgent.Accounts.Contracts;
 using LouisAgent.Accounts.Users;
+using LouisAgent.Testing.Logging;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace LouisAgent.Accounts.IntegrationTests;
 
@@ -23,11 +26,15 @@ internal sealed class AccountsTestHost : IAsyncDisposable
     /// <summary>What was mailed, newest last: the link or code of each message.</summary>
     public CapturingEmailSender Mail { get; }
 
-    private AccountsTestHost(WebApplication app, HttpClient client, CapturingEmailSender mail)
+    /// <summary>Every line the host logged, down to its finest, but for the database's own.</summary>
+    public KeptLog Log { get; }
+
+    private AccountsTestHost(WebApplication app, CapturingEmailSender mail, KeptLog log)
     {
         App = app;
-        Client = client;
         Mail = mail;
+        Log = log;
+        Client = NewBrowser();
     }
 
     /// <summary>Starts the host on the fixture's database, in this default tenant.</summary>
@@ -36,9 +43,12 @@ internal sealed class AccountsTestHost : IAsyncDisposable
     {
         var address = new SqlConnectionStringBuilder(TestDatabase.Url) { InitialCatalog = database };
         var mail = new CapturingEmailSender();
+        var log = new KeptLog();
 
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
+        builder.Logging.AddProvider(log).AddFilter<KeptLog>(null, LogLevel.Trace)
+            .AddFilter<KeptLog>("Microsoft.EntityFrameworkCore", LogLevel.Warning);
         var accounts = new AccountsOptions
         {
             SqlUrl = address.ConnectionString,
@@ -52,44 +62,41 @@ internal sealed class AccountsTestHost : IAsyncDisposable
         map?.Invoke(app);
         await app.StartAsync();
 
-        return new AccountsTestHost(app,
-            new HttpClient(new CookieHandler(app.GetTestServer().CreateHandler()))
-            {
-                BaseAddress = app.GetTestServer().BaseAddress
-            }, mail);
+        return new AccountsTestHost(app, mail, log);
     }
 
     /// <summary>
     /// Registers, follows the confirmation link and signs in, so a test starts as a signed-in person.
     /// </summary>
-    public async Task SignUpAsync(string email, string password)
+    public Task SignUpAsync(string email, string password) => SignUpAsync(Client, email, password);
+
+    /// <summary>The same, in a browser of the test's own.</summary>
+    public async Task SignUpAsync(HttpClient browser, string email, string password)
     {
-        using var registered = await Client.PostAsJsonAsync("/account/register", new
-        {
-            email,
-            password
-        });
+        var account = new RegisterBody(email, password);
+        using var registered = await browser.PostAsJsonAsync("/account/register", account, AccountJson.Web);
         registered.EnsureSuccessStatusCode();
-        using var confirmed = await Client.GetAsync(Mail.Links.Last());
+        using var confirmed = await browser.GetAsync(Mail.Links.Last());
         confirmed.EnsureSuccessStatusCode();
-        using var signedIn = await Client.PostAsJsonAsync("/account/login?useCookies=true", new
-        {
-            email,
-            password
-        });
-        signedIn.EnsureSuccessStatusCode();
+        await SignInAsync(browser, email, password);
     }
 
     /// <summary>Signs in an account that exists and is confirmed, keeping the cookie.</summary>
-    public async Task SignInAsync(string email, string password)
+    public Task SignInAsync(string email, string password) => SignInAsync(Client, email, password);
+
+    /// <summary>Signs in with the password, in this browser.</summary>
+    private static async Task SignInAsync(HttpClient browser, string email, string password)
     {
-        using var signedIn = await Client.PostAsJsonAsync("/account/login?useCookies=true", new
-        {
-            email,
-            password
-        });
+        var login = new LoginBody(email, password);
+        using var signedIn = await browser.PostAsJsonAsync("/account/login?useCookies=true", login, AccountJson.Web);
         signedIn.EnsureSuccessStatusCode();
     }
+
+    /// <summary>Another person's browser: a client that keeps its own cookies and starts with none.</summary>
+    public HttpClient NewBrowser() => new(new CookieHandler(App.GetTestServer().CreateHandler()))
+    {
+        BaseAddress = App.GetTestServer().BaseAddress
+    };
 
     /// <summary>A client with no cookie at all, for what a stranger sees.</summary>
     public HttpClient PlainClient() => new(App.GetTestServer().CreateHandler())
