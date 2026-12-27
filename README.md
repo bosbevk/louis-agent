@@ -76,9 +76,9 @@ of turning into 0 ([ADR 0007](src/docs/adr/0007-measure-every-request.md)).
 
 Guards live in code, not in the prompt. Skills, git and `dotnet` get the model's values as data, never joined into a
 command line, file tools stay inside the workspace, and a call that got cut off never runs. The shell tools do run
-scripts the model writes, without the host's keys, and the Docker setup keeps them in a container. Each program sets
-which calls wait for a person. One that names no rule asks before anything destructive, while the coding agent here
-asks only before its `Push` tool. A skill the agent writes waits for your `/approve`
+scripts the model writes, and the Docker setup keeps them in a container. Each program sets which calls wait for a
+person. One that names no rule asks before anything destructive, while the coding agent here asks only before its
+`Push` tool. A skill the agent writes waits for your `/approve`
 ([ADR 0004](src/docs/adr/0004-arguments-as-data.md), [ADR 0005](src/docs/adr/0005-guard-the-context.md),
 [ADR 0138](src/docs/adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md)).
 
