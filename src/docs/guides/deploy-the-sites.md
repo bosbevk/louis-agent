@@ -143,8 +143,9 @@ else in the registry. In each one, this is what stays:
 | Anything locked | Deleting or writing is switched off, on its tag or on its manifest |
 | Every part of those | A version is an index, a manifest that points at parts of its own |
 
-Everything else goes, parts left over without a tag too. **A deleted image can't be brought back.** You can build
-that version again from its commit, as *Rolling back* says.
+Every other version goes. A part without a tag goes only when it is older than the oldest of the ten newest versions,
+as the parts of a leaving version are. Otherwise it stays, since it may belong to a version the lists left out. **A deleted image can't be brought back.** You can build that version again from its
+commit, as *Rolling back* says.
 
 So the script is careful. An unclear answer deletes nothing: Azure fails, answers nothing or half a list, or the lists
 it gives don't agree with each other. Just before deleting, it works the list out once more, and stops if anything on
@@ -337,7 +338,10 @@ az acr repository update -n acrpulsza --image louis-agent-site:<tag> --delete-en
 ```
 
 The same command with `true` twice
-[unlocks it](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-lock).
+[unlocks it](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-lock). Lock a
+version with those two switches and never with `--list-enabled false`, which
+[takes it out of list results](https://learn.microsoft.com/en-us/cli/azure/acr/repository#az-acr-repository-update),
+so the clean-up wouldn't see it.
 
 A rollback across a change to how a chat is stored needs the same drop as the release did, as the next section says.
 

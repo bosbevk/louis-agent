@@ -117,6 +117,13 @@ the parts it is made of. On its own it only asks Azure and deletes nothing. When
 half, or doesn't fit the others, it stops with an error and prints no list, since a list made from half an answer
 would look right and be wrong.
 
+Some of what the registry holds has no tag and is no part of a version that stays. It may be left over from a deletion
+that was cut off, or it may be all that shows of a newer version that both lists leave out. So it goes only when it was
+made, and last changed, before the tenth newest version besides the one online was made, and while there are fewer than
+ten such versions none of it goes. The list says of one that stays that it may be a hidden version's. Two cases are
+left open, both for a hidden version. One older than those ten is not protected, and a newer one made of the same image
+as an older version can still lose that image.
+
 `deploy.ps1 images -Delete` prints the same list and then deletes what would go, for good. Time passes between a list
 and a deletion, so just before the first one the script looks once more. If something on the list should stay by now,
 because somebody put it back online or locked it, or if it is gone already, the run stops with nothing deleted. What

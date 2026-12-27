@@ -119,6 +119,19 @@ function Get-ImageList {
         }
     }
 
+    # A manifest with no tag may be a part of a version the lists leave out, so it goes only when older than the tenth.
+    # Known limit: a hidden newer version made of the same image as an older one still loses that image with it.
+    $tenthTime = $null
+    if ($newest.Count -ge $KeptBesides) {
+        $tenth = $newest[$KeptBesides - 1]
+        $tenthTime = @($tags | Where-Object { $_.digest -ceq $tenth } | ForEach-Object { Get-UtcTime $_.createdTime } | Sort-Object -Descending)[0]
+    }
+    foreach ($entry in $manifests) {
+        if ($entry.tags -or $parts.ContainsKey($entry.digest) -or $why.ContainsKey($entry.digest)) { continue }
+        $isOlder = $tenthTime -and (Get-UtcTime $entry.createdTime) -lt $tenthTime -and (Get-UtcTime $entry.lastUpdateTime) -lt $tenthTime
+        if (-not $isOlder) { $why[$entry.digest] = 'may be a hidden version''s' }
+    }
+
     $rows = @($manifests | Sort-Object { -not $_.tags }, { -(Get-UtcTime $_.createdTime).Ticks }, digest | ForEach-Object {
         [pscustomobject]@{ Digest = $_.digest; Tags = @($_.tags | Where-Object { $_ }); Time = Get-UtcTime $_.createdTime; IsPart = $parts.ContainsKey($_.digest); Why = $why[$_.digest] }
     })
@@ -127,7 +140,7 @@ function Get-ImageList {
 
 function Write-ImageList($List) {
     # The list for a person: a line for each version, its digest last, and the parts of what stays as a count.
-    $format = { '  {0,-18} {1:yyyy-MM-dd HH:mm}  {2,-18} {3}' -f $(if ($_.Tags) { $_.Tags -join ', ' } else { '(no tag)' }), $_.Time, $_.Why, $_.Digest }
+    $format = { '  {0,-18} {1:yyyy-MM-dd HH:mm}  {2,-25} {3}' -f $(if ($_.Tags) { $_.Tags -join ', ' } else { '(no tag)' }), $_.Time, $_.Why, $_.Digest }
     $stays = @($List.Kept | Where-Object { $_.Tags -or -not $_.IsPart })
     $versions = @($List.Leaving | Where-Object { $_.Tags })
     Write-Host "The images of $App in $Registry, $($AppInfo.Image). Times are UTC."

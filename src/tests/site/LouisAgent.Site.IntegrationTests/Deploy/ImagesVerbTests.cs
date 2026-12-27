@@ -76,6 +76,21 @@ public class ImagesVerbTests(string app, string repository)
         });
     }
 
+    /// <summary>A version that carries two tags is one of the ten once, so ten different ones still stay.</summary>
+    [Test]
+    public void ASecondTagOnOneOfTheNewest_CostsNoOtherItsPlace()
+    {
+        var versions = _images.PushDaily(14);
+        _images.PutOnline(versions[0]);
+        var twice = versions[1];
+        _images.Tags.Add(_images.Tags.Single(tag => tag.Name == twice.Tag) with { Name = "latest" });
+        WebsiteImages.Change(_images.Manifests, twice, entry => entry with { Tags = [twice.Tag, "latest"] });
+
+        var run = List(_images.ToStandIn());
+
+        AssertListed(run, versions[..(KeptBesides + 1)], versions[(KeptBesides + 1)..]);
+    }
+
     /// <summary>A version online that is far older than the ten stays, and costs none of them its place.</summary>
     [Test]
     public void AnOldVersionOnline_Stays_BesidesTheTen()

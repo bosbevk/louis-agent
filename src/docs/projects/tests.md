@@ -279,10 +279,11 @@ The stacks' PowerShell scripts are tested by running them with `pwsh`, which is 
 sites' `settings.ps1` and `up.ps1`, and `LouisAgent.Coding.Catalog.IntegrationTests`, in the demo's `tests/`, runs
 the coding stack's two. Each test works on a copy of the scripts in a temporary folder, with a fake user-secrets store
 in a temporary home and a stand-in `docker` first on the `PATH` that writes down what it was handed, so no real store,
-container or repository is touched. `StackClone`, in `LouisAgent.Testing`, builds that copy for both. One test reads
-this repository itself, and only reads it: `TrackedFilesTests` runs the shared module's own name check over every file
-git tracks here, so a file named like a secret, or code whose name only looks like one, fails in CI before it can stop
-a stack's start.
+container or repository is touched. `StackClone`, in `LouisAgent.Testing`, builds that copy for both. It also tells each
+run that Azure's command line keeps its sign-in in the temporary home, so even a real `az` that a script reached would
+not be signed in as you. One test reads this repository itself, and only reads it: `TrackedFilesTests` runs the shared
+module's own name check over every file git tracks here, so a file named like a secret, or code whose name only looks
+like one, fails in CI before it can stop a stack's start.
 
 The sites' deploy script is run the same way for the one verb that lists their images and deletes the old ones.
 `ImagesVerbTests` and `ImagesDeletionTests`, in the same site project, put a stand-in `az` on the `PATH`, `StandInAz`,

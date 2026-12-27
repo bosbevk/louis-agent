@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using LouisAgent.Web.Docs;
 using LouisAgent.Web.Framework.Content.Build;
 using LouisAgent.Web.Framework.Pages.Build;
@@ -92,7 +91,7 @@ public class RunItPageTests
         {
             Assert.That(cut.Markup, Does.Contain("Shipped by a merge."));
             Assert.That(cut.Markup, Does.Not.Contain("every merge").IgnoreCase);
-            Assert.That(Regex.Matches(cut.Markup, "releases nothing").Count, Is.EqualTo(1));
+            Assert.That(cut.Markup.Split("releases nothing").Length - 1, Is.EqualTo(1));
         });
     }
 

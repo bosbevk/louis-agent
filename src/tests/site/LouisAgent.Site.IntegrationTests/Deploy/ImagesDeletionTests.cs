@@ -72,7 +72,8 @@ public class ImagesDeletionTests(string app, string repository)
         var versions = PushFourteen();
         var az = _images.ToStandIn();
         _images.PutOnline(_images.Push("released", TimeSpan.FromMinutes(2)));
-        _images.PushUntagged(StoredVersion.DigestOf("leftover"), TimeSpan.FromDays(3));
+        // Older than the ten, so the second look would list it.
+        _images.PushUntagged(StoredVersion.DigestOf("leftover"), TimeSpan.FromDays(30));
         _images.AnswerNext(az);
 
         var run = Delete(az);

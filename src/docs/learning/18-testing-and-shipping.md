@@ -2572,8 +2572,14 @@ in one look and there is no way round it.
 
 **When in doubt, do nothing.** Deleting too little costs a few cents and another day. Deleting too much costs an image
 you wanted. So every answer the script can't fully trust ends the run with nothing deleted: no answer, an empty one,
-two lists that don't name the same versions, a part that isn't listed. The next release tries again. One gap is left.
-If both lists dropped the same version, they would still agree, and its parts would look like leftovers.
+two lists that don't name the same versions, a part that isn't listed. The next release tries again.
+
+**The gap the review widened.** The two lists check each other. But if both missed the same version, they would still
+agree, and its parts would look like leftovers. The review showed that this needn't be chance, since a person can hide
+a version from the lists on purpose. So a part without a tag now goes only when it is older than the oldest of the ten
+newest versions. A recent version's own parts are newer than that, so they stay, whether the lists show it or not. Two
+cases are still open, both for a hidden version. One older than the ten newest is not protected. Nor is a newer one
+made of the same image as an older version, since the part they share is old.
 
 **The half list that looked whole.** The trap was found on the way. Give PowerShell 7's `ConvertFrom-Json` a list that
 breaks off after an item, such as `[{name:1},{name:2},`, and it hands you two items and no error. Windows PowerShell

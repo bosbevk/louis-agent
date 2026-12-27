@@ -151,7 +151,7 @@ public sealed class StackClone : IDisposable
     public ScriptRun RunScript(string path, params string[] args) =>
         Run("pwsh", ["-NoProfile", "-NonInteractive", "-File", InClone(path), .. args]);
 
-    /// <summary>Runs a program in the test's root, with its home and stores pointed at this clone's.</summary>
+    /// <summary>Runs a program in the test's root, with its home, stores and az's settings in this clone.</summary>
     public ScriptRun Run(string program, IEnumerable<string> args)
     {
         var start = new ProcessStartInfo(program)
@@ -167,6 +167,8 @@ public sealed class StackClone : IDisposable
         start.Environment["APPDATA"] = Home;
         start.Environment["HOME"] = Home;
         start.Environment["USERPROFILE"] = Home;
+        // The developer may keep az's sign-in elsewhere, so a real az that a script reached is told to find none.
+        start.Environment["AZURE_CONFIG_DIR"] = Path.Combine(Home, ".azure");
         start.Environment["NO_COLOR"] = "1";
         start.Environment["DOTNET_NOLOGO"] = "1";
         start.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
