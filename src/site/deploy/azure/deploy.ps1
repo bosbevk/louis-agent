@@ -19,8 +19,9 @@ vault the releases need are read back from the Bicep deployment's recorded outpu
   deploy.ps1 domain  [-App ...] [-Hostname ...]   prints the DNS records Cloudflare needs, then adds the hostname (the app's
                                                   apex by default) with a managed certificate once they resolve
   deploy.ps1 logs    [-App ...] [-Follow]
-  deploy.ps1 images  [-App ...]                   lists which of the app's images stay in the registry (the version online, the ten
-                                                  newest besides it, any under an hour old or locked) and which would go; it only asks
+  deploy.ps1 images  [-App ...] [-Delete]         lists which of the app's images stay in the registry (the version online, the ten
+                                                  newest besides it, any under an hour old or locked) and which would go; it only asks.
+                                                  -Delete then deletes those that would go, for good; -Delete -WhatIf deletes nothing
 The how-to, and what each piece is, is src/docs/guides/deploy-the-sites.md. Run `az login` first.
 #>
 [CmdletBinding(SupportsShouldProcess)]
@@ -36,9 +37,12 @@ param(
     [string]$Tag,
     [string]$Revision,
     [string]$Hostname,
-    [switch]$Follow
+    [switch]$Follow,
+    # images alone takes it: it deletes the images the list says would go, which can't be brought back.
+    [switch]$Delete
 )
 $ErrorActionPreference = 'Stop'
+if ($Delete -and $Verb -ne 'images') { throw "-Delete goes with images alone, not with $Verb, so nothing was done." }
 if (-not $Tag -and $Verb -in @('build', 'release')) { $Tag = Get-Date -Format 'yyyy-MM-dd-HHmm' }
 $ResourceGroup = 'rg-puls-za'
 # The apps and their environment have a group of their own, on no network of ours; the registry, the vault,
@@ -385,9 +389,12 @@ switch ($Verb) {
         Invoke-Az containerapp logs show -n $App -g $AppsGroup --container $App --tail 60 @followArgs
     }
     'images' {
-        # Every release leaves its image in the registry. This says which would stay and which would go, and deletes none.
-        # The functions are in a file of their own, loaded only here, so a release never rests on it.
+        # Every release leaves its image in the registry. This says which would stay and which would go, and only with
+        # -Delete are those deleted. The functions are in a file of their own, loaded only here, so a release never
+        # rests on it.
         . (Join-Path $PSScriptRoot 'images.ps1')
-        Write-ImageList (Get-ImageList)
+        $list = Get-ImageList
+        Write-ImageList $list
+        if ($Delete) { Remove-ListedImages $list }
     }
 }

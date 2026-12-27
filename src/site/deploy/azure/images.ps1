@@ -1,12 +1,13 @@
 <#
 .SYNOPSIS
-Which of an app's images stay in the registry and which would go: the functions behind `deploy.ps1 images`, which loads
-this file for that verb alone, so no release rests on it.
+Which of an app's images stay in the registry and which go, and the deleting of those: the functions behind
+`deploy.ps1 images`, which loads this file for that verb alone, so no release rests on it.
 
 .DESCRIPTION
 It holds functions and three values, and nothing in it runs by itself: loading it, or running it on its own, asks Azure
-nothing and changes nothing. From deploy.ps1 it needs $App, $AppInfo (the app's line in the table of apps), $AppsGroup,
-$Registry, Invoke-Az, and $ErrorActionPreference at Stop, so that any error ends the run.
+nothing and changes nothing. From deploy.ps1 it needs $App, $Apps (the table of apps), $AppInfo (the app's line in it),
+$AppsGroup, $Registry, Invoke-Az, $PSCmdlet, which knows of a -WhatIf, and $ErrorActionPreference at Stop, so that any
+error ends the run.
 #>
 # How many versions of an app's image stay in the registry besides the one online, to go back to.
 $KeptBesides = 10
@@ -37,7 +38,7 @@ function Get-OnlineNames {
     if ($running.Count -eq 0) { throw "Azure says no version of $App is online, so there is no list." }
     foreach ($version in $running) {
         $images = @($version.properties.template.containers.image)
-        if ($images.Count -eq 0) { throw "Azure names no image for a version of $App online, so there is no list." }
+        if ($null -eq $images[0]) { throw "Azure names no image for a version of $App online, so there is no list." }
         foreach ($image in $images) {
             if (-not "$image".StartsWith($address, [System.StringComparison]::Ordinal)) { throw "$App runs '$image', which isn't one of $($AppInfo.Image)'s images, so there is no list." }
             $image.Substring($address.Length)
@@ -134,4 +135,47 @@ function Write-ImageList($List) {
     $stays | ForEach-Object $format | Write-Host
     Write-Host "Would go: $($versions.Count) with a tag, and $($List.Leaving.Count - $versions.Count) without"
     $List.Leaving | ForEach-Object $format | Write-Host
+}
+
+function Remove-Manifest([string]$Repository, [string]$Digest) {
+    # The one place that deletes, and only ever one manifest, for good. The registry holds other products' images too,
+    # so it trusts nobody: the repository is one in the table of apps, and the digest is a whole one.
+    if (@($Apps.Values.Image) -cnotcontains $Repository) { throw "'$Repository' isn't one of the websites' repositories." }
+    if ($Digest -cnotmatch '^sha256:[0-9a-f]{64}\z') { throw "'$Digest' isn't a whole digest." }
+    Invoke-Az acr manifest delete -r $Registry -n "${Repository}@$Digest" --yes
+}
+
+function Assert-StillLeaving($List) {
+    # A second look, just before deleting: everything on the list must still be one that would go. One that somebody
+    # went back to or locked since, or that is gone, stops the run. What became old since the list changes nothing.
+    $now = Get-ImageList
+    $leaving = @($now.Leaving.Digest)
+    foreach ($digest in $List.Leaving.Digest) {
+        if ($leaving -ccontains $digest) { continue }
+        $kept = $now.Kept | Where-Object { $_.Digest -ceq $digest }
+        if (-not $kept) { throw "$digest is gone by now, so nothing was deleted." }
+        throw "$digest should stay by now ($(if ($kept.Why) { $kept.Why } else { 'part of one that stays' })), so nothing was deleted."
+    }
+}
+
+function Remove-ListedImages($List) {
+    # Deletes what the list says would go, in its order, the versions before their parts, and nothing else. The first
+    # one refused ends the run, and the next run takes the rest.
+    $count = $List.Leaving.Count
+    if ($count -eq 0) { Write-Host 'Nothing to delete.'; return }
+    # False on a -WhatIf. It asks nobody for a yes, unless the run was given -Confirm.
+    if (-not $PSCmdlet.ShouldProcess("$($AppInfo.Image) in $Registry", "Delete $count manifests, for good")) {
+        Write-Host 'Nothing was deleted.'
+        return
+    }
+    Assert-StillLeaving $List
+
+    $deleted = 0
+    foreach ($row in $List.Leaving) {
+        try { Remove-Manifest $AppInfo.Image $row.Digest }
+        catch { throw "$($row.Digest) wasn't deleted, so the run stops: $deleted of $count went before it. $_" }
+        $deleted++
+        Write-Host "Deleted $($row.Digest)"
+    }
+    Write-Host "Deleted $deleted of $count, for good."
 }

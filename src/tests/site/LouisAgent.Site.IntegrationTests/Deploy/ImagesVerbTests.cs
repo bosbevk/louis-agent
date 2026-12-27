@@ -15,19 +15,14 @@ namespace LouisAgent.Site.IntegrationTests.Deploy;
 [Category("Integration")]
 public class ImagesVerbTests(string app, string repository)
 {
-    private const string Script = "src/site/deploy/azure/deploy.ps1";
+    /// <summary>The deploy script.</summary>
+    internal const string Script = "src/site/deploy/azure/deploy.ps1";
 
     /// <summary>The file beside it that holds the verb's functions, which it loads.</summary>
-    private const string Functions = "src/site/deploy/azure/images.ps1";
-
-    /// <summary>The heading over what stays.</summary>
-    private const string StaysHeading = "Stays";
-
-    /// <summary>The heading over what would go.</summary>
-    private const string GoesHeading = "Would go";
+    internal const string Functions = "src/site/deploy/azure/images.ps1";
 
     /// <summary>How many versions stay besides the one online.</summary>
-    private const int KeptBesides = 10;
+    internal const int KeptBesides = 10;
 
     /// <summary>An age just inside the hour that keeps everything, with room for a slow run.</summary>
     private static readonly TimeSpan JustUnderAnHour = TimeSpan.FromMinutes(55);
@@ -63,12 +58,13 @@ public class ImagesVerbTests(string app, string repository)
 
         var stay = versions[..(KeptBesides + 1)];
         AssertListed(run, stay, versions[(KeptBesides + 1)..]);
+        var listing = ImageListing.From(run);
         Assert.Multiple(() =>
         {
-            Assert.That(Digests(run, GoesHeading).Take(3), Is.EqualTo(versions[11..].Select(old => old.Index)),
+            Assert.That(listing.GoingDigests.Take(3), Is.EqualTo(versions[11..].Select(old => old.Index)),
                 "the versions come before the parts");
-            Assert.That(LinesUnder(run, StaysHeading).Where(line => line.Contains("online")),
-                Is.EqualTo(new[] { LineOf(run, versions[0]) }), "the one online is marked, and no other");
+            Assert.That(listing.Stays.Where(line => line.Contains("online")),
+                Is.EqualTo(new[] { listing.LineOf(versions[0]) }), "the one online is marked, and no other");
             string[] lists =
             [
                 _images.Ask(AzQuestion.Online, versions[0]), _images.Ask(AzQuestion.Tags, versions[0]),
@@ -90,7 +86,7 @@ public class ImagesVerbTests(string app, string repository)
         var run = List(_images.ToStandIn());
 
         AssertListed(run, [.. versions[..KeptBesides], versions[13]], versions[KeptBesides..13]);
-        Assert.That(LineOf(run, versions[13]), Does.Contain("online"));
+        Assert.That(ImageListing.From(run).LineOf(versions[13]), Does.Contain("online"));
     }
 
     /// <summary>While a release goes out two versions are online: both stay, with ten besides them.</summary>
@@ -104,10 +100,11 @@ public class ImagesVerbTests(string app, string repository)
         var run = List(_images.ToStandIn());
 
         AssertListed(run, [.. versions[..(KeptBesides + 1)], versions[13]], versions[(KeptBesides + 1)..13]);
+        var listing = ImageListing.From(run);
         Assert.Multiple(() =>
         {
-            Assert.That(LineOf(run, versions[0]), Does.Contain("online"));
-            Assert.That(LineOf(run, versions[13]), Does.Contain("online"));
+            Assert.That(listing.LineOf(versions[0]), Does.Contain("online"));
+            Assert.That(listing.LineOf(versions[13]), Does.Contain("online"));
         });
     }
 
@@ -162,12 +159,13 @@ public class ImagesVerbTests(string app, string repository)
 
         var run = List(_images.ToStandIn());
 
+        var listing = ImageListing.From(run);
         Assert.Multiple(() =>
         {
             Assert.That(run.ExitCode, Is.Zero, run.Error);
-            Assert.That(Digests(run, StaysHeading),
+            Assert.That(listing.StayingDigests,
                 Is.EquivalentTo(versions.Select(version => version.Index).Append(arriving)));
-            Assert.That(Digests(run, GoesHeading), Is.EquivalentTo(old.Digests.Append(leftover)));
+            Assert.That(listing.GoingDigests, Is.EquivalentTo(old.Digests.Append(leftover)));
         });
     }
 
@@ -186,7 +184,7 @@ public class ImagesVerbTests(string app, string repository)
         Assert.Multiple(() =>
         {
             Assert.That(run.ExitCode, Is.Zero, run.Error);
-            Assert.That(Digests(run, GoesHeading), Is.EqualTo(new[] { old.Index, old.Attestation }));
+            Assert.That(ImageListing.From(run).GoingDigests, Is.EqualTo(new[] { old.Index, old.Attestation }));
         });
     }
 
@@ -209,7 +207,7 @@ public class ImagesVerbTests(string app, string repository)
         var run = List(_images.ToStandIn());
 
         AssertListed(run, [.. versions[..(KeptBesides + 1)], versions[13]], versions[(KeptBesides + 1)..13]);
-        Assert.That(LineOf(run, versions[13]), Does.Contain("locked"));
+        Assert.That(ImageListing.From(run).LineOf(versions[13]), Does.Contain("locked"));
     }
 
     /// <summary>
@@ -224,7 +222,7 @@ public class ImagesVerbTests(string app, string repository)
         _images.PutOnline(versions[0]);
         _images.PutOnline(versions[1]);
         var az = _images.ToStandIn();
-        MakeUnclear(az, _images.Ask(question, versions[0]), answer, question == AzQuestion.Parts);
+        _images.Spoil(az, question, versions[0], answer, atFirst: true);
 
         var run = List(az);
 
@@ -273,6 +271,17 @@ public class ImagesVerbTests(string app, string repository)
         _images.Online.Add(string.Format(image, repository));
 
         AssertStopped(List(_images.ToStandIn()), $"isn't one of {repository}");
+    }
+
+    /// <summary>A version online that names no image stops the run, though another beside it names its own.</summary>
+    [Test]
+    public void AVersionOnlineThatNamesNoImage_StopsTheRun()
+    {
+        var versions = _images.PushDaily(12);
+        _images.PutOnline(versions[0]);
+        _images.Online.Add(null);
+
+        AssertStopped(List(_images.ToStandIn()), "names no image");
     }
 
     /// <summary>A version online that the list of tags leaves out means the list was cut short.</summary>
@@ -388,22 +397,6 @@ public class ImagesVerbTests(string app, string repository)
         return versions;
     }
 
-    /// <summary>Spoils the answer to one question; <paramref name="oneThing"/> says it isn't a list.</summary>
-    private static void MakeUnclear(StandInAz az, string question, UnclearAnswer answer, bool oneThing)
-    {
-        string right = az.AnswerTo(question);
-        string text = answer switch
-        {
-            UnclearAnswer.Fails => right,
-            UnclearAnswer.SaysNothing => "",
-            UnclearAnswer.IsNotJson => "Please run az login.",
-            UnclearAnswer.IsCutShort => right[..(right.LastIndexOf("},", StringComparison.Ordinal) + 1)],
-            UnclearAnswer.HasAnotherShape => oneThing ? $"[{right}]" : "{\"value\":[]}",
-            _ => throw new ArgumentOutOfRangeException(nameof(answer), answer, null)
-        };
-        az.Give(question, text, answer == UnclearAnswer.Fails ? 1 : 0);
-    }
-
     /// <summary>Runs the verb for this website, with this stand-in answering.</summary>
     private ScriptRun List(StandInAz az)
     {
@@ -412,14 +405,17 @@ public class ImagesVerbTests(string app, string repository)
     }
 
     /// <summary>The run listed these versions as staying, and every manifest of those others as going.</summary>
-    private static void AssertListed(ScriptRun run, StoredVersion[] stay, StoredVersion[] go) =>
+    private static void AssertListed(ScriptRun run, StoredVersion[] stay, StoredVersion[] go)
+    {
+        var listing = ImageListing.From(run);
         Assert.Multiple(() =>
         {
             Assert.That(run.ExitCode, Is.Zero, run.Error);
-            Assert.That(Digests(run, StaysHeading), Is.EquivalentTo(stay.Select(version => version.Index)), "stays");
-            Assert.That(Digests(run, GoesHeading), Is.EquivalentTo(go.SelectMany(version => version.Digests)), "goes");
+            Assert.That(listing.StayingDigests, Is.EquivalentTo(stay.Select(version => version.Index)), "stays");
+            Assert.That(listing.GoingDigests, Is.EquivalentTo(go.SelectMany(version => version.Digests)), "goes");
             Assert.That(run.Output, Does.Contain($"and the {stay.Length * 2} parts"), "the parts that stay");
         });
+    }
 
     /// <summary>The run ended with an error that gives this reason, and printed no list at all.</summary>
     private static void AssertStopped(ScriptRun run, string reason) =>
@@ -430,19 +426,4 @@ public class ImagesVerbTests(string app, string repository)
             // pwsh draws a bar before each line of an error it wraps.
             Assert.That(run.Said.Replace(" | ", " "), Does.Contain(reason));
         });
-
-    /// <summary>The indented lines under a heading.</summary>
-    private static string[] LinesUnder(ScriptRun run, string heading) =>
-    [
-        .. run.Output.Split('\n').SkipWhile(line => !line.StartsWith(heading, StringComparison.Ordinal)).Skip(1)
-            .TakeWhile(line => line.StartsWith("  ", StringComparison.Ordinal)).Select(line => line.Trim())
-    ];
-
-    /// <summary>The digests under a heading, each the last word of its line.</summary>
-    private static string[] Digests(ScriptRun run, string heading) =>
-        [.. LinesUnder(run, heading).Select(line => line.Split(' ')[^1])];
-
-    /// <summary>The line of a version that stays.</summary>
-    private static string LineOf(ScriptRun run, StoredVersion version) =>
-        LinesUnder(run, StaysHeading).Single(line => line.EndsWith(version.Index, StringComparison.Ordinal));
 }

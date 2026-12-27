@@ -95,6 +95,30 @@ public class DeployFilesTests
     }
 
     /// <summary>
+    /// What takes an image out of the registry stands once in the two files, in the function that checks it first, and
+    /// can take one manifest alone. No line uses a command that could take a whole repository or a tag.
+    /// </summary>
+    [Test]
+    public void TheCommandThatDeletesAnImage_StandsOnce()
+    {
+        const string deletes = "Invoke-Az acr manifest delete -r $Registry -n \"${Repository}@$Digest\" --yes";
+        string[] never = ["acr repository delete", "acr repository untag", "acr purge", "acr run", "acr rest"];
+        var lines = Script.Split('\n').Concat(ImagesScript.Split('\n')).Select(line => line.Trim()).ToList();
+        int function = ImagesScript.IndexOf("function Remove-Manifest(", StringComparison.Ordinal);
+
+        Assert.That(function, Is.GreaterThanOrEqualTo(0), "the function that deletes");
+        string body = ImagesScript[function..ImagesScript.IndexOf("\n}", function, StringComparison.Ordinal)];
+        Assert.Multiple(() =>
+        {
+            Assert.That(lines.Where(line => line.Contains("manifest delete", StringComparison.OrdinalIgnoreCase)),
+                Is.EqualTo(new[] { deletes }));
+            Assert.That(body, Does.Contain(deletes));
+            foreach (string command in never)
+                Assert.That(lines, Has.None.Contains(command).IgnoreCase, command);
+        });
+    }
+
+    /// <summary>
     /// infra makes the apps' group before it deploys the Bicep, which deploys the environment into it and gives
     /// the release identity its right there.
     /// </summary>

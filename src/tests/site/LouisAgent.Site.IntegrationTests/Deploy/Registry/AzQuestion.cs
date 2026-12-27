@@ -1,6 +1,6 @@
 namespace LouisAgent.Site.IntegrationTests.Deploy.Registry;
 
-/// <summary>What the listing asks Azure for one website, in the order it asks.</summary>
+/// <summary>What one look at a website's images asks Azure, in the order it asks.</summary>
 public enum AzQuestion
 {
     /// <summary>Which versions run.</summary>

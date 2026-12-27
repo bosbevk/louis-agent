@@ -284,11 +284,13 @@ this repository itself, and only reads it: `TrackedFilesTests` runs the shared m
 git tracks here, so a file named like a secret, or code whose name only looks like one, fails in CI before it can stop
 a stack's start.
 
-The sites' deploy script is run the same way for the one verb that lists their images. `ImagesVerbTests`, in the same
-site project, puts a stand-in `az` on the `PATH`, `StandInAz`, which answers each question word for word as a made-up
-registry would, refuses any question it has no answer for, and writes down all it was asked. So no test reaches Azure,
-and a test can spoil one answer and see the script stop. Its cases run side by side, since each has a copy of the
-script and its `images.ps1`, and a stand-in of its own.
+The sites' deploy script is run the same way for the one verb that lists their images and deletes the old ones.
+`ImagesVerbTests` and `ImagesDeletionTests`, in the same site project, put a stand-in `az` on the `PATH`, `StandInAz`,
+which answers each question word for word as a made-up registry would, refuses any it has no answer for, and writes
+down all it was asked and told to do. So no test reaches Azure, a test can spoil one answer and see the script stop,
+and what was written down says exactly what would have been deleted. The script looks twice before it deletes, so the
+stand-in can answer a question differently the second time, as a registry that changed in between does. The cases run
+side by side, since each has a copy of the script and its `images.ps1`, and a stand-in of its own.
 
 The framework as a product installs it is tested from outside the repository. `LouisAgent.Packages.IntegrationTests`,
 in `src/tests/packages/`, packs the framework's packages into a folder at a version of its own, checks that a package names its

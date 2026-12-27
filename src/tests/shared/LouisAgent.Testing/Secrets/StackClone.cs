@@ -97,15 +97,19 @@ public sealed class StackClone : IDisposable
         File.WriteAllLines(Path.Combine(StandIns, "docker.ps1"), script);
     }
 
-    /// <summary>Puts a stand-in az first on the PATH, so a script asks it and never Azure.</summary>
+    /// <summary>
+    /// Puts a stand-in az first on the PATH, so a script asks it and never Azure. It takes the place of an earlier
+    /// one, and has been asked nothing yet.
+    /// </summary>
     public void FakeAz(StandInAz az)
     {
         Directory.CreateDirectory(StandIns);
+        File.Delete(Path.Combine(StandIns, StandInAz.AskedFile));
         File.WriteAllLines(Path.Combine(StandIns, "az.ps1"), StandInAz.Script);
         File.WriteAllText(Path.Combine(StandIns, StandInAz.AnswersFile), az.WriteAnswers());
     }
 
-    /// <summary>Every question the stand-in az was asked, in order, or none when it wasn't.</summary>
+    /// <summary>Everything the stand-in az was asked or told to do, in order, or none when it wasn't.</summary>
     public string[] AzQuestions => ReadStandIn(StandInAz.AskedFile);
 
     /// <summary>The arguments the stand-in docker was started with, or none when it wasn't.</summary>

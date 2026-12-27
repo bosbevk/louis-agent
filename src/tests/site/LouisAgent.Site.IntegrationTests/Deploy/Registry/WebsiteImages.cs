@@ -23,8 +23,8 @@ public sealed class WebsiteImages(string app, string repository)
     /// <summary>The moment the test started, which every age counts back from.</summary>
     private readonly DateTime _now = DateTime.UtcNow;
 
-    /// <summary>The image each running version was started from, by its full address.</summary>
-    public List<string> Online { get; } = [];
+    /// <summary>The image of each running version, by its full address, or null for one that names none.</summary>
+    public List<string?> Online { get; } = [];
 
     /// <summary>The repository's tags.</summary>
     public List<RegistryEntry> Tags { get; } = [];
@@ -81,6 +81,16 @@ public sealed class WebsiteImages(string app, string repository)
         entries[at] = change(entries[at]);
     }
 
+    /// <summary>Takes a manifest away for good, with any tag on it, as the registry does.</summary>
+    public void Delete(string digest)
+    {
+        Manifests.RemoveAll(entry => entry.Digest == digest);
+        Tags.RemoveAll(entry => entry.Digest == digest);
+    }
+
+    /// <summary>The command that deletes one manifest, word for word.</summary>
+    public string DeletionOf(string digest) => $"acr manifest delete -r {Registry} -n {repository}@{digest} --yes";
+
     /// <summary>What a script asks az, word for word, this version being the one it opens.</summary>
     public string Ask(AzQuestion question, StoredVersion version) => question switch
     {
@@ -91,16 +101,50 @@ public sealed class WebsiteImages(string app, string repository)
         _ => throw new ArgumentOutOfRangeException(nameof(question), question, null)
     };
 
-    /// <summary>A stand-in az that answers as an Azure holding all this would, each list in its own order.</summary>
+    /// <summary>
+    /// A stand-in az that answers as an Azure holding all this would, each list in its own order, and that deletes
+    /// whatever it is told to.
+    /// </summary>
     public StandInAz ToStandIn()
     {
         var az = new StandInAz();
-        var any = new StoredVersion("");
-        az.Give(Ask(AzQuestion.Online, any), Write(Online.Select(Revision.Of)));
-        az.Give(Ask(AzQuestion.Tags, any), Write(Tags.OrderBy(tag => tag.Name, StringComparer.Ordinal)));
-        az.Give(Ask(AzQuestion.Manifests, any), Write(Manifests.OrderBy(item => item.Digest, StringComparer.Ordinal)));
-        foreach (var (digest, text) in _opened) az.Give(AskToOpen(digest), text);
+        AnswerNext(az);
         return az;
+    }
+
+    /// <summary>Has a stand-in answer by what Azure holds now, the next time it is asked.</summary>
+    public void AnswerNext(StandInAz az)
+    {
+        var any = new StoredVersion("");
+        az.GiveNext(Ask(AzQuestion.Online, any), Write(Online.Select(Revision.Of)));
+        az.GiveNext(Ask(AzQuestion.Tags, any), Write(Tags.OrderBy(tag => tag.Name, StringComparer.Ordinal)));
+        az.GiveNext(Ask(AzQuestion.Manifests, any),
+            Write(Manifests.OrderBy(item => item.Digest, StringComparer.Ordinal)));
+        foreach (var (digest, text) in _opened) az.GiveNext(AskToOpen(digest), text);
+        foreach (string digest in Manifests.Select(manifest => manifest.Digest).OfType<string>())
+            az.Give(DeletionOf(digest), "");
+    }
+
+    /// <summary>
+    /// Has a stand-in answer one question in a way that is no answer, this version being the one it opens: from the
+    /// first look on, or only once the script looks again.
+    /// </summary>
+    public void Spoil(StandInAz az, AzQuestion question, StoredVersion version, UnclearAnswer answer, bool atFirst)
+    {
+        string asked = Ask(question, version);
+        string right = az.AnswerTo(asked);
+        string text = answer switch
+        {
+            UnclearAnswer.Fails => right,
+            UnclearAnswer.SaysNothing => "",
+            UnclearAnswer.IsNotJson => "Please run az login.",
+            UnclearAnswer.IsCutShort => right[..(right.LastIndexOf("},", StringComparison.Ordinal) + 1)],
+            UnclearAnswer.HasAnotherShape => question == AzQuestion.Parts ? $"[{right}]" : "{\"value\":[]}",
+            _ => throw new ArgumentOutOfRangeException(nameof(answer), answer, null)
+        };
+        int exitCode = answer == UnclearAnswer.Fails ? 1 : 0;
+        if (atFirst) az.Give(asked, text, exitCode);
+        else az.GiveNext(asked, text, exitCode);
     }
 
     /// <summary>The question that opens one manifest.</summary>
@@ -118,9 +162,12 @@ public sealed class WebsiteImages(string app, string repository)
     /// <summary>One running version of an app, as az lists it.</summary>
     private sealed record Revision(RevisionProperties Properties)
     {
-        /// <summary>A running version started from this image.</summary>
-        public static Revision Of(string image) =>
-            new(new RevisionProperties(true, new Template([new Container(image)])));
+        /// <summary>A running version started from this image, or with no container when there is none.</summary>
+        public static Revision Of(string? image)
+        {
+            Container[] containers = image is null ? [] : [new Container(image)];
+            return new Revision(new RevisionProperties(true, new Template(containers)));
+        }
     }
 
     /// <summary>Whether the version runs, and what it was started from.</summary>
