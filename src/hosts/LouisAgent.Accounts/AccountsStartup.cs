@@ -13,6 +13,7 @@ using LouisAgent.Accounts.Operators;
 using LouisAgent.Accounts.Passkeys;
 using LouisAgent.Accounts.Products;
 using LouisAgent.Accounts.Store;
+using LouisAgent.Accounts.Store.Locks;
 using LouisAgent.Accounts.Tenants;
 using LouisAgent.Accounts.Users;
 using Microsoft.AspNetCore.Identity;
@@ -136,8 +137,8 @@ public static class AccountsStartup
             throw new InvalidOperationException(MessageText.Format(AccountErrorMessage.ProductNeeded));
         OperatorMemberships.LogNoDoor(options, products, app.Logger);
 
-        // Before the database too: a sign-in must outlast this start, and its keys be the app's alone.
-        SignInKeys.Prepare(app, runner, SignInKeysGuard.AskTheRunner);
+        // Before the upgrade, which has no way back: a sign-in must outlast this start, and its keys be the app's alone.
+        SignInKeys.Prepare(app, runner, SignInKeysGuard.AskTheRunner, work => FirstKeyLock.Hold(app, work));
 
         // Done here, before the app listens, so a request never meets a half-built schema.
         using (var scope = app.Services.CreateScope())

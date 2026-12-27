@@ -5,6 +5,8 @@ using LouisAgent.Abstractions.Tools;
 using LouisAgent.Accounts.Messages;
 using LouisAgent.Accounts.Messages.Holes.SignInKeys;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
+using Microsoft.AspNetCore.DataProtection.KeyManagement.Internal;
 
 namespace LouisAgent.Accounts.Config;
 
@@ -46,7 +48,9 @@ internal static class SignInKeys
     /// <param name="app">The host.</param>
     /// <param name="runner">Whom what the agent starts runs as, who may not reach the folder.</param>
     /// <param name="ask">Asks one check of the folder as the runner.</param>
-    public static void Prepare(WebApplication app, ChildAccount runner, SignInKeysGuard.RunnersCheck ask)
+    /// <param name="oneAtATime">Has one copy of the program at a time do what it is given.</param>
+    public static void Prepare(WebApplication app, ChildAccount runner, SignInKeysGuard.RunnersCheck ask,
+        Action<Action> oneAtATime)
     {
         var options = app.Services.GetRequiredService<AccountsOptions>();
         // Asked here as well as with the other settings, whose own check comes only once the host has done this.
@@ -63,8 +67,12 @@ internal static class SignInKeys
         {
             MakeFolder(folder);
             SignInKeysGuard.Check(folder, runner, check => ask(check, folder, runner, options.CheckTimeout));
-            // ASP.NET Core only logs a folder it can't use as it starts, so a key is asked for here.
-            app.Services.GetRequiredService<IDataProtectionProvider>().CreateProtector(Purpose).Protect([]);
+            SignInKeysGuard.CheckTheWay(folder, runner,
+                (check, above) => ask(check, above, runner, options.CheckTimeout));
+            // Copies that each make a key don't know the other's until about a day later, so only one makes it, and the
+            // next finds it there.
+            if (HasKeyToUse(app.Services)) LoadKeys(app.Services);
+            else oneAtATime(() => LoadKeys(app.Services));
         }
         catch (Exception unusable) when (unusable is IOException or UnauthorizedAccessException
                                              or CryptographicException)
@@ -77,6 +85,35 @@ internal static class SignInKeys
         if (runner.RunAs is null && !app.Environment.IsDevelopment())
             app.Logger.Log(LogLevel.Warning, AccountLogMessage.SignInKeysWithoutRunner, tag: "ACCOUNTS");
     }
+
+    /// <summary>
+    /// Whether the folder holds a key data protection would seal with now, by its own rule: one that is expired
+    /// or revoked, or that it can't open, is none.
+    /// </summary>
+    private static bool HasKeyToUse(IServiceProvider services)
+    {
+        try
+        {
+            var keys = services.GetRequiredService<IKeyManager>().GetAllKeys();
+            // From ASP.NET Core's KeyManagement.Internal namespace, which Microsoft may change without notice; after an
+            // update SignInKeysStartTests.AKeyToUse_TakesNoTurn and FirstSignInKeyTests show whether it still holds.
+            return services.GetRequiredService<IDefaultKeyResolver>()
+                .ResolveDefaultKeyPolicy(DateTimeOffset.UtcNow, keys).DefaultKey is not null;
+        }
+        catch (Exception)
+        {
+            // Another copy may be writing its key at this moment. Once this one has its turn nobody is, and a folder
+            // that still can't be read stops the start.
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Reads the keys, and makes one when there is none to use. ASP.NET Core only logs a folder it can't use as it
+    /// starts, so something is sealed here, which throws.
+    /// </summary>
+    private static void LoadKeys(IServiceProvider services) =>
+        services.GetRequiredService<IDataProtectionProvider>().CreateProtector(Purpose).Protect([]);
 
     /// <summary>With no folder named, Development starts and is told what that means; nothing else starts.</summary>
     private static void StartWithoutAFolder(WebApplication app)

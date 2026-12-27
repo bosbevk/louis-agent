@@ -144,12 +144,23 @@ moved still reads them.
 Think of that folder as the key to the front door: only the app itself may reach it. The start makes it when it isn't
 there, on Linux with mode 700, which means its owner reads it, writes in it and goes into it, and nobody else. Then
 `Config/SignInKeysGuard` asks about the user that whatever the agent starts runs as
-([ADR 0141](../adr/0141-one-process-owns-the-skills.md)). It runs three small checks as that user: can it read the
-folder, write in it, go into it? The host starts only when each check answers no. A check that fails counts as a yes,
-and so does one that answers too late. `Accounts:SignInKeysCheckTimeout` says how long each may take: ten seconds, and
-anything from one second to a minute for a machine that needs less or more. No value leaves the checks out. Zero, a
-time below zero, one over a minute and a word such as `infinite` each stop the start, with the range in the error, and
-an empty one is the ten seconds.
+([ADR 0141](../adr/0141-one-process-owns-the-skills.md)). It runs four small checks as that user: does it own the
+folder, can it read it, write in it, go into it? Owning counts, since an owner can always open a folder to itself. The
+host starts only when each check answers no. A check that fails counts as a yes, and so does one that answers too late.
+
+A good lock on the door doesn't help when somebody can swap the door. A user who may write in the folder above the
+keys' can move the keys' folder away and put its own there, with a key it made itself. The app reads that key the next
+time it looks, and then takes every cookie sealed with it. So the start asks about each folder on the way too
+(`Config/Folders/FolderOnTheWay`): does that user own it, or write in it? One yes stops the start, and the error names
+the folder to change. A link on the way counts twice, by the folder it lies in and by the folders on the way to where it
+leads. A sticky folder, such as Linux's `/tmp`, is the exception. Everybody may write there, but only its owner takes a
+folder away, so the app's own stays where it is. That holds for a folder and not for a link, since a link there may be
+anybody's. `/tmp` is still a poor place for the keys, because a machine empties it.
+
+`Accounts:SignInKeysCheckTimeout` says how long each check may take, of the folder and of those above it: ten seconds,
+and anything from one second to a minute for a machine that needs less or more. No value leaves the checks out. Zero,
+a time below zero, one over a minute and a word such as `infinite` each stop the start, with the range in the error,
+and an empty one is the ten seconds.
 
 When `Agent:Scripts:RunAs` is empty there is no other user to ask about, so nothing is asked. What the agent starts then
 runs as the app itself, and nothing keeps the keys from it. Outside Development the log says so in one warning, which
@@ -162,8 +173,30 @@ stops when no workspace is named or a path can't be followed, since then nobody 
 keeps the audit record out of the workspace. A program wired by hand, without the part, has to see to this itself.
 
 The start also asks for a key right there, because ASP.NET Core only logs a folder it can't use. So a folder that
-can't be written, or a key in it that can't be read, stops the host with an error that names the folder. All of this
-comes before the database is touched.
+can't be written, or a file in it that can't be read, stops the host with an error that names the folder. All of this
+comes before the database is upgraded, since an upgrade has no way back.
+
+**Only one copy makes the first key.** Think of two copies that start at the same moment and find no key to use. Each
+would make one of its own. For two minutes after its start a copy still looks in the folder for a key it doesn't know,
+and after that only about once a day. Until then, somebody who signed in at one copy is a stranger at the other.
+
+So a copy that finds no key waits for its turn (`Store/Locks/FirstKeyLock`). The first makes the key, and the next finds
+it in the folder before it would make another. What counts is not how many files there are but whether ASP.NET Core
+would protect a cookie with one of them. A key that is expired or revoked, or that it can't open, is no key, so copies
+that were all off for months take turns too. A copy that does find a key waits for nobody.
+
+The turn is a lock in the accounts' database, the one place every copy surely shares. It belongs to the copy's
+connection, so a copy that dies keeps nobody out. A lock on a file in the folder would do nothing on a network share
+that has no such locks, and .NET says nothing of it. A copy waits a minute at most: making a key takes well under a
+second, and SQL Server needs about half a minute to notice that a whole machine is gone. After that the start stops.
+The log says why, and the error says what to do. It doesn't go on trying, because by then something is wrong that a
+person should see, and starting the program again is another try. When there is no database yet, the copy makes an empty
+one first, to hold the lock. If two copies do that together, one of them stops on the database's own error, with no key
+made, and has to be started again.
+
+The next key, about every 90 days, needs no lock. A running copy makes it two to three days before the old one ends and
+reads the folder at least once a day, so every copy knows the new key before it is used
+([ASP.NET Core's key ring](https://github.com/dotnet/aspnetcore/blob/v11.0.1/src/DataProtection/DataProtection/src/KeyManagement/KeyRingProvider.cs)).
 
 Without a folder the host refuses to start, since nobody would notice until the next restart signed everyone out. Only
 Development starts without one, and the log says what that means: the keys are wherever ASP.NET Core keeps them for the
@@ -178,8 +211,9 @@ any copy of it, is kept like a password. Encrypting them would take a certificat
 itself.
 
 *Decided in:* [ADR 0147](../adr/0147-one-account-many-tenants-the-host-names-the-product.md).
-*Read on:* [where ASP.NET Core keeps its keys](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/configuration/overview?view=aspnetcore-11.0)
-and [how they can be encrypted at rest](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/implementation/key-encryption-at-rest?view=aspnetcore-11.0).
+*Read on:* [where ASP.NET Core keeps its keys](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/configuration/overview?view=aspnetcore-11.0),
+[how they can be encrypted at rest](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/implementation/key-encryption-at-rest?view=aspnetcore-11.0),
+and [SQL Server's named locks](https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-getapplock-transact-sql).
 
 ### 4. The product and the tenants
 
@@ -513,7 +547,8 @@ src/hosts/LouisAgent.Accounts/
 ├── AccountsStartup.cs   # AddAccounts (and AddLouisAgentAccounts by hand), UseLouisAgentAccounts, MapLouisAgentAccounts
 ├── Config/              # AccountsOptions (the settings), AccountCookies (the cookie's rules, and that it works at one product),
 │                        # SignInKeys (the folder the keys behind the cookie are kept in), SignInKeysGuard (that it is the app's alone),
-│                        # SignInKeysCheckTime (how long each of its checks may take, and the range)
+│                        # SignInKeysCheckTime (how long each of its checks may take, and the range);
+│                        # Folders/ (FolderOnTheWay: each folder a path is looked up in, through every link)
 ├── Endpoints/           # AccountHandlers (named static methods), AccountInfoReader (who is signed in, as the browser is told), AccountRoutes (the map), AccountProblems (a refusal in Identity's shape),
 │                        # AccountRequestGuard (what a request must carry, asked before its route); Addresses/ (AddressLimit: what an email address can be),
 │                        # Confirmation/ (the link's landing), External/ (ExternalLoginHandlers: the challenge, the callback, the second step's code, unlink, a first password; SignInPage; LocalPath),
@@ -525,7 +560,7 @@ src/hosts/LouisAgent.Accounts/
 ├── Operators/           # OperatorAccess (whether a person runs this host now), OperatorMemberships (their rows, made as the host starts), SecondStepMark (the step, in the sign-in's notes), SecondStepAge (how long it counts, and the setting's range)
 ├── Passkeys/            # PasskeyLimit (the most an account may have, and the setting's range)
 ├── Products/            # CurrentProduct (the product this request reached), CurrentProductMiddleware
-├── Store/               # AccountsDbContext, AccountUserStore, AccountQueue (one request at a time for an account), AccountsMigrator, WireNameConverter, the design-time factory (names Identity's schema version 3); Faults/ (DatabaseFault: which errors are the database's)
+├── Store/               # AccountsDbContext, AccountUserStore, AccountQueue (one request at a time for an account), AccountsMigrator, WireNameConverter, the design-time factory (names Identity's schema version 3); Faults/ (DatabaseFault: which errors are the database's), Locks/ (FirstKeyLock: one copy at a time makes the first sign-in key)
 ├── Tenants/             # Membership, MembershipRole, TenantProduct, ProductTenants (the tenants the products name, made as the host starts), TenantAccess (which are a person's own now), ChosenTenant (the choice, in the sign-in's notes)
 └── Users/               # AccountUser, AccountSignInManager (Identity's sign-in, with a passkey's failures told apart and a second step noted), Tenant, TenantState
 src/hosts/LouisAgent.Accounts.Contracts/   # AccountInfo, ProfileBody, ProviderInfo, ExternalCodeBody, the Identity bodies (two-factor's too), the passkey bodies, AccountNames (AccountClaims, SignInNotes, AccountPages, LoginQuery), AccountJson; Operators/ (OperatorState: how far an operator's sign-in is); Tenants/ (TenantChoice, its reply and the body that chooses)
@@ -555,8 +590,8 @@ its own.
 |---|---|---|
 | `Accounts:SqlUrl` | the program's user secrets, a secret | The database; unset, no accounts |
 | `Accounts:CopyTakenBefore` | where the host runs, for one upgrade; empty in the program's `appsettings.json` | The word that a copy of the database was taken: the whole name of the newest upgrade it waits for, as the error gives it. Empty, a database that holds accounts isn't upgraded and the host doesn't start |
-| `Accounts:SignInKeysDirectory` | the program's `appsettings.Docker.json`, as `/sign-in-keys`; empty in its `appsettings.json` | The folder the keys behind every sign-in are kept in. Empty, only Development starts, with a warning; a folder the agent's runner can reach, one inside `Agent:WorkspaceRoot`, or one that can't be used, stops the start (part 3) |
-| `Accounts:SignInKeysCheckTimeout` | the program's `appsettings.json`, as `00:00:10` | How long the start waits for each check that the keys' folder is the app's alone, from `00:00:01` to `00:01:00`. A later answer stops the start, as does a value outside the range; empty is ten seconds |
+| `Accounts:SignInKeysDirectory` | the program's `appsettings.Docker.json`, as `/sign-in-keys`; empty in its `appsettings.json` | The folder the keys behind every sign-in are kept in. Empty, only Development starts, with a warning; a folder the agent's runner can reach or put another in place of, one inside `Agent:WorkspaceRoot`, or one that can't be used, stops the start (part 3) |
+| `Accounts:SignInKeysCheckTimeout` | the program's `appsettings.json`, as `00:00:10` | How long the start waits for each check that the keys' folder, and the way to it, is the app's alone, from `00:00:01` to `00:01:00`. A later answer stops the start, as does a value outside the range; empty is ten seconds |
 | `Accounts:MaxPasskeys` | the program's `appsettings.json`, as `10` | The most passkeys an account may have, from 1 to 50. A value outside the range, or one that is no whole number, stops the start; empty is ten. Who has more already keeps them (part 8) |
 | `Accounts:Operators` | where the host runs, or the program's `appsettings.json`, which has `[]` | The ids of the accounts whose people run this host. Empty, nobody does, and the start says so. An id no account has makes nothing, with a warning (part 12) |
 | `Accounts:SecondStepMaxAge` | the program's `appsettings.json`, as `12:00:00` | How long a second step opens the operator's doors, from `00:05:00` to `1.00:00:00`, a day. A value outside the range, or one that is no time, stops the start; empty is twelve hours (part 12) |

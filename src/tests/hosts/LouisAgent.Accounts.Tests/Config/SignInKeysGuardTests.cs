@@ -17,7 +17,7 @@ public class SignInKeysGuardTests
     /// <summary>What <c>test</c> answers when the runner can't: exit code 1, in time.</summary>
     private static readonly ProcessRunner.Result Cannot = new(1, "", TimedOut: false);
 
-    /// <summary>A folder the runner can't read, write in or go into lets the start go on.</summary>
+    /// <summary>A folder the runner doesn't own, and can't read, write in or go into, lets the start go on.</summary>
     [Test]
     public void AFolderTheRunnerCantReach_LetsTheStartGoOn()
     {
@@ -29,10 +29,14 @@ public class SignInKeysGuardTests
             return Cannot;
         });
 
-        Assert.That(asked, Is.EqualTo(new[] { "-r", "-w", "-x" }));
+        Assert.That(asked, Is.EqualTo(new[] { "-O", "-r", "-w", "-x" }));
     }
 
-    /// <summary>Any one of the three it can do stops the start, naming the folder and the user.</summary>
+    /// <summary>
+    /// Any one of the three it can do stops the start, naming the folder and the user, and so does owning it, since an
+    /// owner can always open a folder to itself.
+    /// </summary>
+    [TestCase("-O")]
     [TestCase("-r")]
     [TestCase("-w")]
     [TestCase("-x")]
