@@ -66,7 +66,8 @@ public static class ExternalLoginHandlers
         string? email = providers.FirstOrDefault(provider => provider.Name.Wire() == info.LoginProvider)
             ?.FindProvedEmail(info.Principal);
         if (email is null) return TypedResults.Redirect(SignInPage.Unproved(info.LoginProvider));
-        if (AddressLimit.IsOver(email, users.KeyNormalizer)) return TypedResults.Redirect(SignInPage.Failed);
+        if (AddressLimit.RefusalOf(email, users.KeyNormalizer) is not null)
+            return TypedResults.Redirect(SignInPage.Failed);
 
         // An account that has the email is its person's to add the provider to, once they are signed in.
         if (await users.FindByEmailAsync(email) is not null)

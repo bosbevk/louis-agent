@@ -86,9 +86,14 @@ so no failed try is counted and no recovery code is used up.
 The third is that an email address is at most 256 characters. That is no setting but a fact of the database: Identity
 makes the columns that hold an address that wide, and `LouisAgent.Accounts.Tests` holds the number to the model's own.
 An address is kept as it was typed and once more in the upper-case form Identity looks people up by, and both have to
-fit. `Endpoints/Addresses/AddressLimit` knows this, and the provider's callback asks it as well, since the address there
-comes from the provider and not with the request. A browser that follows a link with a longer address in it lands on the
+fit. An address that has no such form, because of a character .NET can't normalize, is refused here too.
+`Endpoints/Addresses/AddressLimit` knows both, and the provider's callback asks it as well, since the address there
+comes from the provider and not with the request. A browser that follows a link with such an address in it lands on the
 web's page, failed (part 6), and one that comes from a provider goes back to the sign-in page (part 7).
+
+Two people can ask for one address at the same moment. Identity looks whether it is free and saves after, so the
+database's own unique index has the last word, and `Store/AccountUserStore` turns its refusal into the answer somebody
+gets who came later: the address is taken.
 
 *Decided in:* [ADR 0087](../adr/0087-identity-is-the-identity-server.md).
 
@@ -259,6 +264,10 @@ and LinkedIn, on the generic OpenID Connect handler against LinkedIn's discovery
 `GET /account/external/{provider}` sends the browser off to the provider. `GET /account/external/callback` reads
 what it said, from Identity's external cookie, and clears that cookie: what a provider said is good for one answer.
 
+The browser first comes back to the provider's own address, such as `/signin-google`, where Microsoft's handler reads
+the answer. When there is no sign-in in it, because the person said no at the provider or the answer can't be read,
+`External/ProviderFailure` sends the browser to the sign-in page, and the handler has logged why.
+
 A login we know signs its person in, and asks for the second step first when their account has one (*Two-factor*,
 below). If that account can't sign in now, because it's locked for example, it ends there.
 
@@ -287,7 +296,7 @@ the account. The words are `LoginQuery` in the contracts, and `SignInPage` write
 
 | The page's address | It means |
 |---|---|
-| `/login?failed=external` | The provider's answer named no person or no email, the account can't sign in now, or a new one couldn't be kept |
+| `/login?failed=external` | The browser came back without a sign-in, the provider's answer named no person or no email, the account can't sign in now, or a new one couldn't be kept |
 | `/login?failed=unproved&provider={name}` | The provider doesn't prove the email |
 | `/login?failed=sign-in-first&provider={name}` | The email has an account: sign in to it, then add the provider |
 | `/login?step=code&returnUrl={path}` | The second step is left |
@@ -310,6 +319,16 @@ credential the browser made, and keep it under the name the person gave it. Ther
 
 Identity checks the browser's `Origin` against the request, so a credential made for another site is refused. An
 attestation sent when no options are under way is a 400, with Identity's reason.
+
+A sign-in with a passkey that can't be taken is a 401, in the same words whatever was wrong: no options were asked for,
+they were the ones for adding a passkey, the text is no credential, or the passkey is nobody's here. A passkey or an
+account that is taken away while its sign-in is under way gets the same answer and doesn't come back: the store only
+updates a passkey the request has read, and the save finds it gone. `Users/AccountSignInManager` and
+`Store/AccountUserStore` hold this, each a subclass of Identity's own.
+
+A database that doesn't answer is another matter. Identity counts every error of the check as a passkey that failed, so
+`Store/Faults/DatabaseFault` looks for one of the database's behind it and throws that instead. The person then gets the
+host's error, not a no to a passkey that is right, and what the database said stays in the host's log.
 
 An account has at most ten passkeys, as in Microsoft's own template, and a host changes it with `Accounts:MaxPasskeys`,
 from 1 to 50. Somebody at the limit is told so when they ask for the options, before their browser asks for a
@@ -418,18 +437,18 @@ src/hosts/LouisAgent.Accounts/
 │                        # SignInKeys (the folder the keys behind the cookie are kept in), SignInKeysGuard (that it is the app's alone),
 │                        # SignInKeysCheckTime (how long each of its checks may take, and the range)
 ├── Endpoints/           # AccountHandlers (named static methods), AccountRoutes (the map), AccountProblems (a refusal in Identity's shape),
-│                        # AccountRequestGuard (what a request must carry, asked before its route); Addresses/ (AddressLimit: the longest email address),
+│                        # AccountRequestGuard (what a request must carry, asked before its route); Addresses/ (AddressLimit: what an email address can be),
 │                        # Confirmation/ (the link's landing), External/ (ExternalLoginHandlers: the challenge, the callback, the second step's code, unlink, a first password; SignInPage; LocalPath),
 │                        # Passkeys/ (the options, add, list, remove, sign in), Tenants/ (TenantHandlers: a person's own tenants, and the choice)
-├── External/            # IExternalProvider, ExternalProvider (the wire names), ProviderKeys, ExternalProviders, SaidEmail (the email a provider named, and its mark); Providers/ (Google, Microsoft, LinkedIn)
+├── External/            # IExternalProvider, ExternalProvider (the wire names), ProviderKeys, ExternalProviders, ProviderFailure (back without a sign-in), SaidEmail (the email a provider named, and its mark); Providers/ (Google, Microsoft, LinkedIn)
 ├── Mail/                # LogEmailSender behind Identity's IEmailSender
 ├── Messages/            # AccountErrorMessage, AccountLogMessage, AccountUserText (ADR 0009)
 ├── Migrations/          # what `dotnet ef migrations add` wrote, not sized by the file rule; OneAccountManyTenants also counts and moves people, by hand
 ├── Passkeys/            # PasskeyLimit (the most an account may have, and the setting's range)
 ├── Products/            # CurrentProduct (the product this request reached), CurrentProductMiddleware
-├── Store/               # AccountsDbContext, AccountUserStore, AccountQueue (one request at a time for an account), AccountsMigrator, WireNameConverter, the design-time factory (names Identity's schema version 3)
+├── Store/               # AccountsDbContext, AccountUserStore, AccountQueue (one request at a time for an account), AccountsMigrator, WireNameConverter, the design-time factory (names Identity's schema version 3); Faults/ (DatabaseFault: which errors are the database's)
 ├── Tenants/             # Membership, MembershipRole, TenantProduct, ProductTenants (the tenants the products name, made as the host starts), TenantAccess (which are a person's own now), ChosenTenant (the choice, in the sign-in's notes)
-└── Users/               # AccountUser, Tenant, TenantState
+└── Users/               # AccountUser, AccountSignInManager (Identity's sign-in, with a passkey's failures told apart), Tenant, TenantState
 src/hosts/LouisAgent.Accounts.Contracts/   # AccountInfo, ProfileBody, ProviderInfo, ExternalCodeBody, the Identity bodies (two-factor's too), the passkey bodies, AccountNames (AccountClaims, SignInNotes, AccountPages, LoginQuery), AccountJson; Tenants/ (TenantChoice, its reply and the body that chooses)
 src/tests/hosts/LouisAgent.Accounts.Tests/             # pure: the options, the model, the cookie, the JSON pins
 src/tests/hosts/LouisAgent.Accounts.IntegrationTests/ # against the Docker SQL Server (ACCOUNTS_SQL_TEST_URL)
@@ -482,7 +501,8 @@ There are two test projects. `src/tests/hosts/LouisAgent.Accounts.Tests` needs n
 model and that the migrations make it, the cookie's rules, the store's refusal, the mail sender, the 404 at an address
 no product lists, and the JSON pinned to Identity's request types. It also covers which email a sign-in proves:
 `ProviderRoundTrip` takes a browser through each provider's real handler, there and back, with the provider's answers
-played by the test in the shape the provider documents.
+played by the test in the shape the provider documents. `ProviderFailureTests` brings the browser back without a
+sign-in in every way that can happen, and it lands on the sign-in page.
 
 `LouisAgent.Accounts.IntegrationTests` runs against a real server. It covers the migrations, one email across
 the table, the memberships, and the store. It has a test host that does what a program does: register, confirm from the
@@ -490,8 +510,10 @@ mail, sign in with the cookie, read `/account/me`, change the name, sign out and
 there too. `AddressLimitTests` sends every route that takes an email address one at the limit and one over it, in plain
 letters and in accented ones. `MissingFieldTests` sends them none, and leaves out the other fields a route needs, for an
 address with an account and for one without. `CookieOnlyTests` signs in with and without asking for a cookie, with a
-second step and with none, and asks for the route that isn't offered. `LinkedKeyTests` links a provider whose id just fits its column, and longer
-ones. CI runs it all against a SQL Server service container.
+second step and with none, and asks for the route that isn't offered. `OddRequestTests` sends every route that reads a
+body or an address odd texts and odd shapes, and each gets an answer. `SameMomentTests` lets two people take one address
+at once. `LinkedKeyTests` links a provider whose id just fits its column, and longer ones. CI runs it all against a SQL
+Server service container.
 
 The move to memberships is proved there on databases the earlier version made and used. `Store/Upgrade/Earlier` keeps
 that version's table as it was, with Identity's own routes on it, so a test can add people the old way, start the new
@@ -522,7 +544,9 @@ Passkeys and two-factor need no device. The passkey routes are proved with a sof
 themselves (`SoftwareAuthenticator`: an ES256 key, a "none" attestation, and the CBOR by hand on
 `System.Formats.Cbor`). `PasskeyLimitTests` fills an account to the limit, and sends two passkeys for the last place at
 once, to one copy of the host and to two: the first save is held until SQL Server says the other request waits behind
-it, so the two always overlap. Two-factor is proved with a TOTP of the tests' own (`Endpoints/TwoFactor/Totp`, RFC 6238).
+it, so the two always overlap. `PasskeyRefusalTests` sends both routes every credential that can't be taken, takes the
+passkey or the account away before each question a sign-in asks the database, and lets the database fail. Two-factor is
+proved with a TOTP of the tests' own (`Endpoints/TwoFactor/Totp`, RFC 6238).
 
 ## Limits and plans
 

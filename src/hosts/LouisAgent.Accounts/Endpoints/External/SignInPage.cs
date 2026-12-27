@@ -1,4 +1,5 @@
 using LouisAgent.Accounts.Contracts;
+using LouisAgent.Accounts.External;
 
 namespace LouisAgent.Accounts.Endpoints.External;
 
@@ -9,7 +10,7 @@ namespace LouisAgent.Accounts.Endpoints.External;
 internal static class SignInPage
 {
     /// <summary>The provider's answer named no person or no email, or the account can't sign in now.</summary>
-    public static string Failed => $"/{AccountPages.Login}?failed={LoginQuery.FailedExternal}";
+    public static string Failed => ProviderFailure.Page;
 
     /// <summary>The provider doesn't vouch for the email it gave.</summary>
     public static string Unproved(string provider) => For(LoginQuery.FailedUnproved, provider);

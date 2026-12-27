@@ -82,6 +82,37 @@ public class AccountRequestGuardTests
         Assert.That(MessagesOf(answer), Is.EqualTo("Email: An email address is at most 256 characters."));
     }
 
+    /// <summary>
+    /// An address with a character .NET can't normalize is answered without its route running, in a body and in the
+    /// address of the request; a rare letter .NET can is taken.
+    /// </summary>
+    [TestCase("no character at all", false)]
+    [TestCase("the first half of a letter", false)]
+    [TestCase("the second half of a letter", false)]
+    [TestCase("a face", true)]
+    [TestCase("a null character", true)]
+    public async Task AnAddressThatCantBeRead_NeverReachesItsRoute(string character, bool isTaken)
+    {
+        // Named, since an attribute can't hold most of them.
+        string email = "a@example.com" + character switch
+        {
+            "no character at all" => "\ufffe",
+            "the first half of a letter" => "\ud800",
+            "the second half of a letter" => "\udc00",
+            "a face" => "\U0001F600",
+            _ => "\0"
+        };
+        string expected = isTaken ? RoutesAnswer : "Email: This email address has a character that can't be used.";
+        var bodies = Bodies(email).Append(new InfoRequest { NewEmail = email });
+        foreach (object body in bodies) Assert.That(MessagesOf(await SendAsync("", body)), Is.EqualTo(expected));
+
+        // Half a letter can't be written in an address, so only the others come that way.
+        if (email.Any(char.IsSurrogate) && !isTaken) return;
+        string query = Uri.EscapeDataString(email);
+        Assert.That(MessagesOf(await SendAsync($"?changedEmail={query}")), Is.EqualTo(expected));
+        Assert.That(MessagesOf(await SendAsync($"?email={query}")), Is.EqualTo(expected));
+    }
+
     /// <summary>A body that needs an address and has none is answered alike whichever route it is for.</summary>
     [TestCaseSource(nameof(WithoutAnAddress))]
     public async Task ABodyWithoutAnAddress_NeverReachesItsRoute(object body) =>

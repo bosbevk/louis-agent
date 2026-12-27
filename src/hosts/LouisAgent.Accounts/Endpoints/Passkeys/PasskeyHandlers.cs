@@ -5,6 +5,7 @@ using LouisAgent.Accounts.Contracts;
 using LouisAgent.Accounts.Messages;
 using LouisAgent.Accounts.Messages.Holes.Endpoints;
 using LouisAgent.Accounts.Store;
+using LouisAgent.Accounts.Store.Faults;
 using LouisAgent.Accounts.Users;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
@@ -67,6 +68,8 @@ public static class PasskeyHandlers
                 new { Reason = ex.Message });
         }
 
+        // Identity says any error of the check is the passkey's; one of the database's isn't, and stays with the host.
+        DatabaseFault.ThrowIfBehind(attestation.Failure);
         if (!attestation.Succeeded)
             return AccountProblems.Of(nameof(body.CredentialJson), AccountUserText.PasskeyRefused,
                 new { Reason = attestation.Failure.Message });

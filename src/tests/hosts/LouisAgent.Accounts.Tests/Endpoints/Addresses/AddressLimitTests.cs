@@ -18,7 +18,7 @@ public class AddressLimitTests
     [TestCase('é', 256, false)]
     [TestCase('é', 257, true)]
     public void OneCharacterMoreThanTheLimit_IsOver(char letter, int length, bool isOver) =>
-        Assert.That(AddressLimit.IsOver(new string(letter, length), Normalizer), Is.EqualTo(isOver));
+        Assert.That(IsOver(new string(letter, length)), Is.EqualTo(isOver));
 
     /// <summary>
     /// A letter that is written as two when it is normalized counts as two, since the database keeps that form too.
@@ -26,7 +26,10 @@ public class AddressLimitTests
     [TestCase(128, false)]
     [TestCase(129, true)]
     public void AnAddressThatGrowsWhenNormalized_IsMeasuredAfterIt(int length, bool isOver) =>
-        Assert.That(AddressLimit.IsOver(new string('\u0958', length), Normalizer), Is.EqualTo(isOver));
+        Assert.That(IsOver(new string('\u0958', length)), Is.EqualTo(isOver));
+
+    /// <summary>Whether this address is refused; every one here can be read, so only for its length.</summary>
+    private static bool IsOver(string address) => AddressLimit.RefusalOf(address, Normalizer) is not null;
 
     /// <summary>The limit is the width of the four columns an address is kept in.</summary>
     [Test]

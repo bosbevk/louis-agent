@@ -63,6 +63,24 @@ internal static class ProviderRoundTrip
         return person!;
     }
 
+    /// <summary>
+    /// Where the browser is sent when it comes back to a provider's address with this query, STATE standing for the
+    /// one the handler gave, or when the provider doesn't take the code; the status where it is sent nowhere.
+    /// </summary>
+    public static async Task<string> FailAsync(IExternalProvider provider, string query)
+    {
+        var answers = new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.BadRequest));
+        await using var app = await StartAsync(provider, answers, _ => { });
+        using var browser = app.GetTestClient();
+        browser.BaseAddress = Site;
+        using var away = await browser.GetAsync("/away");
+        string state = QueryHelpers.ParseQuery(away.Headers.Location!.Query)["state"].ToString();
+
+        string back = $"/signin-{provider.Name.Wire()}{query.Replace("STATE", Uri.EscapeDataString(state))}";
+        using var answer = await SendAsync(browser, back, away);
+        return answer.Headers.Location?.ToString() ?? ((int)answer.StatusCode).ToString();
+    }
+
     /// <summary>One get with the cookies an earlier answer set.</summary>
     private static async Task<HttpResponseMessage> SendAsync(HttpClient browser, string url,
         HttpResponseMessage earlier)
@@ -93,6 +111,18 @@ internal static class ProviderRoundTrip
         });
 
         var app = builder.Build();
+        // A real server answers an error its host didn't handle; the test server would throw it at the test.
+        app.Use(async (HttpContext context, RequestDelegate next) =>
+        {
+            try
+            {
+                await next(context);
+            }
+            catch (AuthenticationFailureException)
+            {
+                context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+            }
+        });
         app.UseAuthentication();
         app.MapGet("/away", () => Results.Challenge(new AuthenticationProperties { RedirectUri = "/who" },
             [provider.Name.Wire()]));

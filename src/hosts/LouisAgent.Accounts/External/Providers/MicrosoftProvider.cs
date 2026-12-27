@@ -26,6 +26,7 @@ public sealed class MicrosoftProvider(ProviderKeys keys) : IExternalProvider
         microsoft.ClientSecret = keys.ClientSecret!;
         microsoft.SignInScheme = IdentityConstants.ExternalScheme;
         microsoft.CallbackPath = "/signin-microsoft";
+        microsoft.Events.OnRemoteFailure = ProviderFailure.ShowAsync;
     });
 
     /// <summary>None, ever: Microsoft says the email it gives isn't guaranteed to be the person's.</summary>

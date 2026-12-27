@@ -89,9 +89,10 @@ public static class AccountsStartup
                 identity.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
             })
             .AddUserStore<AccountUserStore>()
-            .AddSignInManager()
             .AddDefaultTokenProviders()
-            .AddApiEndpoints();
+            .AddApiEndpoints()
+            // After the endpoints, which bring Identity's own.
+            .AddSignInManager<AccountSignInManager>();
 
         // The keys the cookie is protected with, in the folder the settings name; whether one is needed is the start's.
         if (options.SignInKeysDirectory is { } keysFolder) SignInKeys.KeepIn(services, keysFolder);

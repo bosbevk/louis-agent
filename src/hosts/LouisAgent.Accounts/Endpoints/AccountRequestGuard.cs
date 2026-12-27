@@ -9,8 +9,8 @@ namespace LouisAgent.Accounts.Endpoints;
 
 /// <summary>
 /// The one place that looks at what a request under <c>/account</c> carries before its route runs: what the route
-/// can't do without is there, a sign-in asks for a cookie, and an email address is within its limit. Only the request
-/// decides, so a refusal says nothing about who has an account.
+/// can't do without is there, a sign-in asks for a cookie, and an email address is one an account can have. Only the
+/// request decides, so a refusal says nothing about who has an account.
 /// </summary>
 /// <remarks>
 /// An endpoint filter, as <c>ConfirmationRedirect</c>: Identity's handlers are Microsoft's own, and a filter is the
@@ -46,11 +46,9 @@ internal static class AccountRequestGuard
             return AccountProblems.Of(UseCookies, AccountUserText.CookieNotAskedFor);
 
         var normalizer = context.HttpContext.RequestServices.GetRequiredService<ILookupNormalizer>();
-        if (!FindAddresses(context).Any(address => AddressLimit.IsOver(address, normalizer)))
-            return await next(context);
-
-        var tooLong = new EmailTooLongHoles(AddressLimit.MaxLength);
-        return AccountProblems.Of(nameof(RegisterRequest.Email), AccountUserText.EmailTooLong, tooLong);
+        var refusal = FindAddresses(context).Select(address => AddressLimit.RefusalOf(address, normalizer))
+            .FirstOrDefault(refused => refused is not null);
+        return refusal ?? await next(context);
     }
 
     /// <summary>
