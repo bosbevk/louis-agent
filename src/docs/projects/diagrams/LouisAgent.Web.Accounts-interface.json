@@ -26,7 +26,7 @@
         "kind": "the accounts API over HTTP, with its cookie",
         "members": [
           "+MeAsync() AccountInfo?",
-          "+RegisterAsync, LoginAsync, LogoutAsync",
+          "+RegisterAsync, LoginAsync, SignInWithCodeAsync, LogoutAsync",
           "+ConfirmEmailAsync, ForgotPasswordAsync, ResetPasswordAsync",
           "+UpdateProfileAsync, DeleteAccountAsync, passkeys"
         ]

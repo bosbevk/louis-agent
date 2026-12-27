@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using LouisAgent.Choices;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
@@ -16,7 +17,9 @@ public sealed class MicrosoftProvider(ProviderKeys keys) : IExternalProvider
 
     public bool IsConfigured => keys.IsSet;
 
-    /// <summary>Microsoft's OAuth 2.0 flow, back at <c>/signin-microsoft</c>, into Identity's external cookie.</summary>
+    /// <summary>
+    /// Microsoft's OAuth 2.0 flow, back at <c>/signin-microsoft</c>, into Identity's external cookie.
+    /// </summary>
     public void AddTo(AuthenticationBuilder auth) => auth.AddMicrosoftAccount(Name.Wire(), Label, microsoft =>
     {
         microsoft.ClientId = keys.ClientId!;
@@ -24,4 +27,8 @@ public sealed class MicrosoftProvider(ProviderKeys keys) : IExternalProvider
         microsoft.SignInScheme = IdentityConstants.ExternalScheme;
         microsoft.CallbackPath = "/signin-microsoft";
     });
+
+    /// <summary>None, ever: Microsoft says the email it gives isn't guaranteed to be the person's.</summary>
+    /// <seealso href="https://learn.microsoft.com/entra/identity-platform/optional-claims-reference">Microsoft: optional claims, on email</seealso>
+    public string? FindProvedEmail(ClaimsPrincipal person) => null;
 }

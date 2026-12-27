@@ -13,7 +13,8 @@ namespace LouisAgent.Web.Accounts.Components;
 /// </summary>
 public partial class RegisterForm
 {
-    private string _email = "", _password = "", _again = "";
+    private string? _email;
+    private string _password = "", _again = "";
     private bool _busy;
     private AccountErrorView? _error;
 
@@ -40,7 +41,7 @@ public partial class RegisterForm
         _busy = true;
         try
         {
-            string email = _email.Trim();
+            string email = _email?.Trim() ?? "";
             await Api.RegisterAsync(new RegisterBody(email, _password));
             await OnRegistered.InvokeAsync(email);
         }

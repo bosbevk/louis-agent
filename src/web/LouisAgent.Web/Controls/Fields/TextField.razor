@@ -5,12 +5,12 @@
     <span class="field-label">@Label</span>
     @if (Multiline)
     {
-        <textarea class="field-box" rows="@Rows" placeholder="@Placeholder" value="@Value" readonly="@ReadOnly"
-                  required="@Required" @oninput="TypedAsync" @onchange="LeftAsync"></textarea>
+        <textarea @ref="_box" class="field-box" rows="@Rows" placeholder="@Placeholder" value="@Value"
+                  readonly="@ReadOnly" required="@Required" @oninput="TypedAsync" @onchange="LeftAsync"></textarea>
     }
     else
     {
-        <input class="field-box" type="@InputType" placeholder="@Placeholder" autocomplete="@AutoComplete"
+        <input @ref="_box" class="field-box" type="@InputType" placeholder="@Placeholder" autocomplete="@AutoComplete"
                inputmode="@InputMode" maxlength="@MaxLength" value="@Value" readonly="@ReadOnly" required="@Required"
                @oninput="TypedAsync"
                @onchange="LeftAsync"/>

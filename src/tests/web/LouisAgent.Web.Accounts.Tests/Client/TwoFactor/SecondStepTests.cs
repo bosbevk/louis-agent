@@ -15,4 +15,14 @@ public class SecondStepTests
     public void ADashedCode_GoesAsARecoveryCode() =>
         Assert.That(SecondStep.Of("ann@x.test", "pw", "QW3RT-7YUIO"),
             Is.EqualTo(new LoginBody("ann@x.test", "pw", TwoFactorRecoveryCode: "QW3RT-7YUIO")));
+
+    /// <summary>A code with no email or password beside it is split the same way.</summary>
+    [Test]
+    public void ACodeAlone_GoesInTheFieldForItsKind() =>
+        Assert.Multiple(() =>
+        {
+            Assert.That(SecondStep.Of(" 123456 "), Is.EqualTo(new ExternalCodeBody(TwoFactorCode: "123456")));
+            Assert.That(SecondStep.Of(" QW3RT-7YUIO "),
+                Is.EqualTo(new ExternalCodeBody(TwoFactorRecoveryCode: "QW3RT-7YUIO")));
+        });
 }

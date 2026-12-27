@@ -74,6 +74,22 @@ public class TwoFactorSectionTests
             Does.Contain("\"enable\":true").And.Contain("\"twoFactorCode\":\"123456\""));
     }
 
+    /// <summary>A code box that was emptied sends an empty code.</summary>
+    [Test]
+    public async Task AnEmptiedCodeBox_IsSentAsEmpty()
+    {
+        var (ctx, handler) = AccountTestContext.New(request => Answer(request, Off));
+        using var _ = ctx;
+        var cut = Render(ctx);
+        cut.WaitForElement("form");
+        cut.Find("input[type=text]").Change("12");
+        cut.Find("input[type=text]").Change("");
+
+        await cut.Find("form").SubmitAsync();
+
+        Assert.That(handler.Requests.Select(r => r.Body), Has.One.Contains("\"twoFactorCode\":\"\""));
+    }
+
     [Test]
     public void On_SaysHowManyCodesAreLeft_AndTurnsOff()
     {

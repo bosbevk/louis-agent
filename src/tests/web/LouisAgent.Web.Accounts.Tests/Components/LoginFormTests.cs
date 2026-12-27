@@ -62,11 +62,44 @@ public class LoginFormTests
         cut.Find("form").Submit();
         cut.WaitForAssertion(() =>
             Assert.That(cut.Find(".form-notice:not(.is-error)").TextContent, Does.Contain("authenticator app")));
-        cut.Find("input[inputmode=numeric]").Change("123456");
+        cut.Find("input[autocomplete=one-time-code]").Change("123456");
         cut.Find("form").Submit();
 
         cut.WaitForAssertion(() => Assert.That(signedIn, Is.True));
         Assert.That(handler.Requests[1].Body, Does.Contain("\"twoFactorCode\":\"123456\""));
+    }
+
+    /// <summary>An email box that was emptied sends an empty email, as one never typed in does.</summary>
+    [Test]
+    public async Task AnEmptiedEmailBox_IsSentAsEmpty()
+    {
+        var (ctx, handler) = AccountTestContext.New(HttpStatusCode.Unauthorized, """{"status":401,"detail":"Failed"}""");
+        using var _ = ctx;
+        var cut = ctx.Render<LoginForm>();
+        cut.Find("input[type=email]").Change("ann@x.test");
+        cut.Find("input[type=email]").Change("");
+
+        await cut.Find("form").SubmitAsync();
+
+        Assert.That(handler.Requests.Select(r => r.Body), Has.One.Contains("\"email\":\"\""));
+    }
+
+    /// <summary>A code box that was emptied sends an empty code.</summary>
+    [Test]
+    public async Task AnEmptiedCodeBox_IsSentAsEmpty()
+    {
+        var (ctx, handler) = AccountTestContext.New(request => SecondFactor(request));
+        using var _ = ctx;
+        var cut = ctx.Render<LoginForm>();
+        cut.Find("input[type=email]").Change("ann@x.test");
+        cut.Find("input[type=password]").Input("Long-enough-1");
+        await cut.Find("form").SubmitAsync();
+        cut.Find("input[autocomplete=one-time-code]").Change("12");
+        cut.Find("input[autocomplete=one-time-code]").Change("");
+
+        await cut.Find("form").SubmitAsync();
+
+        Assert.That(handler.Requests.Skip(1).Select(r => r.Body), Has.One.Contains("\"twoFactorCode\":\"\""));
     }
 
     /// <summary>

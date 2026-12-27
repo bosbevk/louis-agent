@@ -9,6 +9,7 @@
   "GET /account/me (cookie)",
   "GET /account/passkeys/ (cookie)",
   "GET /account/providers (open)",
+  "POST /account/external/code (open)",
   "POST /account/forgotPassword (open)",
   "POST /account/login (open)",
   "POST /account/logout (cookie)",

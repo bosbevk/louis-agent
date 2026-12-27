@@ -36,17 +36,51 @@ both places, add both addresses.
 
 ## What happens when someone signs in
 
-The first time someone signs in through a provider, they get an account in the tenant the request came in on. It is
-already confirmed, and it carries the name the provider gives them. If their email already has an account, the
-provider joins that account instead. On their profile they can link the other providers, unlink any provider except
-their last way in, and set a password of their own.
+Someone who signed in this way before goes into their account. If the account has two-factor on, the browser goes to
+`/login?step=code`, and the code goes to `POST /account/external/code`.
+
+The first time, an account is made only from an email the provider proves. When no account has that email yet, the
+person gets one in the tenant the request came in on, already confirmed. When one does, they sign in to it as they
+usually do, and then add the provider on their profile.
+
+With an email the provider doesn't prove, the person signs in or registers with their email first, and then adds the
+provider on their profile. Which emails count depends on the provider:
+
+| Provider | A first sign-in can make an account when |
+|---|---|
+| Google | The address is a Gmail one, or a Google Workspace one that Google marks as verified |
+| LinkedIn | LinkedIn marks the email as verified |
+| Microsoft | Never |
+
+So someone who only uses Microsoft registers with their email first, and then adds Microsoft on their profile. A new
+account carries the name the provider gives, except through LinkedIn, where it starts without one.
+
+On their profile a person can link the other providers, unlink one, and set a password. Unlinking their last way in is
+refused. The full path, with what each refusal looks like, is in
+[LouisAgent.Accounts](../projects/LouisAgent.Accounts.md).
+
+A product updates `LouisAgent.Accounts` and `LouisAgent.Web.Accounts` together, since the page shows what the API
+answers.
 
 ## Facebook and X
 
 These two are left out on purpose. Facebook Login needs Meta Business Verification of a legal entity before it serves
 a website's sign-in. X closed its free API tier to new developers in February 2026, and whether "Login with X" stays
-free is unconfirmed. Both are already named in `ExternalProvider`, and adding a provider is one class behind
-`IExternalProvider`.
+free is unconfirmed. Both are already named in `ExternalProvider`.
+
+## Writing a provider of your own
+
+A provider is one class behind `IExternalProvider`, listed in `ExternalProviders.Of`, with its keys in the settings and
+its name in `ExternalProvider`. It gives its name, its button's label, whether its keys are set, and how its handler is
+added.
+
+It also implements `FindProvedEmail`, which answers with the email this sign-in proves is the person's, or with
+nothing. Return an address only when the provider's own documentation says it vouches for it. When in doubt, return
+nothing, and people register first and add your provider after.
+
+Your handler has to hand on the email as the `ClaimTypes.Email` claim, or the sign-in of a newcomer fails. It hands on
+a mark such as `email_verified` only if you map it, so map what your rule reads. `GoogleProvider` and
+`LinkedInProvider` show how.
 
 ---
 [Docs index](../README.md) · Related: [LouisAgent.Accounts](../projects/LouisAgent.Accounts.md) · [Guides](README.md)

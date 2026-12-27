@@ -78,4 +78,19 @@ public class ProfileSectionsTests
         cut.WaitForAssertion(() => Assert.That(cut.Find(".form-notice").TextContent, Does.Contain("new@x.test")));
         Assert.That(handler.Requests.Single().Body, Does.Contain("\"newEmail\":\"new@x.test\""));
     }
+
+    /// <summary>A box that was emptied sends an empty address, as one never typed in does.</summary>
+    [Test]
+    public async Task AnEmptiedNewEmailBox_IsSentAsEmpty()
+    {
+        var (ctx, handler) = AccountTestContext.New(HttpStatusCode.OK);
+        using var _ = ctx;
+        var cut = ctx.Render<ChangeEmail>();
+        cut.Find("input[type=email]").Change("new@x.test");
+        cut.Find("input[type=email]").Change("");
+
+        await cut.Find("form").SubmitAsync();
+
+        Assert.That(handler.Requests.Select(r => r.Body), Has.One.Contains("\"newEmail\":\"\""));
+    }
 }

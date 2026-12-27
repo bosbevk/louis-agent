@@ -430,9 +430,9 @@ services they don't use, the one component that cares asks whether they're there
 
 ## A provider is one class, and a test can play one (F61.3, 2026-11-07)
 
-`IExternalProvider` is the seam: which provider, its label, whether this instance has its keys, and how it joins the
-authentication pipeline. Google, Microsoft and LinkedIn are one class each, Facebook and X are names in the enum
-waiting for theirs. The toolsets' rule holds here as everywhere: `?` only where the instance has it, so a button
+`IExternalProvider` is the seam: which provider, its label, whether this instance has its keys, how it joins the
+authentication pipeline, and which email a sign-in through it proves. Google, Microsoft and LinkedIn are one class
+each, Facebook and X are names in the enum waiting for theirs. The toolsets' rule holds here as everywhere: `?` only where the instance has it, so a button
 appears the moment the keys do and never before. LinkedIn taught the other lesson of the skill: before reaching for a
 third-party package, ask what the standard handler already does. LinkedIn is OpenID Connect, so the generic handler
 and a discovery document were the whole of it.

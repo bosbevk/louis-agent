@@ -1,7 +1,7 @@
 {
   "kind": "cards",
   "title": "Safety: the overview",
-  "caption": "A tool call passes the host's policy and then the guards on files, processes and the network; keys and chat secrets decide who may ask at all, and what comes back reaches the model framed.",
+  "caption": "A tool call passes the host's policy and then the guards on files, processes and the network; keys and chat secrets decide who may ask at all, accounts guard signing in, and what comes back reaches the model framed.",
   "cards": {
     "rows": [
       {
@@ -65,6 +65,17 @@
             "text": "Outside text framed, read as data, every path bounded."
           }
         ]
+      },
+      {
+        "cards": [
+          {
+            "id": "accounts",
+            "icon": "users",
+            "title": "Accounts",
+            "code": "ExternalLoginHandlers, LocalPath",
+            "text": "A provider's login, the second step, where a sign-in goes."
+          }
+        ]
       }
     ],
     "links": [
@@ -91,6 +102,10 @@
       {
         "from": "process",
         "to": "reads"
+      },
+      {
+        "from": "keys",
+        "to": "accounts"
       }
     ]
   }

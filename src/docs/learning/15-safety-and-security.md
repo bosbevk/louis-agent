@@ -171,13 +171,15 @@ handlers, OpenID Connect for LinkedIn on the generic handler. Skill 15 with skil
 
 **Two cookies, one short-lived.** A provider sends the browser back to `/signin-google` with a code; the handler
 trades it for the provider's word on who this is, and writes that into Identity's *external* cookie, not the sign-in
-cookie. Our callback reads the external cookie, decides (a known login, a known email, a newcomer), writes the real
-sign-in cookie, and clears the external one. Nothing from the provider is kept but its name and its id for the person
-(`AspNetUserLogins`); no token is saved (`SaveTokens = false`), since nothing of ours calls a provider's API.
+cookie. Our callback reads the external cookie, then clears it, so what a provider said serves one answer. Then it
+decides. A login we know signs in, after the second step when the account has one. A newcomer gets an account only on
+an email the provider proves. A login is kept as the provider's name and its id for the person (`AspNetUserLogins`).
+No token is saved (`SaveTokens = false`), since nothing of ours calls a provider's API.
 
-**A newcomer's email is confirmed because the provider said so.** The person just proved they own the account at the
-provider, and the provider says which email it is; that's a stronger confirmation than our own mailed link. One
-Google account links in one tenant only, since Identity keys a login by provider and id across the table.
+**A new account starts from a proved email.** Each provider says by its own rule which emails it proves
+(`FindProvedEmail`). A proved email that's new makes a confirmed account. When the email already has an account, or
+isn't proved, the person signs in or registers with it first, then adds the provider on their profile. One Google
+account links in one tenant only, since Identity keys a login by provider and id across the table.
 
 **Linking checks it's still you.** The challenge for a link carries the signed-in person's id in the state the
 provider echoes back (`XsrfId`), and the callback refuses a link whose state names someone else: otherwise a page

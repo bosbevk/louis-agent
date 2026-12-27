@@ -13,7 +13,8 @@ namespace LouisAgent.Web.Accounts.Pages;
 /// </summary>
 public partial class ResetPasswordPage
 {
-    private string _email = "", _code = "", _password = "", _again = "";
+    private string? _email, _code;
+    private string _password = "", _again = "";
     private AccountErrorView? _error;
     private bool _busy, _done;
 
@@ -27,9 +28,10 @@ public partial class ResetPasswordPage
     [Parameter, SupplyParameterFromQuery]
     public string? Email { get; set; }
 
+    /// <summary>Fills an empty email box from the address.</summary>
     protected override void OnParametersSet()
     {
-        if (_email.Length == 0 && Email is not null) _email = Email;
+        if (string.IsNullOrEmpty(_email) && Email is not null) _email = Email;
     }
 
     /// <summary>Checks the passwords agree, then resets; a bad code or a weak password is listed.</summary>
@@ -45,7 +47,8 @@ public partial class ResetPasswordPage
         _busy = true;
         try
         {
-            await Api.ResetPasswordAsync(new ResetPasswordBody(_email.Trim(), _code.Trim(), _password));
+            var body = new ResetPasswordBody(_email?.Trim() ?? "", _code?.Trim() ?? "", _password);
+            await Api.ResetPasswordAsync(body);
             _done = true;
         }
         catch (Exception ex) when (ex is AccountApiException or HttpRequestException)

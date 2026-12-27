@@ -9,6 +9,8 @@ namespace LouisAgent.Web.Controls.Fields;
 /// </summary>
 public partial class TextField
 {
+    private ElementReference _box;
+
     /// <summary>What the box is for, shown over it.</summary>
     [Parameter, EditorRequired]
     public string Label { get; set; } = "";
@@ -88,11 +90,13 @@ public partial class TextField
     private string? InputMode => Kind switch
     {
         TextKind.Email => "email",
-        TextKind.OneTimeCode => "numeric",
         TextKind.Number => "decimal",
         TextKind.Url => "url",
         _ => null
     };
+
+    /// <summary>Puts the cursor in the box, for a page that opens to be typed into.</summary>
+    public ValueTask FocusAsync() => _box.FocusAsync();
 
     /// <summary>
     /// A keystroke: handed back as typed. Tidying it here would take away the space just typed between two words.

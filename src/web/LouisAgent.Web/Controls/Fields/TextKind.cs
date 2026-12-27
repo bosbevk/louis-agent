@@ -15,7 +15,7 @@ public enum TextKind
     /// <summary>A password, hidden as it is typed.</summary>
     Password,
 
-    /// <summary>A one-time code: digits, the phone's number pad, and the code a phone was just sent.</summary>
+    /// <summary>A one-time code, which may hold letters: the browser offers the code a phone was just sent.</summary>
     OneTimeCode,
 
     /// <summary>A search: the browser may offer to clear it.</summary>

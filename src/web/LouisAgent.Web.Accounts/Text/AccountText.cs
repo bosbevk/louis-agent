@@ -84,6 +84,22 @@ public sealed record AccountText
     public string ExternalFailed { get; init; } =
         "Signing in through the provider didn't work. Try again, or use your password.";
 
+    // Why a provider's sign-in stopped, with the provider's label, and without it when nobody knows the provider.
+    public string SignInFirst { get; init; } =
+        "You already have an account with this email. Sign in the way you did before, then add {0} on your profile.";
+
+    public string SignInFirstUnnamed { get; init; } =
+        "You already have an account with this email. Sign in the way you did before, then add the provider on your profile.";
+
+    public string EmailUnproved { get; init; } =
+        "{0} can't confirm that this email is yours. Sign in with your email, or create an account, then add {0} on your profile.";
+
+    public string EmailUnprovedUnnamed { get; init; } =
+        "The provider can't confirm that this email is yours. Sign in with your email, or create an account, then add the provider on your profile.";
+
+    public string CodeFailed { get; init; } =
+        "That didn't work. Check the code and try again, or go back to sign in and start over.";
+
     public string LinkFailed { get; init; } = "That provider couldn't be linked; it may already be on another account.";
 
     public string SetPasswordIntro { get; init; } =
@@ -91,7 +107,7 @@ public sealed record AccountText
 
     public string PasswordSet { get; init; } = "Your password is set.";
 
-    // Passkeys (F61.5).
+    // Passkeys.
     public string Passkeys { get; init; } = "Passkeys";
 
     public string PasskeysIntro { get; init; } =
@@ -106,7 +122,7 @@ public sealed record AccountText
     public string PasskeysUnsupported { get; init; } = "This browser can't do passkeys.";
     public string PasskeyCancelled { get; init; } = "No passkey was given.";
 
-    // Two-factor (F61.5).
+    // Two-factor.
     public string TwoFactor { get; init; } = "Two-factor sign-in";
 
     public string TwoFactorIntro { get; init; } =

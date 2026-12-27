@@ -31,7 +31,9 @@ public sealed class AccountApi(HttpClient http)
         return await response.Content.ReadFromJsonAsync<AccountInfo>(AccountJson.Web);
     }
 
-    /// <summary>Whether this instance has accounts at all: the providers' list answers, or there's no such route.</summary>
+    /// <summary>
+    /// Whether this instance has accounts at all: the providers' list answers, or there's no such route.
+    /// </summary>
     public async Task<bool> EnabledAsync()
     {
         using var response = await SendAsync(HttpMethod.Get, "account/providers", refuse: false);
@@ -53,6 +55,11 @@ public sealed class AccountApi(HttpClient http)
 
     /// <summary>Signs out, dropping the cookie.</summary>
     public Task LogoutAsync() => PostAsync("account/logout", null);
+
+    /// <summary>
+    /// Sends the code that is left after a provider's sign-in; a refusal carries Identity's word for it.
+    /// </summary>
+    public Task SignInWithCodeAsync(ExternalCodeBody body) => PostAsync("account/external/code", body);
 
     /// <summary>Sends the confirmation email again.</summary>
     public Task ResendConfirmationAsync(ResendConfirmationBody body) =>

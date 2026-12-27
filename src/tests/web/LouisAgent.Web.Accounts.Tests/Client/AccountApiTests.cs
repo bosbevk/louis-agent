@@ -103,6 +103,21 @@ public class AccountApiTests
         });
     }
 
+    /// <summary>The code goes to its own route, as the contract's record.</summary>
+    [Test]
+    public async Task ACodeAfterAProvider_IsPosted()
+    {
+        var (api, handler) = Api(HttpStatusCode.OK);
+
+        await api.SignInWithCodeAsync(new ExternalCodeBody(TwoFactorCode: "123456"));
+
+        Assert.That(handler.Requests.Select(r => (r.Url, r.Body)), Is.EqualTo(new[]
+        {
+            ("http://localhost/account/external/code",
+                (string?)"""{"twoFactorCode":"123456","twoFactorRecoveryCode":null}""")
+        }));
+    }
+
     [Test]
     public async Task Enabled_IsWhetherTheProvidersRouteAnswers()
     {

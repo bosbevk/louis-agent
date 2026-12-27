@@ -215,8 +215,6 @@ src/evals/LouisAgent.Evals/Runs/Stops/AccountLimitReachedException.cs
 src/evals/LouisAgent.Evals/Runs/Stops/AgentBudgetReachedException.cs
 src/hosts/LouisAgent.Accounts.Contracts/IdentityBodies.cs
 src/hosts/LouisAgent.Accounts/AccountsStartup.cs
-src/hosts/LouisAgent.Accounts/Endpoints/AccountRoutes.cs
-src/hosts/LouisAgent.Accounts/Endpoints/External/ExternalLoginHandlers.cs
 src/hosts/LouisAgent.Accounts/Endpoints/Passkeys/PasskeyHandlers.cs
 src/hosts/LouisAgent.Accounts/External/ExternalProvider.cs
 src/hosts/LouisAgent.Acp/Paths/GitRoots.cs
@@ -1098,12 +1096,10 @@ src/web/LouisAgent.Web.Accounts/AccountArea.cs
 src/web/LouisAgent.Web.Accounts/AccountLibrary.cs
 src/web/LouisAgent.Web.Accounts/Client/AccountServices.cs
 src/web/LouisAgent.Web.Accounts/Client/TwoFactor/OtpAuth.cs
-src/web/LouisAgent.Web.Accounts/Client/TwoFactor/SecondStep.cs
 src/web/LouisAgent.Web.Accounts/Components/LoginForm.razor.cs
 src/web/LouisAgent.Web.Accounts/Components/Passkeys/PasskeyList.razor.cs
 src/web/LouisAgent.Web.Accounts/Components/Passkeys/PasskeySignIn.razor.cs
 src/web/LouisAgent.Web.Accounts/Scripts/AccountScripts.cs
-src/web/LouisAgent.Web.Accounts/Text/AccountText.cs
 src/web/LouisAgent.Web.Budgets/Admin/BudgetsCard.razor.cs
 src/web/LouisAgent.Web.Budgets/Client/BudgetAddress.cs
 src/web/LouisAgent.Web.Budgets/Client/BudgetsApi.cs

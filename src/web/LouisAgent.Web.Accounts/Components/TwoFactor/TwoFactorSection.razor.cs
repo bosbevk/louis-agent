@@ -16,7 +16,7 @@ namespace LouisAgent.Web.Accounts.Components.TwoFactor;
 public partial class TwoFactorSection
 {
     private TwoFactorReply? _state;
-    private string _code = "";
+    private string? _code;
     private AccountErrorView? _notice;
     private bool _busy, _isError;
 
@@ -28,6 +28,7 @@ public partial class TwoFactorSection
     [Parameter, EditorRequired]
     public AccountInfo Me { get; set; } = null!;
 
+    /// <summary>The site's name in the authenticator app.</summary>
     private string Issuer => new Uri(Navigation.BaseUri).Host;
 
     /// <summary>The app's key, written in groups to type by hand, as its one line.</summary>
@@ -37,13 +38,17 @@ public partial class TwoFactorSection
     private IReadOnlyList<FormLink> OpenInApp =>
         [new(Text.OpenInApp, OtpAuth.Link(Issuer, Me.Email, _state!.SharedKey))];
 
+    /// <summary>Reads where two-factor stands.</summary>
     protected override Task OnInitializedAsync() => SendAsync(new TwoFactorBody(), null);
 
+    /// <summary>Turns it on with the code from the app.</summary>
     private Task TurnOnAsync() =>
-        SendAsync(new TwoFactorBody(Enable: true, TwoFactorCode: _code.Trim()), Text.TwoFactorOn);
+        SendAsync(new TwoFactorBody(Enable: true, TwoFactorCode: _code?.Trim() ?? ""), Text.TwoFactorOn);
 
+    /// <summary>Turns it off.</summary>
     private Task TurnOffAsync() => SendAsync(new TwoFactorBody(Enable: false), Text.TwoFactorOff);
 
+    /// <summary>Asks for a new set of recovery codes.</summary>
     private Task NewCodesAsync() => SendAsync(new TwoFactorBody(ResetRecoveryCodes: true), null);
 
     /// <summary>One call for every change: the reply is the new state, and the line to say when it worked.</summary>
@@ -54,7 +59,7 @@ public partial class TwoFactorSection
         try
         {
             _state = await Api.TwoFactorAsync(body);
-            _code = "";
+            _code = null;
             _notice = done is null ? null : new AccountErrorView(done, []);
             _isError = false;
         }
