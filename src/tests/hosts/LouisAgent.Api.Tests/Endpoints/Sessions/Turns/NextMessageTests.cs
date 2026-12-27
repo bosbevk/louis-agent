@@ -4,6 +4,8 @@ using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Sessions;
 using LouisAgent.Api.Sessions.Store;
 using LouisAgent.Api.Testing;
+using LouisAgent.Core.Usage.Budgets;
+using LouisAgent.Core.Usage.Records;
 using LouisAgent.SessionStream.Wire.Replies;
 using LouisAgent.SessionStream.Wire.Requests;
 using LouisAgent.Testing;
@@ -81,6 +83,67 @@ public class NextMessageTests
             Is.EqualTo((HttpStatusCode.InternalServerError, HttpStatusCode.OK)));
     }
 
+    /// <summary>
+    /// Whoever has a broken turn's error may send the next message at once: it is answered while the server isn't
+    /// finished with the broken one yet.
+    /// </summary>
+    [Test]
+    public async Task ATurnThatBreaksBeforeItStreams_IsOver_BeforeItsErrorGoesOut()
+    {
+        var finished = new TaskCompletionSource();
+        await using var chat = await OpenAsync(services => ServerErrors.BreakTurn(services, 1), finished.Task);
+
+        var broken = await chat.SendAsync();
+        var next = await chat.SendAsync();
+        finished.SetResult();
+
+        Assert.That((broken.Status, next.Status),
+            Is.EqualTo((HttpStatusCode.InternalServerError, HttpStatusCode.OK)));
+    }
+
+    /// <summary>A second message is refused while the first one's answer streams, and that answer goes on.</summary>
+    [Test]
+    public async Task ASecondMessage_WhileTheFirstStreams_IsRefused()
+    {
+        var budget = new WaitingBudget();
+        await using var chat = await OpenAsync(services => services.AddSingleton<IBudgetCheck>(budget));
+
+        var streaming = chat.SendAsync();
+        // A first turn that breaks never asks, and the statuses below say so.
+        await Task.WhenAny(budget.Asked, streaming);
+        var second = await chat.SendAsync();
+        budget.LetGo();
+        var first = await streaming;
+
+        Assert.That((first.Status, second.Status), Is.EqualTo((HttpStatusCode.OK, HttpStatusCode.Conflict)));
+    }
+
+    /// <summary>
+    /// Budgets that keep the first turn at its first model request, its answer already streaming, until let go.
+    /// </summary>
+    private sealed class WaitingBudget : IBudgetCheck
+    {
+        /// <summary>Done once the first turn asked.</summary>
+        private readonly TaskCompletionSource _asked = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        /// <summary>Done once the first turn may go on.</summary>
+        private readonly TaskCompletionSource _letGo = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        /// <summary>The first turn streams, and waits here.</summary>
+        public Task Asked => _asked.Task;
+
+        /// <summary>Lets the first turn go on.</summary>
+        public void LetGo() => _letGo.SetResult();
+
+        /// <summary>The request may go, the first one once let go.</summary>
+        public async ValueTask<BudgetVerdict> BeforeAsync(UsageScope scope, CancellationToken cancellationToken)
+        {
+            // Only the first waits, so a second message wrongly let in is answered, and the test sees it.
+            if (_asked.TrySetResult()) await _letGo.Task.WaitAsync(cancellationToken);
+            return BudgetVerdict.Go;
+        }
+    }
+
     /// <summary>What the API said to a message: its status, and a refusal's words.</summary>
     private sealed record Said(HttpStatusCode Status, string? Words = null);
 
@@ -112,16 +175,20 @@ public class NextMessageTests
         public ValueTask DisposeAsync() => app.DisposeAsync();
     }
 
-    /// <summary>An API with one open chat, with these services beside its own.</summary>
-    private static async Task<Chat> OpenAsync(Action<IServiceCollection>? services = null)
+    /// <summary>
+    /// An API with one open chat, with these services beside its own. With a task, the server isn't finished with a
+    /// broken request before it is done, though the caller has the error.
+    /// </summary>
+    private static async Task<Chat> OpenAsync(Action<IServiceCollection>? services = null, Task? finished = null)
     {
         var store = new InMemorySessionStore();
         var model = new FakeChatClient(_ => Answer(), _ => Answer());
-        var app = ApiTestHost.Build(model: model, beforeTheGate: ServerErrors.AnswerAThrow, services: (builder, _) =>
-        {
-            builder.Services.AddSingleton<ISessionStore>(store);
-            services?.Invoke(builder.Services);
-        });
+        var app = ApiTestHost.Build(model: model,
+            beforeTheGate: server => ServerErrors.AnswerAThrow(server, finished), services: (builder, _) =>
+            {
+                builder.Services.AddSingleton<ISessionStore>(store);
+                services?.Invoke(builder.Services);
+            });
         await app.StartAsync();
 
         using var opened = await app.GetTestClient()

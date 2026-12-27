@@ -236,10 +236,13 @@ its tool takes, before the turn is saved and the chat takes its next message. Ea
 running turn has gone on and whether it was already cancelled, which tells a chat that is stuck from one that is only
 busy. Idle sessions are dropped from memory after 4 hours, each time a new one opens.
 
-A turn begins before its answer streams, and the stream ends it. So the two routes that begin one, the message's and
-the go-on, also hand it to the response as a `HeldTurn`, which ASP.NET disposes once the request is over. A turn that
-breaks before its first event is then over with its request, and the chat takes the next message. Ending a turn that
-has ended changes nothing, so a newer turn is never let go by an older one's end.
+A turn begins before its answer streams, and the stream ends it. Between the two, something can break. So the two routes
+that begin a turn, the message's and the go-on, hold it in a `HeldTurn` until they hand it on to its stream. When a
+route is left without doing that, the turn ends there and then, before the error goes out, so whoever has the error can
+send the next message at once. The response's end ends the turn too, as the last safety, for a stream that was handed
+the turn and never ran. It can't do more than that, because ASP.NET runs what hangs on a response only after the caller
+has the whole answer. Ending a turn that has ended changes nothing, so a newer turn is never let go by an older one's
+end.
 
 A chat answers only to whoever opened it ([ADR 0138](../adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md)).
 Each chat keeps its owner as it opens (`ChatOwner`): the key alone, a signed-in person by their id, or, for a chat
@@ -801,7 +804,7 @@ written in the sessions API's snake case.
 | `Endpoints/Sessions/SessionEndpoints.cs` | `POST /v1/sessions` (`201` with `Location`; with `"stream"`, the format, refused as a 400 when unknown), `GET` and `DELETE /v1/sessions/{id}`, `GET /v1/sessions/{id}/work` (its steps from its history, without its thinking; `Sessions/Work/SessionWorkReplyFactory`, F127.4.2), `POST /v1/sessions/{id}/cancel` and `/messages` (the turn as SSE, through `TurnStream`) |
 | `Endpoints/Skills/SkillEndpoints.cs`, `SkillHandlers.cs` | The skills routes under `/v1/skills`, through which every other host reaches the skills the API owns: the approved list with its ETag, the drafts, a draft with its hash, drafting, a decision by hash, a snapshot of a version to run, reload and a seed's upgrade by its version (part 17) |
 | `Endpoints/Sessions/ApprovalHandlers.cs` | `GET /v1/sessions/{id}/approvals` (where each request stands, read under the turn lock), `POST /v1/sessions/{id}/approvals/{requestId}/answer` (records one answer, a JSON receipt, runs nothing), `POST /v1/sessions/{id}/approvals/continue` (the turn the answers send, as SSE, refused while a request waits) and `POST /v1/sessions/{id}/skills/{name}/decide` (a decision about a skill the agent made); each finds the chat for its caller, and a visitor's own chat gets a 403 from each |
-| `Endpoints/Sessions/HeldTurn.cs` | A turn a request began, over at the latest when the request is, so one that breaks before it streams doesn't leave the chat busy (part 8) |
+| `Endpoints/Sessions/HeldTurn.cs` | A turn a route began, held until its stream takes it over: one that breaks before that is over before its error goes out, and any other at the latest when the response is done (part 8) |
 | `Endpoints/Sessions/SessionErrors.cs` | What the sessions' routes answer when they have no session to work on: the 404 for one that isn't there for this caller, the 503 with the reason for one that can't be opened right now, and the 400 for a new one this host can't open, with the warning when a visitor isn't told why |
 | `Sessions/Requests/TurnInput.cs` | What opens a turn: the person's words, or their kept answers, and the engine's stream for it |
 | `Sessions/Requests/VisitorLimits.cs`, `SendMessageRequestReading.cs` | A visitor's chat held to the door's limits before a message goes any further, its 429 and its 413 (part 16), and how long a message is |
