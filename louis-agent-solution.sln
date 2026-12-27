@@ -837,6 +837,19 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LouisAgent.Packs.Git.Web.Te
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "starter", "starter", "{1D74F711-3395-4F67-81CC-FEADC314DB25}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "config", "config", "{C3300A33-7E1B-4C9A-9F7D-2026122700C0}"
+	ProjectSection(SolutionItems) = preProject
+		demos\starter\config\.env.example = demos\starter\config\.env.example
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docker", "docker", "{C3300A33-7E1B-4C9A-9F7D-2026122700D0}"
+	ProjectSection(SolutionItems) = preProject
+		demos\starter\docker\Dockerfile = demos\starter\docker\Dockerfile
+		demos\starter\docker\docker-compose.yml = demos\starter\docker\docker-compose.yml
+		demos\starter\docker\settings.ps1 = demos\starter\docker\settings.ps1
+		demos\starter\docker\up.ps1 = demos\starter\docker\up.ps1
+	EndProjectSection
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "web", "web", "{8A9D3D62-FBA9-4D32-98C3-9865C4E04DA1}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LouisAgent.Starter", "demos\starter\web\LouisAgent.Starter\LouisAgent.Starter.csproj", "{F766E1E9-0D87-41FD-B0CC-E78D32B2BB37}"
@@ -3041,6 +3054,8 @@ Global
 		{1DB99AE2-FE82-46D2-BDAF-E6F53E0B8AD5} = {1696B542-0FB6-40D1-AD84-B617E362FEC4}
 		{1F4DE0C9-7FB5-41C4-8366-6B690819ACD6} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0176}
 		{1D74F711-3395-4F67-81CC-FEADC314DB25} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0140}
+		{C3300A33-7E1B-4C9A-9F7D-2026122700C0} = {1D74F711-3395-4F67-81CC-FEADC314DB25}
+		{C3300A33-7E1B-4C9A-9F7D-2026122700D0} = {1D74F711-3395-4F67-81CC-FEADC314DB25}
 		{8A9D3D62-FBA9-4D32-98C3-9865C4E04DA1} = {1D74F711-3395-4F67-81CC-FEADC314DB25}
 		{F766E1E9-0D87-41FD-B0CC-E78D32B2BB37} = {8A9D3D62-FBA9-4D32-98C3-9865C4E04DA1}
 		{C3300A33-7E1B-4C9A-9F7D-2026110700E0} = {1D74F711-3395-4F67-81CC-FEADC314DB25}

@@ -1,7 +1,9 @@
 using System.Net.Http.Json;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Accounts.Config;
 using LouisAgent.Accounts.Contracts;
 using LouisAgent.Accounts.Users;
+using LouisAgent.Testing.Folders;
 using LouisAgent.Testing.Logging;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -21,6 +23,12 @@ namespace LouisAgent.Accounts.IntegrationTests;
 /// </summary>
 internal sealed class AccountsTestHost : IAsyncDisposable
 {
+    /// <summary>
+    /// The sign-in keys' folder of every host here, one of the tests' own, made once for the run: a start outside
+    /// Development needs one.
+    /// </summary>
+    private static string KeysFolder { get; } = RunFolder.Make("accounts-test-keys-");
+
     public WebApplication App { get; }
     public HttpClient Client { get; }
 
@@ -64,12 +72,13 @@ internal sealed class AccountsTestHost : IAsyncDisposable
         var accounts = new AccountsOptions
         {
             SqlUrl = address.ConnectionString,
-            CopyTakenBefore = copyTakenBefore
+            CopyTakenBefore = copyTakenBefore,
+            SignInKeysDirectory = KeysFolder
         };
         builder.AddLouisAgentAccounts(accounts);
         builder.Services.AddSingleton<IEmailSender<AccountUser>>(mail);
         var app = builder.Build();
-        app.UseLouisAgentAccounts();
+        app.UseLouisAgentAccounts(ChildAccount.Host);
         app.MapLouisAgentAccounts();
         map?.Invoke(app);
         await app.StartAsync();

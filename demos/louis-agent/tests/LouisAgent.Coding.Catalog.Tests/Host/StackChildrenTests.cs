@@ -185,7 +185,11 @@ public class StackChildrenTests
     [Test]
     public void NothingStartsAStacksCompose_ButItsUpScript()
     {
-        string[] composeFiles = ["louis-agent/docker/docker-compose.yml", "site/docker/docker-compose.yml"];
+        string[] composeFiles =
+        [
+            "louis-agent/docker/docker-compose.yml", "site/docker/docker-compose.yml",
+            "starter/docker/docker-compose.yml"
+        ];
         var starting = FilesOfKinds(RunningKinds).Where(file =>
         {
             string text = ReadWithSlashes(file);
@@ -295,6 +299,34 @@ public class StackChildrenTests
 
         Assert.That(compose.Skip(volumes).Where(line => !line.StartsWith('#')).TakeWhile(line => line != "networks:"),
             Does.Contain("audit:"));
+    }
+
+    /// <summary>
+    /// The keys behind every sign-in stand in a named volume only the API mounts, where the API's settings say and
+    /// beneath no other folder of the stack's; the image makes the folder root's alone, so the empty volume mounted
+    /// over it takes that owner and that mode.
+    /// </summary>
+    [Test]
+    public void TheSignInKeys_AreMountedInTheApiAlone()
+    {
+        string compose = Path.Combine(TestPaths.RepoRoot, Compose);
+        var settings = new ConfigurationBuilder()
+            .AddJsonFile(Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/hosts/LouisAgent.CodingApi",
+                "appsettings.Docker.json"))
+            .Build();
+        var mounted = ComposeMounts.Services(compose)
+            .SelectMany(service => ComposeMounts.Of(compose, service), (service, mount) => (service, mount))
+            .Where(found => found.mount.Source == "sign-in-keys" || found.mount.Target.StartsWith("/sign-in-keys"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(mounted, Is.EqualTo(new[] { ("api", ("sign-in-keys", "/sign-in-keys")) }));
+            Assert.That(settings["Accounts:SignInKeysDirectory"], Is.EqualTo("/sign-in-keys"));
+            Assert.That(Lines("demos/louis-agent/docker/images/Dockerfile.api"),
+                Does.Contain("RUN mkdir -p /sign-in-keys && chmod 700 /sign-in-keys"));
+            Assert.That(Lines(Compose).Skip(Array.LastIndexOf(Lines(Compose), "volumes:")),
+                Does.Contain("sign-in-keys:"), "a volume the stack declares");
+        });
     }
 
     /// <summary>

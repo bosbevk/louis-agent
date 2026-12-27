@@ -73,7 +73,7 @@
             "icon": "users",
             "title": "Accounts",
             "code": "ExternalLoginHandlers, LocalPath",
-            "text": "A provider's login, the second step, where a sign-in goes."
+            "text": "A provider's login, the second step, where a sign-in goes, its keys."
           }
         ]
       }

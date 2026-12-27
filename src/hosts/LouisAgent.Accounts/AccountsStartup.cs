@@ -1,6 +1,7 @@
 using LouisAgent.Abstractions.Logging;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tenancy;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Accounts.Config;
 using LouisAgent.Accounts.Endpoints;
 using LouisAgent.Accounts.Endpoints.Confirmation;
@@ -91,6 +92,9 @@ public static class AccountsStartup
             .AddDefaultTokenProviders()
             .AddApiEndpoints();
 
+        // The keys the cookie is protected with, in the folder the settings name; whether one is needed is the start's.
+        if (options.SignInKeysDirectory is { } keysFolder) SignInKeys.KeepIn(services, keysFolder);
+
         // The mail seam, after Identity's own no-op sender so this one is the one resolved.
         services.AddTransient<IEmailSender<AccountUser>, LogEmailSender>();
         services.TryAddSingleton(TimeProvider.System);
@@ -98,10 +102,12 @@ public static class AccountsStartup
     }
 
     /// <summary>
-    /// Brings the database up to date, then puts in the middleware, and stops a host that names no product. Put it
-    /// before the API's key check, which reads the person it finds.
+    /// Checks the products and the sign-in keys' folder, brings the database up to date, then puts in the middleware.
+    /// Put it before the API's key check, which reads the person it finds.
     /// </summary>
-    public static WebApplication UseLouisAgentAccounts(this WebApplication app)
+    /// <param name="app">The host.</param>
+    /// <param name="runner">Whom what the agent starts runs as, who may not reach the sign-in keys.</param>
+    public static WebApplication UseLouisAgentAccounts(this WebApplication app, ChildAccount runner)
     {
         var options = app.Services.GetRequiredService<AccountsOptions>();
         if (!options.Enabled)
@@ -114,6 +120,9 @@ public static class AccountsStartup
         var products = app.Services.GetRequiredService<ProductHosts>();
         if (products.IsEmpty)
             throw new InvalidOperationException(MessageText.Format(AccountErrorMessage.ProductNeeded));
+
+        // Before the database too: a sign-in must outlast this start, and its keys be the app's alone.
+        SignInKeys.Prepare(app, runner, SignInKeysGuard.AskTheRunner);
 
         // Done here, before the app listens, so a request never meets a half-built schema.
         using (var scope = app.Services.CreateScope())

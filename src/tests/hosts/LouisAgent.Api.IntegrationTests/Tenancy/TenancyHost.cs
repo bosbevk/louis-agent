@@ -1,9 +1,11 @@
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Accounts;
 using LouisAgent.Accounts.Config;
 using LouisAgent.Accounts.Store;
 using LouisAgent.Accounts.Tenants;
 using LouisAgent.Accounts.Users;
 using LouisAgent.Api.Endpoints.Routing;
+using LouisAgent.Testing.Folders;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -64,14 +66,26 @@ internal sealed class TenancyHost : IAsyncDisposable
     public static string EmailOf(string person) => $"{person}@example.com";
 
     /// <summary>
-    /// Starts the API on this database, whose first product may have a tenant that new accounts join.
+    /// The sign-in keys' folder of every host whose test names none, one of the tests' own, made once for the run.
     /// </summary>
-    public static async Task<TenancyHost> StartAsync(string database, string? openTenant = null)
+    private static string SharedKeysFolder { get; } = RunFolder.Make("api-test-keys-");
+
+    /// <summary>
+    /// Starts the API on this database, whose first product may have a tenant that new accounts join. A test about
+    /// the sign-in keys names their folder, and the user what the agent starts runs as.
+    /// </summary>
+    public static async Task<TenancyHost> StartAsync(string database, string? openTenant = null,
+        string? keysFolder = null, ChildAccount? runner = null)
     {
         var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero));
+        var accounts = new AccountsOptions
+        {
+            SqlUrl = AddressOf(database),
+            SignInKeysDirectory = keysFolder ?? SharedKeysFolder
+        };
         var app = ApiTestHost.Build(apiKey: "tenancy-key",
-            services: (builder, _) => AddAccounts(builder, database, openTenant, clock),
-            beforeTheGate: gate => ((WebApplication)gate).UseLouisAgentAccounts(),
+            services: (builder, _) => AddAccounts(builder, accounts, openTenant, clock),
+            beforeTheGate: gate => ((WebApplication)gate).UseLouisAgentAccounts(runner ?? ChildAccount.Host),
             routes: api => api.MapGet("/scope", DescribeScope));
         app.MapLouisAgentAccounts();
         await app.StartAsync();
@@ -79,7 +93,7 @@ internal sealed class TenancyHost : IAsyncDisposable
     }
 
     /// <summary>The accounts and the two products, as a program's settings name them.</summary>
-    private static void AddAccounts(WebApplicationBuilder builder, string database, string? openTenant,
+    private static void AddAccounts(WebApplicationBuilder builder, AccountsOptions accounts, string? openTenant,
         FakeTimeProvider clock)
     {
         builder.Configuration.AddInMemoryCollection([
@@ -89,7 +103,7 @@ internal sealed class TenancyHost : IAsyncDisposable
             KeyValuePair.Create<string, string?>("Products:two:Hosts:0", TwoAddress)
         ]);
         builder.Services.AddSingleton<TimeProvider>(clock);
-        builder.AddLouisAgentAccounts(new AccountsOptions { SqlUrl = AddressOf(database) });
+        builder.AddLouisAgentAccounts(accounts);
     }
 
     /// <summary>What the gate kept on the request, in words.</summary>

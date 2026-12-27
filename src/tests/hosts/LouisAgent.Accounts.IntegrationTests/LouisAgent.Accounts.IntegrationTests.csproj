@@ -22,6 +22,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\hosts\LouisAgent.Accounts\LouisAgent.Accounts.csproj" />
+    <!-- The accounts as a host's part, the one place that knows the agent's workspace beside the sign-in keys. -->
+    <ProjectReference Include="..\..\..\hosts\LouisAgent.Accounts.Hosting\LouisAgent.Accounts.Hosting.csproj" />
     <!-- The fakes every test project shares, and Outside, which asks for the server a test needs. -->
     <ProjectReference Include="..\..\shared\LouisAgent.Testing\LouisAgent.Testing.csproj" />
   </ItemGroup>

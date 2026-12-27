@@ -2,13 +2,13 @@
   "kind": "flow",
   "type": "deployment",
   "title": "LouisAgent.Accounts: where it runs",
-  "caption": "The accounts run inside the API's program, beside the API, and keep people and tenants in SQL Server: on the PC the Puls compose's puls-sql, on a Docker volume.",
+  "caption": "The accounts run inside the API's program, beside the API, and keep people and tenants in SQL Server. The keys behind every sign-in stand in a volume only the API mounts. Drawn as the starter's stack runs it on the PC.",
   "flow": {
     "direction": "right",
     "nodes": [
       {
         "id": "browser",
-        "label": "A browser\nsigns in, reads the cookie",
+        "label": "A browser\nsigns in, sends the cookie",
         "icon": "browser",
         "tone": "blue"
       },
@@ -32,6 +32,13 @@
         "icon": "database",
         "tone": "amber",
         "group": "sql",
+        "shape": "data"
+      },
+      {
+        "id": "keys",
+        "label": "The sign-in keys\n/sign-in-keys, the app's alone",
+        "icon": "folder",
+        "tone": "amber",
         "shape": "data"
       },
       {
@@ -59,6 +66,11 @@
       },
       {
         "from": "accounts",
+        "to": "keys",
+        "word": "protects the cookie"
+      },
+      {
+        "from": "accounts",
         "to": "providers",
         "word": "an outside sign-in",
         "style": "dashed"
@@ -71,7 +83,7 @@
       },
       {
         "id": "sql",
-        "label": "Docker: container puls_sql, port 1433"
+        "label": "Docker: the sql container, port 1433"
       }
     ]
   }

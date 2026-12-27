@@ -109,6 +109,7 @@ Here are the 36 packages one by one, so you can find the one a product needs. A 
 | --- | --- | --- |
 | The demo's stack | The MCP server, the ACP server, the API, a local agent, and Ollama for CPU, NVIDIA or AMD | `demos/louis-agent/docker/docker-compose.yml` |
 | The sites' stack | The site, MongoDB 7.0 for chats, and the framework's site | `src/site/docker/docker-compose.yml` |
+| The starter's stack | The starter's API with accounts on, SQL Server for the people and MongoDB for their chats | `demos/starter/docker/docker-compose.yml` |
 | Settings by environment | Each program's `appsettings.json` names every setting at its default, an environment's file only what it changes; secrets come from user secrets or a secrets file, never the repository | each program's `appsettings*.json` |
 | Azure as one Bicep file | Log Analytics, Application Insights, the Container Apps environment, a registry, a managed identity, Key Vault, storage, and a MongoDB-compatible cluster for chats, on Microsoft's verified modules, pinned; a person deploys it ([ADR 0131](../adr/0131-the-sites-azure-is-one-bicep-file-a-person-deploys.md)) | `src/site/deploy/azure/main.bicep` |
 

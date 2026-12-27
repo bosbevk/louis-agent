@@ -346,7 +346,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="crd-name" x="64" y="697" text-anchor="start">Accounts</text>
       <rect class="mrq-pill" x="18" y="714" width="237.6" height="22" rx="11" />
       <text class="mrq-code" x="28" y="729" text-anchor="start">ExternalLoginHandlers, LocalPath</text>
-      <text class="pic-text" x="18" y="760" text-anchor="start">A provider's login, the second step, where a sign-in goes.</text>
+      <text class="pic-text" x="18" y="760" text-anchor="start">A provider's login, the second step, where a sign-in goes, its keys.</text>
     </g>
     <rect class="mrq-rule" x="0" y="844" width="896" height="1" rx="0" />
     <g class="pic-brand" transform="translate(0 0)">

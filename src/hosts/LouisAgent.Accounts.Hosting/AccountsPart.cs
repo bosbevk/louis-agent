@@ -3,6 +3,7 @@ using LouisAgent.Accounts.Config;
 using LouisAgent.Accounts.Messages;
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Hosting;
+using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting.Builder;
 using Microsoft.Extensions.DependencyInjection;
@@ -35,16 +36,20 @@ public static class AccountsPart
     }
 
     /// <summary>
-    /// The accounts' middleware, refused first where the API's door for visitors is open beside them. It is asked
-    /// here, the one place that knows both.
+    /// The accounts' middleware, refused first where the API's door for visitors is open beside them, or where the
+    /// sign-in keys' folder lies in the agent's workspace. Both are asked here, the one place that knows both sides.
     /// </summary>
     private static void UseAccounts(HostStageContext stage)
     {
         var services = stage.App.Services;
-        bool isOn = services.GetRequiredService<AccountsOptions>().Enabled;
-        if (isOn && services.GetService<OpenDoorOptions>() is { Identities.Count: > 0 })
+        var accounts = services.GetRequiredService<AccountsOptions>();
+        var agent = services.GetRequiredService<AgentOptions>();
+        if (accounts.Enabled && services.GetService<OpenDoorOptions>() is { Identities.Count: > 0 })
             throw new InvalidOperationException(MessageText.Format(AccountErrorMessage.AccountsWithTheDoor));
+        if (accounts is { Enabled: true, SignInKeysDirectory: { } keysFolder })
+            SignInKeysWorkspaceGuard.Check(keysFolder, agent.WorkspaceRoot);
 
-        stage.App.UseLouisAgentAccounts();
+        // The sign-in keys are checked against the user the agent's own settings run its programs as.
+        stage.App.UseLouisAgentAccounts(agent.Scripts.Account);
     }
 }

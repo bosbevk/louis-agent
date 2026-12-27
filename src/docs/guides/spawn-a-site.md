@@ -78,6 +78,9 @@ setting and an example.
 A proxy in front of the program has to pass the visitor's `Host` header through, since that is the address the
 product is found by. And a site has accounts or the open door for visitors (`Api:Door:Identities`), not both.
 
+Outside Development the program also needs `Accounts:SignInKeysDirectory`, a folder for the keys behind every
+sign-in, or it doesn't start. [Setup](../SETUP.md#the-keys-behind-every-sign-in) says what that folder has to be.
+
 With accounts off and no product named, there is nothing to set. Remove the copied entry then, because a named
 product limits the addresses even without accounts.
 

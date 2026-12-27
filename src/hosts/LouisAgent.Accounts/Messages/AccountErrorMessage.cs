@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Accounts.Messages.Holes.Config;
+using LouisAgent.Accounts.Messages.Holes.SignInKeys;
 using LouisAgent.Accounts.Messages.Holes.Store;
 
 namespace LouisAgent.Accounts.Messages;
@@ -52,6 +53,46 @@ public enum AccountErrorMessage
                  Accounts are on, so Products must name at least one product: the addresses it is reached at, and whom it is for.
                  """)]
     ProductNeeded,
+
+    [Description("""
+                 Accounts are on, so Accounts:SignInKeysDirectory must name the folder the keys behind every sign-in are kept in: one that lasts through a restart, and that only the app's own user can reach. Only Development starts without one.
+                 """)]
+    SignInKeysFolderNeeded,
+
+    [Description("""
+                 The sign-in keys' folder {Folder} must be the app's alone, and it isn't certain that {Runner}, the user Agent:Scripts:RunAs names, can't reach it. Make the app's own user its owner, with mode 700, or name another folder in Accounts:SignInKeysDirectory, and start again.
+                 """)]
+    [Holes(typeof(SignInKeysFolderSharedHoles))]
+    SignInKeysFolderShared,
+
+    [Description("""
+                 The sign-in keys can't be kept in {Folder}, the folder Accounts:SignInKeysDirectory names: {Reason}
+                 """)]
+    [Holes(typeof(SignInKeysFolderUnusableHoles))]
+    SignInKeysFolderUnusable,
+
+    [Description("""
+                 The sign-in keys' folder {Folder}{FolderLeadsTo}, from Accounts:SignInKeysDirectory, lies inside Agent:WorkspaceRoot {Workspace}{WorkspaceLeadsTo}, where the agent's file tools work: name a folder outside the workspace.
+                 """)]
+    [Holes(typeof(SignInKeysInsideWorkspaceHoles))]
+    SignInKeysInsideWorkspace,
+
+    [Description("""
+                 Agent:WorkspaceRoot is empty, so the sign-in keys' folder can't be shown to lie outside the agent's workspace: name the workspace, as a host's settings do.
+                 """)]
+    SignInKeysWithoutWorkspace,
+
+    [Description("""
+                 {Folder} couldn't be followed to where it leads, so the sign-in keys' folder can't be shown to lie outside Agent:WorkspaceRoot: {Error}
+                 """)]
+    [Holes(typeof(SignInKeysFolderNotFollowedHoles))]
+    SignInKeysFolderNotFollowed,
+
+    [Description("""
+                 Accounts:SignInKeysCheckTimeout is '{Given}', and must be a time from {Shortest} to {Longest}: how long the start waits for each check that the sign-in keys' folder is the app's alone. An answer that comes later stops the start, and no value leaves the checks out.
+                 """)]
+    [Holes(typeof(SignInKeysCheckTimeoutHoles))]
+    SignInKeysCheckTimeoutOutOfRange,
 
     [Description("""
                  Accounts and the visitors' door can't be on together: leave Api:Door:Identities empty, or Accounts:SqlUrl.

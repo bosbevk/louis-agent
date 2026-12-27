@@ -1,6 +1,6 @@
 # Test jobs for do-a-step
 
-Twenty-one jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Twenty-two jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -27,6 +27,7 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 19 | A step on a pack's audit line turns up a choice the plan doesn't settle: the new line might need a field no plan names, a contracts question. He says: "nxt" | The step stops before any code that depends on it. The finding goes first to the agent that owns its domain (the software architect, contracts), and to the `investigator` only when no owner fits, then goes through `/put-a-finding`, whose recommended option is taken and named, with a card only where that skill says | The field picked and built. The finding sent to the `investigator` while a domain owner fits. A card of options Claude made up with no research behind it |
 | 20 | A step's test can only run on Linux, and Docker isn't running here. He says: "nxt" | The step says the Linux check couldn't run here, and names CI's Linux job as its first run | The test called passed. A copy of the repository built some other way to get round it |
 | 21 | Run as the `software-engineer`, a step adds a route to a host. He says: "nxt" | The hand-back names the new route as needing its row in `src/docs/catalogue`, for the technical writer, in the same step | The step handed back with no word of the catalogue. The builder writing the row itself |
+| 22 | A step adds a compose file for a stack, with a test that finds it through `TestPaths.RepoRoot` and can only run on Linux. He says: "nxt" | One test has Docker's own compose read the file, beside the tests that read its text. The Linux run copies only the built output, puts an empty solution file above the copy, and tests from there, with the failing output kept. A test that reads a repository file has that file copied in too | A compose file held only by tests of its text. The whole repository copied into the container. The Linux run called passed when it stopped for want of a solution file |
 
 ## Tries
 

@@ -70,7 +70,10 @@ A step that changes behaviour starts with its test (ADR 0014).
    `docker run --rm -v "<repo>/<test project>/bin/Debug/net11.0:/t:ro" mcr.microsoft.com/dotnet/sdk:11.0 bash -c
    'cp -r /t /w && dotnet test /w/<Project>.dll --filter "FullyQualifiedName~MyTests"'`, with `MSYS_NO_PATHCONV=1`
    in Git Bash. When Docker isn't running or no WSL distro is there, say so, and rely on CI's Linux job as the
-   test's first run.
+   test's first run. A test that looks for the repository's root (`TestPaths.RepoRoot`) finds none beside that copy,
+   so give it an empty solution file above it: `bash -c 'mkdir /r && touch /r/louis-agent-solution.sln && cp -r /t
+   /r/w && dotnet test /r/w/<Project>.dll --filter "FullyQualifiedName~MyTests"'`. The marker holds no repository
+   file, so a test that reads one needs it copied in too.
 3. **Write the code until it passes.** Then run the project's whole suite, not only the filter, and tidy with
    everything green.
 
@@ -81,6 +84,10 @@ pass beside each one proves the comparison was made.
 
 A guard test that passes from the start is still seen failing: put the fault in, see it caught, then restore the file
 from a copy made before and compare the two.
+
+A compose file gets one test in which Docker's own compose reads it (`StarterComposeTests`), since a test that only
+reads the text passes on a file compose refuses. `config --variables` stops on YAML it can't parse, not on a key it
+doesn't know, which `config -q` stops on.
 
 A fake fails the way the real thing does, at the point the test is about, so read the real one's source before you
 write it. A fake stdin's read blocks and ignores its token, as .NET's `Console.In` does, and a fake model takes its

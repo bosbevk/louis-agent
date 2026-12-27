@@ -13,7 +13,7 @@ public static class StandInDocker
     public static readonly IReadOnlyList<string> ComposeVariables =
     [
         "REPOSITORIES_PATH", "LLM_PROFILE", "API_PORT", "STACK_SECRETS_FOLDER", "SITE_STACK_SECRETS_FOLDER",
-        "SITE_PORT", "FRAMEWORK_PORT"
+        "SITE_PORT", "FRAMEWORK_PORT", "STARTER_STACK_SECRETS_FOLDER", "STARTER_PORT"
     ];
 
     /// <summary>
@@ -50,6 +50,7 @@ public static class StandInDocker
             "$args | Set-Content -LiteralPath (Join-Path $PSScriptRoot 'docker-args.txt')",
             "$folders = \"$env:STACK_SECRETS_FOLDER|$env:SITE_STACK_SECRETS_FOLDER\"",
             "$folders | Set-Content (Join-Path $PSScriptRoot 'docker-env.txt')",
+            "\"$env:STARTER_STACK_SECRETS_FOLDER\" | Set-Content (Join-Path $PSScriptRoot 'docker-starter.txt')",
             "\"$env:REPOSITORIES_PATH\" | Set-Content (Join-Path $PSScriptRoot 'docker-repositories.txt')",
             "'compose says hello'",
             $"exit {exitCode}"

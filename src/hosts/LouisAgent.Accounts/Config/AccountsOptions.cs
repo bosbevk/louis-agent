@@ -12,6 +12,7 @@ public sealed class AccountsOptions
 {
     private string? _sqlUrl;
     private string? _copyTakenBefore;
+    private string? _signInKeysDirectory;
 
     /// <summary>The section the settings are read from.</summary>
     public const string Section = "Accounts";
@@ -33,6 +34,29 @@ public sealed class AccountsOptions
         set => _copyTakenBefore = SettingText.Given(value);
     }
 
+    /// <summary>
+    /// The folder the keys behind every sign-in are kept in, so a restart signs nobody out and every copy of the
+    /// program reads the same sign-ins. Needed outside Development, and only the app's own user may reach it.
+    /// </summary>
+    public string? SignInKeysDirectory
+    {
+        get => _signInKeysDirectory;
+        set => _signInKeysDirectory = SettingText.Given(value);
+    }
+
+    /// <summary>
+    /// How long the start waits for each check that the keys' folder is the app's alone: 10 seconds, and from 1 second
+    /// to 1 minute. Empty is the default, a later answer stops the start, and no value leaves the checks out.
+    /// </summary>
+    public TimeSpan? SignInKeysCheckTimeout
+    {
+        get => CheckTimeout;
+        set => CheckTimeout = value ?? SignInKeysCheckTime.Default;
+    }
+
+    /// <summary>The same time as the start uses it, always there.</summary>
+    internal TimeSpan CheckTimeout { get; private set; } = SignInKeysCheckTime.Default;
+
     /// <summary>Google's keys.</summary>
     public ProviderKeys Google { get; set; } = new();
 
@@ -45,11 +69,19 @@ public sealed class AccountsOptions
     /// <summary>Whether this instance has accounts at all.</summary>
     public bool Enabled => SqlUrl is not null;
 
-    /// <summary>The settings in the host's <c>Accounts</c> section, defaults kept for what it doesn't set.</summary>
+    /// <summary>
+    /// The settings in the host's <c>Accounts</c> section, defaults kept for what it doesn't set. A time that can't be
+    /// read as one is refused with its range.
+    /// </summary>
     public static AccountsOptions From(IConfiguration configuration)
     {
+        var section = configuration.GetSection(Section);
+        // Asked before the binder, whose own refusal names no range.
+        if (SignInKeysCheckTime.RefusalOf(section[nameof(SignInKeysCheckTimeout)]) is { } refused)
+            throw new InvalidOperationException(refused);
+
         var options = new AccountsOptions();
-        configuration.GetSection(Section).Bind(options);
+        section.Bind(options);
         return options;
     }
 }

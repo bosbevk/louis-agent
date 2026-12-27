@@ -1,4 +1,5 @@
 using System.Net;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Accounts.Config;
 using LouisAgent.Accounts.Mail;
 using LouisAgent.Accounts.Messages.Holes.Store;
@@ -35,7 +36,7 @@ public class AccountsStartupTests
     public async Task WithNoDatabase_TheHostRuns_AndHasNoAccountRoute()
     {
         var app = Build(new AccountsOptions());
-        app.UseLouisAgentAccounts();
+        app.UseLouisAgentAccounts(ChildAccount.Host);
         app.MapLouisAgentAccounts();
         await app.StartAsync();
 

@@ -35,10 +35,13 @@ which references no engine, and the API, whose stages it runs in. It does what t
 place:
 
 ```csharp
-services.AddAccounts(options);   // while AddLouisAgent runs: Identity, the product, the cookie, the database
-app.UseLouisAgentAccounts();     // the who-you-are stage: migrate, then the product, who the cookie says, what they may do
-app.MapLouisAgentAccounts();     // the routes stage: /account/*, Identity's routes and ours
+services.AddAccounts(options);       // while AddLouisAgent runs: Identity, the product, the cookie, its keys, the database
+app.UseLouisAgentAccounts(runner);   // the who-you-are stage: check the keys' folder, migrate, then the product, who the cookie says, what they may do
+app.MapLouisAgentAccounts();         // the routes stage: /account/*, Identity's routes and ours
 ```
+
+The `runner` is the user that whatever the agent starts runs as, `Agent:Scripts:RunAs`. The part takes it from the
+agent's own settings, and the accounts need it for one question about the sign-in keys (part 3).
 
 The who-you-are stage runs before the API's key stage, whatever order the program names the parts in, so the key
 check reads the person the cookie names. Without `Accounts:SqlUrl`, each quietly does nothing: one warning, no
@@ -87,7 +90,52 @@ and ends the sign-ins made before a password was changed.
 One thing follows for whoever runs a host. The note holds the product's id, so when a product gets another id, the
 people signed in there have to sign in again.
 
+**The keys behind it.** ASP.NET Core protects the cookie with keys it makes itself, and a new one takes over every 90
+days. A host reads a cookie only when it has the key the cookie was made with. So the keys have to outlast the
+program, and every copy of the program has to read the same ones. `Accounts:SignInKeysDirectory` names the folder they
+are kept in (`Config/SignInKeys`). With it, a restart signs nobody out, and somebody who signed in at one copy is signed
+in at the other. The keys also belong to the program by its name, not by the folder it runs from, so a program that
+moved still reads them.
+
+Think of that folder as the key to the front door: only the app itself may reach it. The start makes it when it isn't
+there, on Linux with mode 700, which means its owner reads it, writes in it and goes into it, and nobody else. Then
+`Config/SignInKeysGuard` asks about the user that whatever the agent starts runs as
+([ADR 0141](../adr/0141-one-process-owns-the-skills.md)). It runs three small checks as that user: can it read the
+folder, write in it, go into it? The host starts only when each check answers no. A check that fails counts as a yes,
+and so does one that answers too late. `Accounts:SignInKeysCheckTimeout` says how long each may take: ten seconds, and
+anything from one second to a minute for a machine that needs less or more. No value leaves the checks out. Zero, a
+time below zero, one over a minute and a word such as `infinite` each stop the start, with the range in the error, and
+an empty one is the ten seconds.
+
+When `Agent:Scripts:RunAs` is empty there is no other user to ask about, so nothing is asked. What the agent starts then
+runs as the app itself, and nothing keeps the keys from it. Outside Development the log says so in one warning, which
+names that setting.
+
+The agent's own file tools run inside the app, so a user of its own doesn't hold them off. They keep to the workspace
+instead, and so the keys may not lie in it. `SignInKeysWorkspaceGuard`, in `LouisAgent.Accounts.Hosting`, follows every
+link on the way to both folders, and stops the start when the keys' folder is the workspace or lies inside it. It also
+stops when no workspace is named or a path can't be followed, since then nobody can tell. It is the same check that
+keeps the audit record out of the workspace. A program wired by hand, without the part, has to see to this itself.
+
+The start also asks for a key right there, because ASP.NET Core only logs a folder it can't use. So a folder that
+can't be written, or a key in it that can't be read, stops the host with an error that names the folder. All of this
+comes before the database is touched.
+
+Without a folder the host refuses to start, since nobody would notice until the next restart signed everyone out. Only
+Development starts without one, and the log says what that means: the keys are wherever ASP.NET Core keeps them for the
+user running the program, if anywhere.
+
+**The keys aren't encrypted where they lie.** Name a folder, and ASP.NET Core writes them there as plain XML, and
+says so with a warning in the log when it makes one. What protects them is where they are and who may read them. In Docker they
+stand in a named volume that only the API mounts, at `/sign-in-keys`, beneath no folder another service or the agent's
+tools share. The image makes that folder root's with mode 700, and the empty volume takes over both. The app runs as
+root, and whatever the agent starts runs as somebody else. Nothing more than that protects them, so the volume, and
+any copy of it, is kept like a password. Encrypting them would take a certificate, which then needs a safe place
+itself.
+
 *Decided in:* [ADR 0147](../adr/0147-one-account-many-tenants-the-host-names-the-product.md).
+*Read on:* [where ASP.NET Core keeps its keys](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/configuration/overview?view=aspnetcore-11.0)
+and [how they can be encrypted at rest](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/implementation/key-encryption-at-rest?view=aspnetcore-11.0).
 
 ### 4. The product and the tenants
 
@@ -324,7 +372,9 @@ accounts in it, since only the host gives the word.
 ```
 src/hosts/LouisAgent.Accounts/
 ├── AccountsStartup.cs   # AddAccounts (and AddLouisAgentAccounts by hand), UseLouisAgentAccounts, MapLouisAgentAccounts
-├── Config/              # AccountsOptions (the settings), AccountCookies (the cookie's rules, and that it works at one product)
+├── Config/              # AccountsOptions (the settings), AccountCookies (the cookie's rules, and that it works at one product),
+│                        # SignInKeys (the folder the keys behind the cookie are kept in), SignInKeysGuard (that it is the app's alone),
+│                        # SignInKeysCheckTime (how long each of its checks may take, and the range)
 ├── Endpoints/           # AccountHandlers (named static methods), AccountRoutes (the map), AccountProblems (a refusal in Identity's shape);
 │                        # Confirmation/ (the link's landing), External/ (ExternalLoginHandlers: the challenge, the callback, the second step's code, unlink, a first password; SignInPage; LocalPath),
 │                        # Passkeys/ (the options, add, list, remove, sign in), Tenants/ (TenantHandlers: a person's own tenants, and the choice)
@@ -354,25 +404,32 @@ meant.
 
 ## Configuration
 
-Accounts run inside a demo's API program, with its people and tenants in SQL Server.
+Accounts run inside a demo's API program, with its people and tenants in SQL Server and its sign-in keys in a volume of
+its own.
 
-![Where the accounts run: in the API's container, keeping people and tenants in the SQL Server container, and asking an outside provider when its keys are set](diagrams/LouisAgent.Accounts-deployment.svg)
+![Where the accounts run: in the API's container, keeping people and tenants in the SQL Server container and the sign-in keys in a volume only the API mounts, and asking an outside provider when its keys are set](diagrams/LouisAgent.Accounts-deployment.svg)
 
 | Setting | Where it's set | Means |
 |---|---|---|
 | `Accounts:SqlUrl` | the program's user secrets, a secret | The database; unset, no accounts |
 | `Accounts:CopyTakenBefore` | where the host runs, for one upgrade; empty in the program's `appsettings.json` | The word that a copy of the database was taken: the whole name of the newest upgrade it waits for, as the error gives it. Empty, a database that holds accounts isn't upgraded and the host doesn't start |
+| `Accounts:SignInKeysDirectory` | the program's `appsettings.Docker.json`, as `/sign-in-keys`; empty in its `appsettings.json` | The folder the keys behind every sign-in are kept in. Empty, only Development starts, with a warning; a folder the agent's runner can reach, one inside `Agent:WorkspaceRoot`, or one that can't be used, stops the start (part 3) |
+| `Accounts:SignInKeysCheckTimeout` | the program's `appsettings.json`, as `00:00:10` | How long the start waits for each check that the keys' folder is the app's alone, from `00:00:01` to `00:01:00`. A later answer stops the start, as does a value outside the range; empty is ten seconds |
 | `Products` | the program's `appsettings.json` | The products and their addresses; at least one when accounts are on |
 | `Products:{product}:OpenTenant` | the program's `appsettings.json` | The tenant whoever registers there joins, as a member; unset, they join none (the starter's is `site`). Never an operator's product's tenant |
 | `Products:{product}:Tenant` | the program's `appsettings.json` | The tenant an operator's product has of its own (the coding demo's is `operator`) |
-| `MSSQL_SA_PASSWORD` | Puls's `.env.sql` | The PC's SQL Server, read only by `puls-sql` |
+| `Stack:SqlPassword` | the starter's user secrets, a secret | The password of the starter's SQL Server; its `settings.ps1` hands it to that server alone, and writes `Accounts:SqlUrl` for the API with it |
 | `ACCOUNTS_SQL_TEST_URL` | shell, CI | The integration tests' server |
 | `Accounts:{Google,Microsoft,LinkedIn}:ClientId` and `:ClientSecret` | the program's user secrets; in Azure, the vault | A provider's keys; on only with both ([the guide](../guides/register-a-sign-in-provider.md)) |
 
-**On the PC**, the server is `puls-sql`, in the Puls compose: SQL Server Developer edition, on a Docker volume. It's a
-volume because a Windows bind mount makes the non-root server crash at start-up. Its sa password is in
-`config/.env.sql`. The integration tests reach it at `ACCOUNTS_SQL_TEST_URL`, and each fixture makes and drops its own
-database.
+**On the PC**, the starter's stack runs the accounts with all they need: its API, SQL Server Developer edition for the
+people, and MongoDB for their chats. It is in `demos/starter/docker/` and starts through its `up.ps1`. The people are on
+a Docker volume, because a Windows bind mount makes the non-root server crash at start-up. Only the API has a port, on
+`127.0.0.1`; the two databases are reached on the stack's own network. The coding demo's compose file has the keys'
+volume too, ready for when its accounts are turned on.
+
+The integration tests need a server they can reach, which `ACCOUNTS_SQL_TEST_URL` names, and each fixture makes and
+drops its own database there.
 
 ## Tests
 
@@ -401,7 +458,13 @@ other. `NamingATenantTests` names a tenant every way a call can, in a body, a he
 changed one, and only a person's own ever answers. `SignInPerProductTests` holds that a sign-in works at its own
 product and no other, and that the choice stays when the cookie is renewed. `ByInvitationTests` starts a site by
 invitation a second time without its open tenant: the old member still gets in, and an account made afterwards is in
-no tenant.
+no tenant. `SignInKeysTests` starts the host again, and starts two at once, on one folder of keys, and the same browser
+stays signed in. On Linux it also asks, as the runner, whether the folder can be read, written in or gone into. That the
+start refuses a folder the runner reaches is held by `SignInKeysRunnerTests`, in the accounts' own integration tests:
+it asks a real folder as a real other user, through `sudo` where the tests aren't root, as on CI's machines.
+`SignInKeysWorkspaceLinkTests`, beside it, leads the keys and the workspace to each other through links. That the
+volume is mounted in the API and nowhere else is held for both compose files, by `StackChildrenTests` for the coding
+demo and `StarterStackTests` for the starter.
 
 The callback and the second step's code run on `ScriptedProvider`, which writes the external cookie as a provider's
 handler would.
@@ -427,6 +490,9 @@ gives.
 Tenants are not used in full yet. Nothing makes a membership but registering at a product with an open tenant, so
 nobody can invite a person. The two routes to choose a tenant are there and so are the web client's calls to them, but
 no page asks a person which one yet.
+
+The sign-in keys aren't encrypted where they lie, and the start asks about their folder but not about the folders above
+it. A folder that is already there keeps the owner and the mode it has.
 
 A few smaller limits: one Google account links to one account only. Identity's own validation messages, like a
 password that's too short, come in English whatever the site's language. And the cookie's `/account/refresh` route (for bearer tokens) is mapped but unused.

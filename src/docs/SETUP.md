@@ -57,6 +57,25 @@ something other than what you set. Azure reads the sites' secrets from the vault
 each app's yaml, each env line named for the setting it gives (`Llm__Profiles__anthropic__ApiKey`); `deploy.ps1 secrets`
 fills the vault from each site's store ([Deploy the sites](guides/deploy-the-sites.md)).
 
+The starter's stack is the third: its API with accounts on, SQL Server for the people and MongoDB for their chats.
+Its `demos/starter/docker/settings.ps1` writes `secrets.api.env`, `secrets.sql.env` and `secrets.mongo.env`, one for
+each service, into the folder `demos/starter/config/.env` names as `STARTER_SECRETS_FOLDER`. Copy `.env.example`
+beside it to `.env` and name the folder there. Set four secrets in the `louis-agent-starter` store, then write the
+files and start the stack:
+
+```bash
+dotnet user-secrets set "Api:ApiKey" "a key of your own" --id louis-agent-starter
+dotnet user-secrets set "Llm:Profiles:anthropic:ApiKey" "the model's key" --id louis-agent-starter
+dotnet user-secrets set "Stack:SqlPassword" "a password" --id louis-agent-starter
+dotnet user-secrets set "Stack:MongoPassword" "another password" --id louis-agent-starter
+pwsh demos/starter/docker/settings.ps1
+pwsh demos/starter/docker/up.ps1 up -d --build
+```
+
+The API then answers on `http://127.0.0.1:5102`. Each password is 12 to 128 characters of small letters, digits, and
+capitals or `.`, `_`, `~` or `-`, with at least one of each of those three kinds. A database takes its password the
+first time it starts on an empty volume, and keeps that one.
+
 ## Every setting
 
 The settings are in sections, one options class each. The sections a program reads depend on what its composition
@@ -169,6 +188,36 @@ The coding demo's API names a product `coding` and the starter's a product `star
 `127.0.0.1`. Every other program names none unless you add one. What is refused at an unlisted address, and what stops
 the start, is in [the API's doc](projects/LouisAgent.Api.md#configuration).
 
+### The keys behind every sign-in
+
+A sign-in is a cookie, and the host reads it only with the key it was made with. `Accounts:SignInKeysDirectory` names
+the folder those keys are kept in, and it is empty by default. With accounts on, a program outside Development needs a
+folder that only the app's own user can reach, or it doesn't start. Name one that lasts through a restart, such as a
+Docker volume, since the start can't tell that for you. Development alone starts without one, and the log warns you.
+
+Two more things keep the folder away from the agent. When `Agent:Scripts:RunAs` names a user, the start asks that this
+user can't read the folder, write in it or go into it. Outside Development, name a user of its own there, which works
+on Linux; while it is empty the log warns you. And a program that takes the accounts with
+`.Accounts()` doesn't start while the folder is `Agent:WorkspaceRoot` or lies inside it, since the agent's file tools
+work there. It doesn't start either when no workspace is named or a path can't be followed.
+
+The start asks about that user in three checks, one each for reading, writing and going in.
+`Accounts:SignInKeysCheckTimeout` is how long it waits for each one: `00:00:10` by default, from `00:00:01` to
+`00:01:00`. A value outside that stops the start, and the message gives the range. A later answer stops it too, and no
+value switches a check off.
+
+The starter's stack and the coding demo's mount a volume of the API's own at `/sign-in-keys`, and their Docker settings
+name it. How the checks work is in [the accounts' doc](projects/LouisAgent.Accounts.md#3-the-cookie).
+
+**Upgrading a product that has accounts.** Name the folder before the new version starts, or it won't. Its first start
+signs everybody out, and each person signs in again, once. A link already sent to confirm an account or reset a
+password stops working too, so that person asks for a new one.
+
+**Backups.** The keys aren't encrypted where they lie, so keep a copy of the volume as you keep a password. If the keys
+are lost, everybody signs in again and the links already sent stop working. Accounts, passwords and chats are in the
+databases, which the keys don't touch. On the starter's stack, `down -v` deletes the people, their chats, the keys and
+the audit record.
+
 ### Upgrading an accounts database
 
 An accounts database that holds accounts isn't upgraded until you say a copy of it was taken. No older version runs
@@ -181,6 +230,8 @@ First, set up the host:
   both. Your old tenant is what `Accounts:DefaultTenant` said, or `site` if you never set it. That setting is gone.
 - Know what `OpenTenant` opens: whoever registers at the product's address joins that tenant as a member, as every new
   account did under `Accounts:DefaultTenant`.
+- Name [the folder for the sign-in keys](#the-keys-behind-every-sign-in). Outside Development the new version doesn't
+  start without it.
 
 Then upgrade:
 
@@ -217,8 +268,9 @@ ids. To settle it:
 The upgrade makes each account a member of the tenant it had, with its id, password, passkeys and logins as they were.
 [The accounts' doc](projects/LouisAgent.Accounts.md#11-storage) tells how.
 
-After this version everybody signs in again, once. A sign-in belongs to a product's id, so giving a product another id
-signs its people out. `Accounts:CookieDomain` is no longer a setting.
+After this version everybody signs in again, once. Two changes are behind it, and together it is still once: a
+sign-in now belongs to a product's id, and [its keys now stand in the folder you name](#the-keys-behind-every-sign-in).
+Giving a product another id later signs its people out. `Accounts:CookieDomain` is no longer a setting.
 
 After the start, look in the log for a warning that a tenant has members and no product. It matters: those people can
 sign in, but they are in no tenant until theirs gets a product. If they had a web address of their own, name a product
@@ -232,7 +284,7 @@ with that address, and name the tenant there.
 | `McpServers` | Other MCP servers whose tools the agent uses, in a program that says `AddMcpServers()`: under `Servers`, each one's `Address`, `Tools`, `Hash`, `Trusted`, `ReadsLinks` and `Skill`; under `Limits`, how long connecting, listing and a call or a read may take, how often a server is asked, how large a reply may be, and how many of a server's links a chat keeps and for how long. A server with no `Hash` is off until a person has read its tools ([Use a server's tools](guides/use-a-servers-tools.md)) |
 | `Acp` | Rider's ACP server: `MountMappings`, `host-path=container-path` pairs such as `C:\Code=/repositories`, so Rider's paths resolve in a container; `Rider:Endpoint`, `Rider:AutoDiscover` and `Rider:ProjectPath`, for Rider's MCP tools, which it lists in its log; `Limits:AttachmentCharacters` |
 | `AuditMongo` | The MongoDB audit store, read when `Agent:AuditStore` is `mongo`: `Url`, its database's address signing in as the store's own user, a secret given only through the environment (`AuditMongo__Url`), missing or unreadable stopping the start; and `WriterLease`, how long a writer counts as alive after each renewal (30 seconds, from 5 seconds to 10 minutes). A nonzero `Limits:Host:AuditRetentionMonths` beside it stops the start too. The setup a person runs first is in [its doc](projects/LouisAgent.Core.Audit.Mongo.md#6-the-setup-a-person-runs) |
-| `Accounts` | Signing in: `SqlUrl`, the accounts' database, a secret; `CopyTakenBefore`, empty by default, your word that a copy was taken before [an upgrade](#upgrading-an-accounts-database); and each provider's `ClientId` and `ClientSecret` under `Google`, `Microsoft` and `LinkedIn`. A provider with half its keys, or an address that can't be read, stops the start ([Register a sign-in provider](guides/register-a-sign-in-provider.md)). With accounts on, the host also needs a product in [`Products`](#products-the-products-a-host-serves) |
+| `Accounts` | Signing in: `SqlUrl`, the accounts' database, a secret; `CopyTakenBefore`, empty by default, your word that a copy was taken before [an upgrade](#upgrading-an-accounts-database); `SignInKeysDirectory`, empty by default, [the folder the sign-in keys are kept in](#the-keys-behind-every-sign-in); `SignInKeysCheckTimeout`, how long each of the three checks of that folder may take, `00:00:10` by default, from `00:00:01` to `00:01:00`, anything else stopping the start with the range in the message; and each provider's `ClientId` and `ClientSecret` under `Google`, `Microsoft` and `LinkedIn`. A provider with half its keys, or an address that can't be read, stops the start ([Register a sign-in provider](guides/register-a-sign-in-provider.md)). With accounts on, the host also needs a product in [`Products`](#products-the-products-a-host-serves) |
 | `Evals` | The evals: `DataFolder`, where their runs are kept, `JudgeProfile`, `JudgeModel` and `JudgeThinking`, the profile, model and effort every run is judged on (Anthropic's, Sonnet 5.5, thinking high), and `TurnTime`, how long the agent may take over one turn ([Run an eval](guides/run-an-eval.md)) |
 | `Now` | The `/now` page's `GitHubToken`, optional and read-only: the calls that list the repository's commits count against its own limit rather than the 60 an hour GitHub allows an address ([its doc](projects/LouisAgent.SiteNow.md#configuration)) |
 | `Site` | A site's own `DataFolder`, where its host keeps what an admin saved, such as the CV |

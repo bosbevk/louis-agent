@@ -51,6 +51,7 @@ nothing else in `src/` references it.
 | Example | What it is, and what it shows | Where it lives |
 | --- | --- | --- |
 | The smallest site | A site and its API program with nothing but what a site must hold, made with `dotnet new louis-site` | `demos/starter/` |
+| The starter's stack | The starter's API with accounts on, run in Docker on your own PC with SQL Server and MongoDB | `demos/starter/docker/` |
 | The sample agent | The smallest agent as one package with one `Add` method | `src/tests/packages/LouisAgent.Agents.Sample` |
 
 ---

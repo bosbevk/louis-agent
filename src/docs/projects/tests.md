@@ -92,6 +92,9 @@ And it has `Outside`, which is how an integration test asks for the outside worl
 your own machine, but fails it where `INTEGRATION_REQUIRED` is set, which is CI. `Stack` always skips a missing
 stack's address.
 
+A folder that every host of one run shares, such as the sign-in keys', comes from `RunFolder`, under `Folders/`. No
+single fixture is the last to use it, so it is deleted as the run's process ends.
+
 Some tests read the repository itself, such as the size rule for every `CLAUDE.md` or the check that each image has
 no ignore file of its own. They walk it with `RepositoryWalk`, under `Repository/`. A plain walk from the root would
 also read every worktree Claude Code makes under `.claude/worktrees/`, each a whole second copy of the repository with
@@ -277,9 +280,10 @@ way `dotnet new louis-site` does.
 The stacks' PowerShell scripts are tested by running them with `pwsh`, which is why they are integration tests.
 `LouisAgent.Site.IntegrationTests`, in `src/tests/site/`, runs the shared module `src/tools/StackSecrets/` and the
 sites' `settings.ps1` and `up.ps1`, and `LouisAgent.Coding.Catalog.IntegrationTests`, in the demo's `tests/`, runs
-the coding stack's two. Each test works on a copy of the scripts in a temporary folder, with a fake user-secrets store
-in a temporary home and a stand-in `docker` first on the `PATH` that writes down what it was handed, so no real store,
-container or repository is touched. `StackClone`, in `LouisAgent.Testing`, builds that copy for both. It also tells each
+the coding stack's two. `LouisAgent.Starter.IntegrationTests` runs the starter's two, and has Docker's own compose read
+the starter's file, which starts nothing. Each script test works on a copy of the scripts in a temporary folder, with
+a fake user-secrets store in a temporary home and a stand-in `docker` first on the `PATH` that writes down what it was handed, so no real store,
+container or repository is touched. `StackClone`, in `LouisAgent.Testing`, builds that copy for each. It also tells each
 run that Azure's command line keeps its sign-in in the temporary home, so even a real `az` that a script reached would
 not be signed in as you. One test reads this repository itself, and only reads it: `TrackedFilesTests` runs the shared
 module's own name check over every file git tracks here, so a file named like a secret, or code whose name only looks

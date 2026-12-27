@@ -24,6 +24,16 @@ public enum AccountLogMessage
     [Description("Accounts:SqlUrl isn't set: this instance has no accounts and no sign-in, and no /account route.")]
     NoAccounts,
 
+    [Description("""
+                 Accounts:SignInKeysDirectory names no folder, which only Development allows: the keys behind every sign-in are kept wherever ASP.NET Core keeps them for the user running this, if anywhere, so a restart may sign everyone out, and another copy of the program may not know this one's sign-ins.
+                 """)]
+    SignInKeysFolderNotNamed,
+
+    [Description("""
+                 Agent:Scripts:RunAs names no user, so whatever the agent starts runs as the app itself, and nothing keeps the sign-in keys from it. Name a user of its own there, which works on Linux, and start again.
+                 """)]
+    SignInKeysWithoutRunner,
+
     [Description("The accounts database is up to date: {Applied} migration(s) applied.")]
     [Holes(typeof(MigratedHoles))]
     Migrated,
