@@ -134,10 +134,12 @@ what it does to the world, since the engine refuses a tool that doesn't. The six
 `VerifyFixCommit` only reads git, and it is read-only because each read first lists the programs the repository's
 configuration names, its filters and diff drivers, and passes each one empty, turns off the file monitor and the
 optional lock that would fire the index's hook, and leaves submodules' own files unread, with the framework's
-`GitReads`, as the git pack and the API do. That matters here more than anywhere: the coding agent whose commit is
-checked can write that configuration with its build, and a file monitor it planted could hide a change from the clean
-tree's check. When those programs can't be listed, the read doesn't run, and the check fails saying so. The two other checks run the service's own code, the replay
-and the test run, so they count as destructive and open-world, as any tool that runs code the workspace chooses does.
+`GitReads` and `GitSettings`, as the git pack and the API do. That matters here more than anywhere: the coding agent
+whose commit is checked can write that configuration with its build, and a file monitor it planted could hide a change
+from the clean tree's check. When those programs can't be listed, the read doesn't run, and the check fails saying so.
+The same goes while a setting has git read a secret file, and then the run back to main stops too. The two other checks
+run the service's own code, the replay and the test run, so they count as destructive and open-world, as any tool that
+runs code the workspace chooses does.
 Both stop when the run does, so Ctrl+C doesn't wait for a test run to end. When a check leaves a program that may still
 be running, its answer and the comms log say so, in place of the line it would have picked. The fix, which has
 the coding agent change and commit the code over the network, is destructive and open-world too. The escalation and

@@ -97,7 +97,7 @@ with no optional lock (a status never rewrites the index, so no `post-index-chan
 `log.showSignature` off, and with every driver program blanked. Attributes come from four places,
 `.git/info/attributes`, a `.gitattributes`, the file `core.attributesFile` names and the system's, but an attribute
 only names a driver: the program always comes from configuration, under exactly five key families, `filter.*.clean`,
-`filter.*.smudge`, `filter.*.process`, `diff.*.textconv` and `diff.*.command` (`GitReads.DriverProgramKeys`, in
+`filter.*.smudge`, `filter.*.process`, `diff.*.textconv` and `diff.*.command` (`GitSettings.ProgramKeys`, in
 `LouisAgent.Abstractions`, which the API's own git reads ask too).
 Before each read, git lists every one of them that is set, and each is passed empty through `--config-env`, which git
 splits at its last `=`, so a driver whose name holds one has nothing to run either, whatever source names it, while
@@ -109,6 +109,20 @@ files, and a submodule that moved still shows by its commits. So the reads are r
 closed-world, a new read goes through `Read` and never `Run`, and `GitReadsRunNoCodeTests` plants all five families
 in each of four attribute sources, one of them named with an `=`, with the monitor, the external diff and a
 submodule's own drivers, on real git, and holds that each read gives its usual answer and runs none of them.
+
+The git reads leave a secret file's content alone too, as the file tools do. A diff or a blame of one by name is
+refused. A diff that takes one in, a whole workspace's or a folder's, lists it and says its changes aren't shown
+(`SecretDiffs`, in `LouisAgent.Abstractions`). The reads shaped like a diff pass `--no-color`, `--src-prefix=a/` and
+`--dst-prefix=b/`. A diff goes through `GitRunner.ReadPatch`, which filters git's output before anything else is done to
+it. An answer is cut at 12,000 characters, with a line that says how much was left out, and a diff that failed gives
+git's exit code and reason (`GitAnswer`).
+
+Some settings of git's name a file git reads for itself. So before every command, a write too, git lists those settings,
+and while one names a secret file the tools run no git and say which setting it is (`GitSettings`, in
+`LouisAgent.Abstractions`). A setting that names an ordinary file works as always.
+
+`ShowCommit` shows a commit and the names of its files. It takes a commit, a branch or a tag; a search by message is
+written `HEAD^{/text}`.
 
 The .NET and shell packs start processes, and a process can do more than its description says: a build or a test runs
 the project's own code, a restore reaches package feeds, and a script can do anything its interpreter can. So every

@@ -57,7 +57,8 @@ internal sealed class GitChangesHandlers(GitRunner git)
         // git diff --no-index exits 1 when the files differ, which is the expected case here.
         if (diff.ExitCode != 0 && !(untracked && diff.ExitCode == 1)) return GitError(diff);
 
-        var (text, truncated) = git.Cut(diff.Output);
+        // The path may be a folder or a pattern that takes a secret file in, so the diff is filtered as any other.
+        var (text, truncated) = git.SafeDiff(diff.Output);
         var reply = new DiffReply(path, staged == true, untracked, text, truncated);
         return TypedResults.Json(reply, WorkspaceJson.Web);
     }
@@ -91,12 +92,12 @@ internal sealed class GitChangesHandlers(GitRunner git)
     {
         // Untracked files have no history, so they are shown as entirely added.
         if (untracked)
-            return git.ReadAsync(engine, ["diff", .. GitReads.NoDiffPrograms, "--no-index", "--", "/dev/null", path],
+            return git.ReadAsync(engine, ["diff", .. GitReads.DiffOptions, "--no-index", "--", "/dev/null", path],
                 cancellationToken);
         if (staged)
-            return git.ReadAsync(engine, ["diff", .. GitReads.NoDiffPrograms, "--cached", "-M", "--", path],
+            return git.ReadAsync(engine, ["diff", .. GitReads.DiffOptions, "--cached", "-M", "--", path],
                 cancellationToken);
-        return git.ReadAsync(engine, ["diff", .. GitReads.NoDiffPrograms, "-M", "--", path], cancellationToken);
+        return git.ReadAsync(engine, ["diff", .. GitReads.DiffOptions, "-M", "--", path], cancellationToken);
     }
 
     /// <summary>Checks the paths, runs the change on them, and answers with the status after it.</summary>

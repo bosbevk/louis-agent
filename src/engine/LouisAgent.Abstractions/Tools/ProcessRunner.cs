@@ -164,7 +164,8 @@ public static class ProcessRunner
                 TreeEnd.Stopped => new Result(-1, output.Text, TimedOut: true) { Error = error.Text },
                 _ => new Result(-1, "", TimedOut: false)
                 {
-                    Error = SayNotStopped(start.FileName, $"{output.Text}{error.Text}"),
+                    // The error quotes the program's own error output.
+                    Error = SayNotStopped(start.FileName, error.Text),
                     MayStillRun = true
                 }
             };

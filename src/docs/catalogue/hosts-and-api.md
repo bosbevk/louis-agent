@@ -149,7 +149,8 @@ parent's, and `approval_request`, `approvals_written_over`, `skill_drafted` and 
 ### The workspace and git
 
 These serve a web app that shows the agent's workspace. They use the same boundary and secret-file list as the tools,
-and they expose part of git, not every command: nothing here pushes, pulls or rebases.
+so a diff lists a secret file and doesn't show what's in it. They expose part of git, not every command: nothing here
+pushes, pulls or rebases.
 
 | Route | Access | What it does |
 |---|---|---|

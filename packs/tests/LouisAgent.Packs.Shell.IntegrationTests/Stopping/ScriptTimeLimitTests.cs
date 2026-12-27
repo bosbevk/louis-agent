@@ -103,18 +103,21 @@ public class ScriptTimeLimitTests
         Assert.That((result.MayStillRun, result.TimedOut), Is.EqualTo((true, false)), result.Output);
     }
 
-    /// <summary>Read apart, such a run says so as its error, and never as something the program printed.</summary>
+    /// <summary>
+    /// Read apart, such a run says so as its error, and quotes the program's own error there.
+    /// </summary>
     [Test]
     public async Task AProgramOutOfReach_ReadApart_IsSaidOnTheError()
     {
         RequireSetsid();
-        string[] script = ["-c", $"setsid bash -c '{TickFile.BashLoop(Outlives)}' & echo printed"];
+        string[] script = ["-c", $"setsid bash -c '{TickFile.BashLoop(Outlives)}' & echo printed; echo warned >&2"];
         var start = ProcessRunner.CreateStartInfo(BashRunner.FindBash(null)!, script, _root, ChildAccount.Host);
 
         var result = await ProcessRunner.RunApartAsync(start, TimeSpan.FromSeconds(Limit));
 
         Assert.That((result.MayStillRun, result.TimedOut, result.Output), Is.EqualTo((true, false, "")));
-        Assert.That(result.Error, Does.Contain("It may still be running").And.Contain("printed"));
+        Assert.That(result.Error,
+            Does.Contain("It may still be running").And.EndWith("The end of what it printed: warned"));
     }
 
     /// <summary>Skips the test where no program can take a session of its own, as none can on Windows.</summary>

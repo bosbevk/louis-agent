@@ -52,7 +52,7 @@ internal sealed class GitBranchesHandlers(GitRunner git)
             cancellationToken);
         if (log.ExitCode != 0) return GitError(log);
         // Three dots: what the branch changed since it split off, which is what merging it would bring in.
-        var patch = await git.ReadAsync(engine, ["diff", .. GitReads.NoDiffPrograms, "-M", $"HEAD...{reference}"],
+        var patch = await git.ReadAsync(engine, ["diff", .. GitReads.DiffOptions, "-M", $"HEAD...{reference}"],
             cancellationToken);
         if (patch.ExitCode != 0) return GitError(patch);
 
@@ -139,7 +139,7 @@ internal sealed class GitBranchesHandlers(GitRunner git)
         GitResult merge)
     {
         var unmerged = await git.ReadAsync(engine,
-            ["diff", .. GitReads.NoDiffPrograms, "--name-only", "--diff-filter=U"]);
+            ["diff", .. GitReads.DiffOptions, "--name-only", "--diff-filter=U"]);
         var conflicts = unmerged.Output
             .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         await git.RunAsync(engine, ["merge", "--abort"]);

@@ -48,7 +48,7 @@ public sealed class GitHistoryTools(GitRunner git)
         string commitRef)
     {
         return Refused(nameof(commitRef), commitRef) ??
-               git.Read(["show", "--stat", .. NoDrivers, EndOfOptions, commitRef]);
+               git.Read(["show", "--stat", .. GitReads.DiffOptions, EndOfOptions, GitReads.CommitOf(commitRef)]);
     }
 
     /// <summary>The branch, the remotes and the status together, for a quick look.</summary>
@@ -111,7 +111,10 @@ public sealed class GitHistoryTools(GitRunner git)
     {
         string most = Math.Clamp(count, 1, MostCommits).ToString(CultureInfo.InvariantCulture);
         return git.Read(
-            ["log", "--follow", .. NoDrivers, "-n", most, "--date=short", HistoryFormat, "--", relativePath],
+            [
+                "log", "--follow", .. GitReads.DiffOptions, "-n", most, "--date=short", HistoryFormat, "--",
+                relativePath
+            ],
             GitToolMessage.GitNoCommits);
     }
 

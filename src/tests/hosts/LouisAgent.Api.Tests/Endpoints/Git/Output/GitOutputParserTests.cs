@@ -63,6 +63,13 @@ public class GitOutputParserTests
         Assert.That(commits[1].Parents, Is.Empty);
     }
 
+    /// <summary>What stands for a hidden file's content is true of a secret and of a name that can't be read.</summary>
+    [TestCase("diff --git a/.env b/.env")]
+    [TestCase("diff --git a/one.txt b/two.txt")]
+    public void Scrub_SaysWhyAFileIsHidden(string first) =>
+        Assert.That(GitOutputParser.Scrub($"{first}\n+SECRET=1\n"),
+            Is.EqualTo($"{first}\nBinary files differ (not shown: a secret file, or a name that can't be read)\n"));
+
     /// <summary>A secret file stays listed in the diff, but none of its content does.</summary>
     [Test]
     public void Scrub_KeepsASecretFilesLine_ButNotItsContent()
