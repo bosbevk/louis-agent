@@ -2,18 +2,24 @@ using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Controls.Rows;
 
-/// <summary>A whole row as one button, with an optional second line and space at the end for a figure.</summary>
+/// <summary>
+/// A whole row as one button, with an optional second line and something at its end. A screen reader hears all three
+/// as its name.
+/// </summary>
 public partial class RowButton
 {
     /// <summary>The row's first line.</summary>
     [Parameter, EditorRequired]
     public string Heading { get; set; } = "";
 
-    /// <summary>What stands under the heading and is read with it.</summary>
+    /// <summary>What stands under the heading.</summary>
     [Parameter]
     public string? SecondLine { get; set; }
 
-    /// <summary>What stands at the end of the row, such as a count.</summary>
+    /// <summary>
+    /// What stands at the end of the row, such as a count or an arrow. It is read as part of the button's name, so an
+    /// arrow that only decorates takes aria-hidden.
+    /// </summary>
     [Parameter]
     public RenderFragment? End { get; set; }
 
@@ -28,9 +34,6 @@ public partial class RowButton
     /// <summary>What pressing the row does.</summary>
     [Parameter]
     public EventCallback OnClick { get; set; }
-
-    /// <summary>The two lines together, in reading order.</summary>
-    private string Label => string.IsNullOrEmpty(SecondLine) ? Heading : $"{Heading} {SecondLine}";
 
     /// <summary>A press that arrives while the row is disabled does nothing.</summary>
     private Task PressAsync() => Disabled ? Task.CompletedTask : OnClick.InvokeAsync();

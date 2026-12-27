@@ -2,6 +2,7 @@
 @use "web/tools/surface";
 
 .row-link {
+    min-height: 24px;
     @include list-row.row();
 
     &-body { display: flex; flex-direction: column; }

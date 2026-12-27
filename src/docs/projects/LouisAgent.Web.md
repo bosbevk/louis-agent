@@ -1574,17 +1574,19 @@ The rest follow the same idea, a shape a page repeats drawn once. Words in runni
 a piece of a line or a block named by its part so a test finds what it holds, with no look of their own. A link
 is `Links/`'s `PlainLink`, `ChipLink`, `Breadcrumbs` or `TurnLinks`, and a button that stays on the page is
 `Actions/Buttons/`'s `PressButton`, drawn by the same `ButtonKind` as `LinkButton`, both asking `ButtonKinds` for
-its classes. In `Rows/`, `RowLink` makes the whole row a link and `RowButton` makes it a button. They share their
-look. A screen reader reads the button's heading and its optional second line together. A page can put a figure at
-the end, name the row with `Part`, and disable it. A press calls `OnClick` once while the button is enabled.
-The same folder holds `SignedRow` and `ToneText`, words in the colour of what they mean, a status a screen reader
-reads out when asked. A check that met or missed is `Checks/`'s `CheckLine`, its tick in the framework's green
-(`--web-ok`) and its cross in the red (`--bs-danger`), never Bootstrap's success, which is a visitor's messages. A
-choice of a few is `Switches/`'s `ChoicePills` or `LinkSwitch`, and a field takes any values (`ChoiceField`), an
-enum's members by default. A workspace tool draws with `Workspace/` (`SplitView`, `FileView`, `CodeView`,
-`DiffLines`) and `Explorer/` (a tree of folders and files, a side pane). Counts over days are `Charts/`'s
-`TrendBars`, and what has been used against a limit is its `UseMeter`, words over a thin bar a screen reader reads
-as a meter.
+its classes. In `Rows/`, `RowLink` makes the whole row a link and `RowButton` makes it a button, and the two share one
+look. A button row has its heading, a second line if you give it one, and whatever you put at its end, such as a count
+or an arrow. A screen reader reads all of it as the button's name, so an arrow that is only decoration should hide
+itself with `aria-hidden`. A long name wraps, breaking a word if it has to, and the end keeps its place, taking half
+the row at the most. The row is at least 52 px high, and a press calls `OnClick` once. A disabled row does nothing and
+is written in the theme's quiet words rather than faded, so a row that waits can still say why. The same folder holds
+`SignedRow` and `ToneText`, words in the colour of what they mean, a status a screen reader reads out when asked. A
+check that met or missed is `Checks/`'s `CheckLine`, its tick in the framework's green (`--web-ok`) and its cross in
+the red (`--bs-danger`), never Bootstrap's success, which is a visitor's messages. A choice of a few is `Switches/`'s
+`ChoicePills` or `LinkSwitch`, and a field takes any values (`ChoiceField`), an enum's members by default. A
+workspace tool draws with `Workspace/` (`SplitView`, `FileView`, `CodeView`, `DiffLines`) and `Explorer/` (a tree of
+folders and files, a side pane). Counts over days are `Charts/`'s `TrendBars`, and what has been used against a limit
+is its `UseMeter`, words over a thin bar a screen reader reads as a meter.
 
 A business's website is drawn from them too, which is what the showroom's mock kit became: `BrandBar`, a brand's
 mark, name and tagline with what follows it; `MenuButtons`, a row of pages as buttons; `FactList`; `PhotoHero`;
