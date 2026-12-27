@@ -199,11 +199,11 @@ conversations beside its agent, graded by facts in code and a judge, and replaye
 agents, has its service, its pack, its identity and one recorded run on the site (F106.3.1, F106.3.2, F106.3.4).
 
 Every site is built on the framework's web: an admin its areas plug into, accounts a site opts into, and three themes,
-glass, flat and After hours (F59, F61, F144, F185). Two sites run in Azure, deployed from GitHub on every merge:
-louis-agent.dev, which sells AI work for a business with Orbi in its corner, and framework.louis-agent.dev, which
-shows the framework (F109, F164, [ADR 0112](src/docs/adr/0112-the-site-sells-first.md)). Both have a `/now` page
-that shows what is being built and what just landed, read from this repository on GitHub (F172). It is the project's
-public work log. What was finished up to December 2026 is in the [old work log](src/docs/work-log.md).
+glass, flat and After hours (F59, F61, F144, F185). Two sites run in Azure, deployed from GitHub on every merge
+except one that changes only `.claude`: louis-agent.dev, which sells AI work for a business with Orbi in its corner,
+and framework.louis-agent.dev, which shows the framework (F109, F164,
+[ADR 0112](src/docs/adr/0112-the-site-sells-first.md)). Both have a `/now` page that shows what is being built and what
+just landed, read from this repository on GitHub (F172). It is the project's public work log. What was finished up to December 2026 is in the [old work log](src/docs/work-log.md).
 
 | What | Result | Measured |
 |---|---|---|

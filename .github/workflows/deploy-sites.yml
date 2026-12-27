@@ -1,13 +1,20 @@
 # Deploys the framework's two sites to Azure (F109.5, F109.2, F164.3): the same `deploy.ps1 release` Louis runs on his
 # PC, from GitHub, so a merge reaches louis-agent.dev and framework.louis-agent.dev without anyone's machine. By itself
-# on the merge (the push to main; CI ran on the pull request, FX93), and any time from the Actions tab's "Run workflow"
-# button. Puls is not deployed since FX122. The how-to, Louis's one-time Azure setup and the roll-back are in
-# src/docs/guides/deploy-the-sites.md, "Every merge releases both sites"; the why in ADR 0097.
+# on the merge (the push to main; CI ran on the pull request, FX93), unless the merge changed only .claude/, and any
+# time from the Actions tab's "Run workflow" button. Puls is not deployed since FX122. The how-to, Louis's one-time
+# Azure setup and the roll-back are in src/docs/guides/deploy-the-sites.md, "Every merge releases both sites"; the why
+# in ADR 0097.
 name: Deploy the apps
 
 on:
   push:
     branches: [ main ]
+    # No release when every changed file is under .claude/, which no image holds (.dockerignore). The docs are in the
+    # images, where the guide answers from them, so a change to them releases. For a push, GitHub compares main before
+    # it with main after it, so a merge commit counts all it brought in:
+    # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#git-diff-comparisons
+    # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushpull_requestpull_request_targetpathspaths-ignore
+    paths-ignore: [ '.claude/**' ]
   workflow_dispatch:
 
 # OpenID Connect: GitHub signs a short-lived token for this run, Azure trusts it for this repo's main branch only and
@@ -41,7 +48,7 @@ jobs:
             exit 1
           fi
 
-      # The commit CI passed, not whatever main holds by now; the button deploys main as it is.
+      # The commit that was pushed, not whatever main holds by now; the button deploys main as it is.
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}

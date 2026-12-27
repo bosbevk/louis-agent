@@ -9,8 +9,8 @@
           "text": "One script releases louis-agent.dev and framework.louis-agent.dev to Azure Container Apps." }
       ] },
       { "cards": [
-        { "id": "merge", "icon": "branch", "title": "Every merge releases",
-          "text": "A workflow signs in without a password and releases both sites, louis-agent.dev first." },
+        { "id": "merge", "icon": "branch", "title": "A merge releases",
+          "text": "Both sites, louis-agent.dev first, with no password; not when only .claude changed." },
         { "id": "pc", "icon": "terminal", "title": "From the PC",
           "text": "The same verbs after az login, from src\\site: release, build, update and logs." },
         { "id": "secrets", "icon": "file", "title": "An app's secrets",
@@ -18,7 +18,7 @@
       ] },
       { "cards": [
         { "id": "first", "icon": "checks", "title": "The first time",
-          "text": "Fill the app's secrets file and put it in the vault; the next merge creates the app." },
+          "text": "Fill the app's secrets file and put it in the vault; the next release creates the app." },
         { "id": "domain", "icon": "browser", "title": "A domain",
           "text": "The records Cloudflare needs, DNS-only, then a managed certificate." },
         { "id": "rebuild", "icon": "code", "title": "From nothing",

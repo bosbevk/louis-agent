@@ -14,8 +14,8 @@ first.
    `git config user.name` and `git config user.email`. A fresh clone says `Claude <noreply@anthropic.com>`, and
    every cloud thread starts from one. *The commit* has the two lines that set it.
 3. **A merge to `main` is a release.** The deploy starts by itself on the merge and releases both sites,
-   louis-agent.dev and framework.louis-agent.dev, and *Publish packages* starts on it too and publishes every package
-   the merge changed, and what is built on it, to the feed.
+   louis-agent.dev and framework.louis-agent.dev, unless the merge changed only files under `.claude`. *Publish
+   packages* starts on every merge and publishes every package the merge changed, and what is built on it, to the feed.
 4. **Before a pull request, `main` is merged in and the full suite of unit tests passes.** Louis, 2026-11-13:
    "before doing a PR main must be merged and full suite unit tests passes".
 5. **Never rebase a branch that is on the remote.** It rewrites pushed history, and Louis may have pushed to the
@@ -104,7 +104,7 @@ template, `.github/pull_request_template.md`, holds the same sections.
 CI runs on every push to a pull request, on Ubuntu: the build, the formatting of the C# files the commits touched, the
 unit tests, then the integration tests. Last it asks that each item named in the commits' scopes or the title has a row
 in `public-work.json`, which `/now` reads; a missing one is added on the branch. A push to a branch with no pull request
-runs nothing, and a merge to `main` runs no CI, only the deploy and *Publish packages*. `main`'s ruleset "main:
+runs nothing, and a merge to `main` runs no CI, only the deploy, if any, and *Publish packages*. `main`'s ruleset "main:
 build-and-test is green" requires `build-and-test` on every pull request. A red check is what its command shows locally.
 
 ## The merge, and after
@@ -141,8 +141,8 @@ build-and-test is green" requires `build-and-test` on every pull request. A red 
   files and the pictures in a `diagrams/` folder; a file under `prompts/` is not a doc, since the model reads it.
   `git diff --name-only origin/main...HEAD` shows which kind a branch is. A line in `louis-agent-solution.sln` that only lists docs, such as a skill's files, counts as docs for who reviews it,
   and the merge still waits for green checks, since CI builds that file (Louis's pick, 2026-11-29).
-- **The deploy follows the merge at once.** Wait for it to land. Where the change is one a visitor sees, look at
-  the live page with `/check-a-page`.
+- **The deploy follows the merge at once**, but a merge of only `.claude` files starts none. Wait for it to land.
+  Where the change is one a visitor sees, look at the live page with `/check-a-page`.
 - **A merge starts the packages' release by itself, and the session watches it to its end.** The rule is below.
 - **Then the next branch starts**, from `origin/main` after a fetch.
 

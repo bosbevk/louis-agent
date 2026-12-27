@@ -32,7 +32,7 @@ Application Insights.
 Everything the two apps stand on is described in one Bicep file, `src/site/deploy/azure/main.bicep`: the
 environment with its telemetry agent, which it deploys into the apps' group from `apps-environment.bicep`, the registry, the vault and the identity that reads it, the
 storage account and its share, the logs and Application Insights, and the rights between them. The apps themselves
-aren't in it. Each merge releases them, and a Bicep deploy would fight the release over them. The file is deployed by
+aren't in it. Merges release them, and a Bicep deploy would fight the release over them. The file is deployed by
 a person, since it gives rights the release identity doesn't hold, and Azure shows its what-if before anything
 changes. The releases read the environment, the identity and the vault from what that deploy recorded, so the file
 and the apps can never disagree about where the apps run. Its own names are in a parameters file beside it, which is
@@ -40,10 +40,10 @@ what lets the same file build someone else's sites.
 
 ## A release
 
-A merge to `main` signs in to Azure with no password and runs one job. It releases louis-agent.dev first, then the
-framework's site, so a failure in the second never holds back the site that sells. Each release makes the folders
-its app names on the share, which only the framework's does, builds the image with the runner's Docker and pushes
-it to the registry, and updates the app as its next revision.
+A merge to `main` that changed more than files under `.claude` signs in to Azure with no password and runs one job. It
+releases louis-agent.dev first, then the framework's site, so a failure in the second never holds back the site that
+sells. Each release makes the folders its app names on the share, which only the framework's does, builds the image
+with the runner's Docker and pushes it to the registry, and updates the app as its next revision.
 
 ![A merge signs in by OpenID Connect and releases louis-agent.dev, then the framework's site: its folders, its image, its next revision](diagrams/deployment-in-azure-a-release.svg)
 

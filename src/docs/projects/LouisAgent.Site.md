@@ -105,8 +105,10 @@ holds its settings, and
 image.
 
 The script that releases it, `deploy.ps1`, sits beside that yaml and releases the framework's own site too, one app
-at a time. A merge runs it through `.github/workflows/deploy-sites.yml`, and the tests in the site's `Deploy/` folder
-hold the script, both apps' yaml and the workflow. The how-to is [Deploy the sites](../guides/deploy-the-sites.md).
+at a time. A merge runs it through `.github/workflows/deploy-sites.yml`, unless all the merge changed is under
+`.claude/`, which no image holds. A change to the docs does release, since the guide answers from the copy in the
+image, and the workflow's *Run workflow* button releases at any time. The tests in the site's `Deploy/` folder hold
+the script, both apps' yaml and the workflow. The how-to is [Deploy the sites](../guides/deploy-the-sites.md).
 
 ### 5. What the site is made of
 

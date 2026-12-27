@@ -577,7 +577,6 @@ src/tests/site/LouisAgent.Site.Tests/Components/Landing/LandingStoryTests.cs
 src/tests/site/LouisAgent.Site.Tests/Components/Showroom/Windows/WindowWordsTests.cs
 src/tests/site/LouisAgent.Site.Tests/Content/CvContentTests.cs
 src/tests/site/LouisAgent.Site.Tests/Deploy/BicepFileTests.cs
-src/tests/site/LouisAgent.Site.Tests/Deploy/DeployWorkflowTests.cs
 src/tests/site/LouisAgent.Site.Tests/Guide/GuideFocusesTests.cs
 src/tests/site/LouisAgent.Site.Tests/Guide/GuideIdentityTests.cs
 src/tests/site/LouisAgent.Site.Tests/Guide/GuideSkillsTests.cs

@@ -58,6 +58,14 @@
     "Detail": "The way a chat keeps the texts attached to a message is mended, so it always goes on to the next message."
   },
   {
+    "Id": "CL107",
+    "Name": "CL107 · The sites go out only when something on them can change",
+    "Status": "Done",
+    "Kind": "Cleanup",
+    "Completed": "2026-12-27",
+    "Detail": "A change to nothing but the instructions our AI helpers work by no longer puts both websites out again, since none of those files is on them. A change to the docs still does, because the guide answers from them."
+  },
+  {
     "Id": "CL105",
     "Name": "CL105 · Each job gets the AI that fits it",
     "Status": "Done",
