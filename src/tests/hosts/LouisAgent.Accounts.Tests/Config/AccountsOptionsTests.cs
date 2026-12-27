@@ -23,16 +23,23 @@ public class AccountsOptionsTests
     public void ABlankUrl_IsNoUrl() =>
         Assert.That(AccountsOptions.From(Settings(("Accounts:SqlUrl", "   "))).Enabled, Is.False);
 
+    /// <summary>The word that a copy was taken stands empty until a person gives it, and then it is no word.</summary>
+    [Test]
+    public void ABlankWord_IsNoWord() =>
+        Assert.That(AccountsOptions.From(Settings(("Accounts:CopyTakenBefore", ""))).CopyTakenBefore, Is.Null);
+
     /// <summary>Every setting is read from the section and trimmed.</summary>
     [Test]
     public void EverySetting_IsReadAndTrimmed()
     {
         var options = AccountsOptions.From(Settings(
             ("Accounts:SqlUrl", " Server=sql;Database=accounts "),
-            ("Accounts:CookieDomain", " .example.test ")));
+            ("Accounts:CookieDomain", " .example.test "),
+            ("Accounts:CopyTakenBefore", " 20270101000000_AnUpgrade ")));
 
         Assert.Multiple(() =>
         {
+            Assert.That(options.CopyTakenBefore, Is.EqualTo("20270101000000_AnUpgrade"));
             Assert.That(options.SqlUrl, Is.EqualTo("Server=sql;Database=accounts"));
             Assert.That(options.CookieDomain, Is.EqualTo(".example.test"));
             Assert.That(options.Enabled, Is.True);

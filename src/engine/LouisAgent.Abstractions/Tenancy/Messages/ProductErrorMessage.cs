@@ -44,6 +44,12 @@ public enum ProductErrorMessage
     [Holes(typeof(ProductHoles))]
     CustomersWithTenant,
 
+    [Description("""
+                 Products:{Product}:OpenTenant and Products:{OperatorsProduct}:Tenant both name '{Tenant}': a new account may never join the tenant of a product for the operator.
+                 """)]
+    [Holes(typeof(ProductSharedTenantHoles))]
+    OpenTenantIsOperators,
+
     [Description("Products:{Product}:{Setting} '{Name}' must be lower-case letters, digits and dashes.")]
     [Holes(typeof(ProductTenantHoles))]
     TenantNotPlain,

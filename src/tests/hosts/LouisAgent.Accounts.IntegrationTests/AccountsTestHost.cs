@@ -40,10 +40,12 @@ internal sealed class AccountsTestHost : IAsyncDisposable
 
     /// <summary>
     /// Starts the host on the fixture's database, with one product whose new accounts join this open tenant. A test
-    /// about a host that doesn't start gives the log it reads.
+    /// about a host that doesn't start gives the log it reads, one about an upgrade the word that a copy was taken,
+    /// and one about several products the settings of the others.
     /// </summary>
     public static async Task<AccountsTestHost> StartAsync(string database, string? openTenant = "home",
-        Action<WebApplication>? map = null, KeptLog? log = null)
+        Action<WebApplication>? map = null, KeptLog? log = null, string? copyTakenBefore = null,
+        IReadOnlyDictionary<string, string?>? otherProducts = null)
     {
         var address = new SqlConnectionStringBuilder(TestDatabase.Url) { InitialCatalog = database };
         var mail = new CapturingEmailSender();
@@ -56,9 +58,14 @@ internal sealed class AccountsTestHost : IAsyncDisposable
         // Accounts belong to a product, so the host names one, at the test server's address.
         builder.Configuration.AddInMemoryCollection([
             KeyValuePair.Create<string, string?>("Products:test:Hosts:0", "localhost"),
-            KeyValuePair.Create("Products:test:OpenTenant", openTenant)
+            KeyValuePair.Create("Products:test:OpenTenant", openTenant),
+            .. otherProducts ?? new Dictionary<string, string?>()
         ]);
-        var accounts = new AccountsOptions { SqlUrl = address.ConnectionString };
+        var accounts = new AccountsOptions
+        {
+            SqlUrl = address.ConnectionString,
+            CopyTakenBefore = copyTakenBefore
+        };
         builder.AddLouisAgentAccounts(accounts);
         builder.Services.AddSingleton<IEmailSender<AccountUser>>(mail);
         var app = builder.Build();

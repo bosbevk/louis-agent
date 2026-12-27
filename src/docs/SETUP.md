@@ -144,7 +144,7 @@ came in on then says which product it asks for. A host with accounts needs at le
 |---|---|
 | `{id}:Hosts` | The host names the product is reached at, such as `shop.example`, without scheme, port or path. None by default, and a named product needs one or more |
 | `{id}:Audience` | `customers` (the default) or `operator`, the one who runs the host |
-| `{id}:Tenant`, `:OpenTenant` | The operator's product names its `Tenant`, a customers' one may name an `OpenTenant`. Both empty by default |
+| `{id}:Tenant`, `:OpenTenant` | The operator's product names its `Tenant`, a customers' one may name an `OpenTenant`. Both empty by default. No `OpenTenant` may be an operator's product's `Tenant`: the start stops and names both settings |
 | `{id}:Identity`, `:Toolsets` | The product's own agent and toolsets. Both empty by default |
 
 ```json
@@ -156,9 +156,13 @@ came in on then says which product it asks for. A host with accounts needs at le
 }
 ```
 
-The host acts on the addresses. With accounts on, it uses the tenants too. Each tenant a product names, as `Tenant`
-or `OpenTenant`, gets its row as the host starts. A new account made at a product's address joins that product's
-`OpenTenant`, as a member. The host reads and checks `Identity` and `Toolsets`, and nothing uses those two yet.
+The host acts on the addresses. With accounts on, it uses the tenants too. As it starts, it makes each tenant a
+product names, as `Tenant` or `OpenTenant`, and gives that tenant the product. It does so only when the two never had
+a row, so a product somebody took away stays away. A new account made at a product's address joins that product's
+`OpenTenant`, as a member.
+
+The host reads and checks `Identity` and `Toolsets`, and nothing uses those two yet. Choosing a tenant, a sign-in for
+each product and the operator's own access aren't there yet either.
 
 The coding demo's API names a product `coding` and the starter's a product `starter`, each at `localhost` and
 `127.0.0.1`. Every other program names none unless you add one. What is refused at an unlisted address, and what stops
@@ -166,17 +170,42 @@ the start, is in [the API's doc](projects/LouisAgent.Api.md#configuration).
 
 ### Upgrading an accounts database
 
-An accounts database from a version where each account carried one tenant is moved as the host starts. Take a copy of
-it first: no older version runs on the database afterwards, so the copy is the way back.
+An accounts database that holds accounts isn't upgraded until you say a copy of it was taken. No older version runs
+on the database afterwards, so the copy is the way back. A database with no accounts is upgraded by itself.
 
-The upgrade first counts the accounts that share an email or a user name. If any do, it changes nothing, and the host
-doesn't start. It says how many there are and lists their ids, and the older version still runs while you settle them.
-Otherwise each account becomes a member of the tenant it had, with its id, password, passkeys and logins as they were.
+First, set up the host:
+
+- Name your products in [`Products`](#products-the-products-a-host-serves).
+- Name your old tenant as your product's `OpenTenant`, or as its `Tenant` when the product is for the operator, never
+  both. Your old tenant is what `Accounts:DefaultTenant` said, or `site` if you never set it. That setting is gone.
+- Know what `OpenTenant` opens: whoever registers at the product's address joins that tenant as a member, as every new
+  account did under `Accounts:DefaultTenant`.
+
+Then upgrade:
+
+1. Start the new version. It stops, changes nothing, and says how many accounts there are and which name to set.
+2. Stop every copy of the old version.
+3. Take a copy of the database.
+4. Set `Accounts:CopyTakenBefore` (in the environment, `Accounts__CopyTakenBefore`) to the name the error gave.
+5. Start the new version again.
+
+The name is that of the upgrade, so the next upgrade asks for another one, and a name left set does no harm. The host
+can't see whether a copy was really taken. It takes your word.
+
+If two accounts share an email or a user name, step 5 stops too. It changes nothing and lists the accounts by their
+ids. To settle it:
+
+1. Start the old version again.
+2. Give one account of each pair another email or user name, which keeps both. Deleting one loses what hangs on it,
+   such as its passkeys.
+3. Stop the old version and take a new copy, because the first one is now out of date.
+4. Start the new version.
+
+The upgrade makes each account a member of the tenant it had, with its id, password, passkeys and logins as they were.
 [The accounts' doc](projects/LouisAgent.Accounts.md#11-storage) tells how.
 
-`Accounts:DefaultTenant` is no longer a setting. If anyone may register at your site, name your tenant as your
-product's `OpenTenant` in [`Products`](#products-the-products-a-host-serves). Your tenant is what `DefaultTenant`
-said, or `site` if you never set it.
+After the start, look in the log for a warning that a tenant has members and no product. If those people had a web
+address of their own, name a product with that address, and name the tenant there.
 
 ### The other sections
 
@@ -186,7 +215,7 @@ said, or `site` if you never set it.
 | `McpServers` | Other MCP servers whose tools the agent uses, in a program that says `AddMcpServers()`: under `Servers`, each one's `Address`, `Tools`, `Hash`, `Trusted`, `ReadsLinks` and `Skill`; under `Limits`, how long connecting, listing and a call or a read may take, how often a server is asked, how large a reply may be, and how many of a server's links a chat keeps and for how long. A server with no `Hash` is off until a person has read its tools ([Use a server's tools](guides/use-a-servers-tools.md)) |
 | `Acp` | Rider's ACP server: `MountMappings`, `host-path=container-path` pairs such as `C:\Code=/repositories`, so Rider's paths resolve in a container; `Rider:Endpoint`, `Rider:AutoDiscover` and `Rider:ProjectPath`, for Rider's MCP tools, which it lists in its log; `Limits:AttachmentCharacters` |
 | `AuditMongo` | The MongoDB audit store, read when `Agent:AuditStore` is `mongo`: `Url`, its database's address signing in as the store's own user, a secret given only through the environment (`AuditMongo__Url`), missing or unreadable stopping the start; and `WriterLease`, how long a writer counts as alive after each renewal (30 seconds, from 5 seconds to 10 minutes). A nonzero `Limits:Host:AuditRetentionMonths` beside it stops the start too. The setup a person runs first is in [its doc](projects/LouisAgent.Core.Audit.Mongo.md#6-the-setup-a-person-runs) |
-| `Accounts` | Signing in: `SqlUrl`, the accounts' database, a secret; `CookieDomain`, and each provider's `ClientId` and `ClientSecret` under `Google`, `Microsoft` and `LinkedIn`. A provider with half its keys, or an address that can't be read, stops the start ([Register a sign-in provider](guides/register-a-sign-in-provider.md)). With accounts on, the host also needs a product in [`Products`](#products-the-products-a-host-serves) |
+| `Accounts` | Signing in: `SqlUrl`, the accounts' database, a secret; `CopyTakenBefore`, empty by default, your word that a copy was taken before [an upgrade](#upgrading-an-accounts-database); `CookieDomain`, and each provider's `ClientId` and `ClientSecret` under `Google`, `Microsoft` and `LinkedIn`. A provider with half its keys, or an address that can't be read, stops the start ([Register a sign-in provider](guides/register-a-sign-in-provider.md)). With accounts on, the host also needs a product in [`Products`](#products-the-products-a-host-serves) |
 | `Evals` | The evals: `DataFolder`, where their runs are kept, `JudgeProfile`, `JudgeModel` and `JudgeThinking`, the profile, model and effort every run is judged on (Anthropic's, Sonnet 5.5, thinking high), and `TurnTime`, how long the agent may take over one turn ([Run an eval](guides/run-an-eval.md)) |
 | `Now` | The `/now` page's `GitHubToken`, optional and read-only: the calls that list the repository's commits count against its own limit rather than the 60 an hour GitHub allows an address ([its doc](projects/LouisAgent.SiteNow.md#configuration)) |
 | `Site` | A site's own `DataFolder`, where its host keeps what an admin saved, such as the CV |

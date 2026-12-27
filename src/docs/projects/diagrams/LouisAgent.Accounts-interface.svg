@@ -1,4 +1,4 @@
-<svg viewBox="-24 -24 1864 1055" width="1864" height="1055" role="img" aria-label="LouisAgent.Accounts: the interface design" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="-24 -24 2012 1307" width="2012" height="1307" role="img" aria-label="LouisAgent.Accounts: the interface design" xmlns="http://www.w3.org/2000/svg">
   <title>LouisAgent.Accounts: the interface design</title>
   <style>svg {
   --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
@@ -201,164 +201,181 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <stop class="mrq-glass-1" offset="1" />
     </linearGradient>
   </defs>
-  <rect class="ground" x="-24" y="-24" width="1864" height="1055" rx="14" />
+  <rect class="ground" x="-24" y="-24" width="2012" height="1307" rx="14" />
   <g class="drawing" transform="translate(0 0)">
-    <path class="mrq-light" d="M-24 74a932 190 0 1 0 1864 0a932 190 0 1 0 -1864 0Z" />
+    <path class="mrq-light" d="M-24 74a1006 190 0 1 0 2012 0a1006 190 0 1 0 -2012 0Z" />
     <text class="mrq-title" x="16" y="14" text-anchor="start">LouisAgent.Accounts: the interface design</text>
-    <text class="pic-group" x="1800" y="14" text-anchor="end">Class diagram</text>
-    <rect class="mrq-rule" x="0" y="26" width="1816" height="1" rx="0" />
+    <text class="pic-group" x="1948" y="14" text-anchor="end">Class diagram</text>
+    <rect class="mrq-rule" x="0" y="26" width="1964" height="1" rx="0" />
     <g class="cls-drawing" transform="translate(0 44)">
-      <path class="cls-line uses" d="M343 61L679.2 61" marker-end="url(#open)" />
-      <path class="cls-line uses" d="M343 61L487.1 61Q511.1 61 511.1 85L511.1 299Q511.1 323 535.1 323L679.2 323" marker-end="url(#open)" />
-      <path class="cls-line uses" d="M343 481L679.2 481L1001.2 481L1033.3 481Q1057.3 481 1057.3 457L1057.3 362.1Q1057.3 350 1069.4 350L1081.4 350" marker-end="url(#open)" />
-      <path class="cls-line uses" d="M343 621L679.2 621L1001.2 621L1081.4 621L1276.6 621L1308.7 621Q1332.7 621 1332.7 597L1332.7 362.1Q1332.7 350 1344.8 350L1356.8 350" marker-end="url(#open)" />
-      <path class="cls-line uses" d="M343 621L487.1 621Q511.1 621 511.1 597L511.1 514Q511.1 490 535.1 490L679.2 490L1001.2 490L1081.4 490L1276.6 490L1356.8 490L1559.8 490L1620 490" marker-end="url(#open)" />
-      <path class="cls-line uses" d="M1559.8 201L1574.9 201Q1589.9 201 1589.9 216.1L1589.9 457Q1589.9 472 1605 472L1620 472" marker-end="url(#open)" />
-      <path class="cls-line uses" d="M343 201L679.2 201" marker-end="url(#open)" />
-      <path class="cls-line implements" d="M343 341L679.2 341" marker-end="url(#triangle-violet)" />
-      <path class="cls-line holds" d="M1001.2 201L1033.3 201Q1057.3 201 1057.3 225L1057.3 320Q1057.3 332 1069.4 332L1081.4 332" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M1001.2 201L1033.3 201Q1057.3 201 1057.3 225L1057.3 320Q1057.3 332 1069.4 332L1081.4 332" />
-      <path class="cls-line holds" d="M1001.2 201L1081.4 201" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M1001.2 201L1081.4 201" />
-      <path class="cls-line holds" d="M1276.6 201L1308.7 201Q1332.7 201 1332.7 225L1332.7 320Q1332.7 332 1344.8 332L1356.8 332" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M1276.6 201L1308.7 201Q1332.7 201 1332.7 225L1332.7 320Q1332.7 332 1344.8 332L1356.8 332" />
-      <path class="cls-line holds" d="M1276.6 201L1356.8 201" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M1276.6 201L1356.8 201" />
-      <rect class="pic-pill cls-chip uses" x="573.7" y="52" width="43" height="18" rx="9" />
-      <text class="pic-pill-word cls-word quiet" x="595.2" y="64" text-anchor="middle">takes</text>
-      <rect class="pic-pill cls-chip uses" x="524.7" y="314" width="141" height="18" rx="9" />
-      <text class="pic-pill-word cls-word quiet" x="595.2" y="326" text-anchor="middle">adds each with keys</text>
-      <rect class="pic-pill cls-chip uses" x="409.1" y="472" width="36" height="18" rx="9" />
-      <text class="pic-pill-word cls-word quiet" x="427.1" y="484" text-anchor="middle">sets</text>
-      <rect class="pic-pill cls-chip holds" x="1019.2" y="192" width="43" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="1040.7" y="204" text-anchor="middle">holds</text>
-      <rect class="pic-pill cls-chip holds" x="1294.6" y="192" width="43" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="1316.1" y="204" text-anchor="middle">holds</text>
-      <rect class="pic-pill cls-chip uses" x="556.2" y="612" width="78" height="18" rx="9" />
-      <text class="pic-pill-word cls-word quiet" x="595.2" y="624" text-anchor="middle">says is in</text>
-      <rect class="pic-pill cls-chip uses" x="577.2" y="481" width="36" height="18" rx="9" />
-      <text class="pic-pill-word cls-word quiet" x="595.2" y="493" text-anchor="middle">uses</text>
-      <rect class="pic-pill cls-chip implements" x="388.1" y="332" width="78" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="427.1" y="344" text-anchor="middle">implements</text>
-      <rect class="pic-pill cls-chip uses" x="356.6" y="192" width="141" height="18" rx="9" />
-      <text class="pic-pill-word cls-word quiet" x="427.1" y="204" text-anchor="middle">through UserManager</text>
-      <rect class="cls-cover" x="0" y="0" width="343" height="122" rx="14" />
-      <rect class="mrq-glass" x="0" y="0" width="343" height="122" rx="14" />
-      <rect class="cls-badge tone-green" x="14" y="24" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="28" y="42.5" text-anchor="middle">S</text>
-      <text class="pic-name" x="52" y="28" text-anchor="start">AccountsStartup, AccountsPart</text>
-      <text class="pic-note" x="52" y="44" text-anchor="start">static, what a program</text>
-      <text class="pic-note" x="52" y="56" text-anchor="start">names</text>
-      <path class="cls-divide" d="M14 76H329" />
-      <text class="cls-member" x="14" y="94" text-anchor="start">Accounts(LouisAgentBuilder, AccountsOptions)</text>
-      <text class="cls-member" x="14" y="108" text-anchor="start">AddAccounts(services, AccountsOptions)</text>
-      <rect class="cls-cover" x="0" y="146" width="343" height="110" rx="14" />
-      <rect class="mrq-glass" x="0" y="146" width="343" height="110" rx="14" />
-      <rect class="cls-badge tone-green" x="14" y="164" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="28" y="182.5" text-anchor="middle">S</text>
-      <text class="pic-name" x="52" y="174" text-anchor="start">AccountRoutes</text>
-      <text class="pic-note" x="52" y="190" text-anchor="start">static</text>
-      <path class="cls-divide" d="M14 210H329" />
-      <text class="cls-member" x="14" y="228" text-anchor="start">MapAccountRoutes(account)</text>
-      <text class="cls-member" x="14" y="242" text-anchor="start">/me /profile /logout /providers, passkeys</text>
-      <rect class="cls-cover" x="0" y="299" width="343" height="84" rx="14" />
-      <rect class="mrq-glass" x="0" y="299" width="343" height="84" rx="14" />
-      <rect class="cls-badge tone-green" x="14" y="327" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="28" y="345.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="52" y="330" text-anchor="start">GoogleProvider,</text>
-      <text class="pic-name" x="52" y="346" text-anchor="start">MicrosoftProvider,</text>
-      <text class="pic-name" x="52" y="362" text-anchor="start">LinkedInProvider</text>
-      <rect class="cls-cover" x="0" y="433" width="343" height="96" rx="14" />
-      <rect class="mrq-glass" x="0" y="433" width="343" height="96" rx="14" />
-      <rect class="cls-badge tone-green" x="14" y="451" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="28" y="469.5" text-anchor="middle">S</text>
-      <text class="pic-name" x="52" y="461" text-anchor="start">CurrentProductMiddleware</text>
-      <text class="pic-note" x="52" y="477" text-anchor="start">static</text>
-      <path class="cls-divide" d="M14 497H329" />
-      <text class="cls-member" x="14" y="515" text-anchor="start">UseCurrentProduct(app, ProductHosts)</text>
-      <rect class="cls-cover" x="0" y="566" width="343" height="110" rx="14" />
-      <rect class="mrq-glass" x="0" y="566" width="343" height="110" rx="14" />
-      <rect class="cls-badge tone-green" x="14" y="584" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="28" y="602.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="52" y="594" text-anchor="start">Membership</text>
-      <text class="pic-note" x="52" y="610" text-anchor="start">class</text>
-      <path class="cls-divide" d="M14 630H329" />
-      <text class="cls-member" x="14" y="648" text-anchor="start">AccountId, TenantId</text>
-      <text class="cls-member" x="14" y="662" text-anchor="start">Role: member or owner</text>
-      <rect class="cls-cover" x="679.2" y="6" width="322" height="110" rx="14" />
-      <rect class="mrq-glass" x="679.2" y="6" width="322" height="110" rx="14" />
-      <rect class="mrq-edge" x="703.2" y="5.5" width="274" height="1.6" rx="0" />
-      <rect class="cls-badge tone-teal" x="693.2" y="24" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="707.2" y="42.5" text-anchor="middle">R</text>
-      <text class="pic-name" x="731.2" y="34" text-anchor="start">AccountsOptions</text>
-      <text class="pic-note" x="731.2" y="50" text-anchor="start">record</text>
-      <path class="cls-divide" d="M693.2 70H987.2" />
-      <text class="cls-member" x="693.2" y="88" text-anchor="start">SqlUrl, CookieDomain</text>
-      <text class="cls-member" x="693.2" y="102" text-anchor="start">Google, Microsoft, LinkedIn ProviderKeys?</text>
-      <rect class="cls-cover" x="679.2" y="153" width="322" height="96" rx="14" />
-      <rect class="mrq-glass" x="679.2" y="153" width="322" height="96" rx="14" />
-      <rect class="cls-badge tone-green" x="693.2" y="171" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="707.2" y="189.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="731.2" y="181" text-anchor="start">AccountUserStore</text>
-      <text class="pic-note" x="731.2" y="197" text-anchor="start">a UserStore&lt;AccountUser&gt;</text>
-      <path class="cls-divide" d="M693.2 217H987.2" />
-      <text class="cls-member" x="693.2" y="235" text-anchor="start">CreateAsync, with its membership</text>
-      <rect class="cls-cover" x="679.2" y="286" width="322" height="110" rx="14" />
-      <rect class="mrq-glass" x="679.2" y="286" width="322" height="110" rx="14" />
-      <rect class="mrq-edge" x="703.2" y="285.5" width="274" height="1.6" rx="0" />
-      <rect class="cls-badge tone-teal" x="693.2" y="304" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="707.2" y="322.5" text-anchor="middle">I</text>
-      <text class="pic-name" x="731.2" y="314" text-anchor="start">IExternalProvider</text>
-      <text class="pic-note" x="731.2" y="330" text-anchor="start">interface</text>
-      <path class="cls-divide" d="M693.2 350H987.2" />
-      <text class="cls-member" x="693.2" y="368" text-anchor="start">AddTo(AuthenticationBuilder)</text>
-      <text class="cls-member" x="693.2" y="382" text-anchor="start">FindProvedEmail(person) string?</text>
-      <rect class="cls-cover" x="1081.4" y="163" width="195.2" height="76" rx="14" />
-      <rect class="mrq-glass" x="1081.4" y="163" width="195.2" height="76" rx="14" />
-      <rect class="cls-badge tone-amber" x="1095.4" y="187" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="1109.4" y="205.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="1133.4" y="191" text-anchor="start">AccountsDbContext</text>
-      <text class="pic-note" x="1133.4" y="207" text-anchor="start">an IdentityDbContext, SQL</text>
-      <text class="pic-note" x="1133.4" y="219" text-anchor="start">Server</text>
-      <rect class="cls-cover" x="1081.4" y="286" width="195.2" height="110" rx="14" />
-      <rect class="mrq-glass" x="1081.4" y="286" width="195.2" height="110" rx="14" />
-      <rect class="cls-badge tone-green" x="1095.4" y="304" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="1109.4" y="322.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="1133.4" y="314" text-anchor="start">CurrentProduct</text>
-      <text class="pic-note" x="1133.4" y="330" text-anchor="start">scoped, one per request</text>
-      <path class="cls-divide" d="M1095.4 350H1262.6" />
-      <text class="cls-member" x="1095.4" y="368" text-anchor="start">Id, OpenTenant</text>
-      <text class="cls-member" x="1095.4" y="382" text-anchor="start">IsSet</text>
-      <rect class="cls-cover" x="1356.8" y="146" width="203" height="110" rx="14" />
-      <rect class="mrq-glass" x="1356.8" y="146" width="203" height="110" rx="14" />
-      <rect class="cls-badge tone-green" x="1370.8" y="164" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="1384.8" y="182.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="1408.8" y="174" text-anchor="start">TenantProduct</text>
-      <text class="pic-note" x="1408.8" y="190" text-anchor="start">class</text>
-      <path class="cls-divide" d="M1370.8 210H1545.8" />
-      <text class="cls-member" x="1370.8" y="228" text-anchor="start">TenantId, ProductId</text>
-      <text class="cls-member" x="1370.8" y="242" text-anchor="start">Since, Until?</text>
-      <rect class="cls-cover" x="1356.8" y="286" width="203" height="110" rx="14" />
-      <rect class="mrq-glass" x="1356.8" y="286" width="203" height="110" rx="14" />
-      <rect class="cls-badge tone-green" x="1370.8" y="304" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="1384.8" y="322.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="1408.8" y="314" text-anchor="start">AccountUser</text>
-      <text class="pic-note" x="1408.8" y="330" text-anchor="start">an IdentityUser</text>
-      <path class="cls-divide" d="M1370.8 350H1545.8" />
-      <text class="cls-member" x="1370.8" y="368" text-anchor="start">DisplayName, CreatedAt</text>
-      <text class="cls-member" x="1370.8" y="382" text-anchor="start">New(email, now) (static)</text>
-      <rect class="cls-cover" x="1620" y="426" width="196" height="110" rx="14" />
-      <rect class="mrq-glass" x="1620" y="426" width="196" height="110" rx="14" />
-      <rect class="cls-badge tone-green" x="1634" y="444" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="1648" y="462.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="1672" y="454" text-anchor="start">Tenant</text>
-      <text class="pic-note" x="1672" y="470" text-anchor="start">class</text>
-      <path class="cls-divide" d="M1634 490H1802" />
-      <text class="cls-member" x="1634" y="508" text-anchor="start">Id, Name</text>
-      <text class="cls-member" x="1634" y="522" text-anchor="start">State: active or paused</text>
+      <path class="cls-line uses" d="M343 225L487.1 225Q511.1 225 511.1 201L511.1 93Q511.1 69 535.1 69L679.2 69" marker-end="url(#open)" />
+      <path class="cls-line uses" d="M343 225L679.2 225" marker-end="url(#open)" />
+      <path class="cls-line uses" d="M1001.2 225L1217.4 225" marker-end="url(#open)" />
+      <path class="cls-line uses" d="M343 225L487.1 225Q511.1 225 511.1 249L511.1 495Q511.1 519 535.1 519L679.2 519" marker-end="url(#open)" />
+      <path class="cls-line uses" d="M343 693L679.2 693L1001.2 693L1169.3 693Q1193.3 693 1193.3 669L1193.3 558.1Q1193.3 546 1205.4 546L1217.4 546" marker-end="url(#open)" />
+      <path class="cls-line uses" d="M343 849L679.2 849L1001.2 849L1217.4 849L1412.6 849L1444.7 849Q1468.7 849 1468.7 825L1468.7 558.1Q1468.7 546 1480.8 546L1492.8 546" marker-end="url(#open)" />
+      <path class="cls-line uses" d="M343 849L679.2 849L1001.2 849L1217.4 849L1412.6 849L1492.8 849L1695.8 849L1719.9 849Q1743.9 849 1743.9 825L1743.9 558.1Q1743.9 546 1756 546L1768 546" marker-end="url(#open)" />
+      <path class="cls-line uses" d="M1695.8 225L1719.9 225Q1743.9 225 1743.9 249L1743.9 516Q1743.9 528 1756 528L1768 528" marker-end="url(#open)" />
+      <path class="cls-line uses" d="M343 381L679.2 381" marker-end="url(#open)" />
+      <path class="cls-line implements" d="M343 537L679.2 537" marker-end="url(#triangle-violet)" />
+      <path class="cls-line holds" d="M1001.2 381L1169.3 381Q1193.3 381 1193.3 405L1193.3 516Q1193.3 528 1205.4 528L1217.4 528" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M1001.2 381L1169.3 381Q1193.3 381 1193.3 405L1193.3 516Q1193.3 528 1205.4 528L1217.4 528" />
+      <path class="cls-line holds" d="M1001.2 381L1169.3 381Q1193.3 381 1193.3 357L1193.3 255.1Q1193.3 243 1205.4 243L1217.4 243" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M1001.2 381L1169.3 381Q1193.3 381 1193.3 357L1193.3 255.1Q1193.3 243 1205.4 243L1217.4 243" />
+      <path class="cls-line holds" d="M1412.6 225L1444.7 225Q1468.7 225 1468.7 249L1468.7 516Q1468.7 528 1480.8 528L1492.8 528" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M1412.6 225L1444.7 225Q1468.7 225 1468.7 249L1468.7 516Q1468.7 528 1480.8 528L1492.8 528" />
+      <path class="cls-line holds" d="M1412.6 225L1492.8 225" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M1412.6 225L1492.8 225" />
+      <rect class="pic-pill cls-chip uses" x="573.7" y="60" width="43" height="18" rx="9" />
+      <text class="pic-pill-word cls-word quiet" x="595.2" y="72" text-anchor="middle">takes</text>
+      <rect class="pic-pill cls-chip uses" x="577.2" y="216" width="36" height="18" rx="9" />
+      <text class="pic-pill-word cls-word quiet" x="595.2" y="228" text-anchor="middle">runs</text>
+      <rect class="pic-pill cls-chip uses" x="1016.3" y="216" width="162" height="18" rx="9" />
+      <text class="pic-pill-word cls-word quiet" x="1097.3" y="228" text-anchor="middle">upgrades, adds tenants</text>
+      <rect class="pic-pill cls-chip uses" x="524.7" y="510" width="141" height="18" rx="9" />
+      <text class="pic-pill-word cls-word quiet" x="595.2" y="522" text-anchor="middle">adds each with keys</text>
+      <rect class="pic-pill cls-chip uses" x="409.1" y="684" width="36" height="18" rx="9" />
+      <text class="pic-pill-word cls-word quiet" x="427.1" y="696" text-anchor="middle">sets</text>
+      <rect class="pic-pill cls-chip holds" x="1075.8" y="372" width="43" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="1097.3" y="384" text-anchor="middle">holds</text>
+      <rect class="pic-pill cls-chip holds" x="1430.6" y="216" width="43" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="1452.1" y="228" text-anchor="middle">holds</text>
+      <rect class="pic-pill cls-chip uses" x="405.6" y="840" width="43" height="18" rx="9" />
+      <text class="pic-pill-word cls-word quiet" x="427.1" y="852" text-anchor="middle">joins</text>
+      <rect class="pic-pill cls-chip uses" x="1701.9" y="216" width="36" height="18" rx="9" />
+      <text class="pic-pill-word cls-word quiet" x="1719.9" y="228" text-anchor="middle">uses</text>
+      <rect class="pic-pill cls-chip implements" x="388.1" y="528" width="78" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="427.1" y="540" text-anchor="middle">implements</text>
+      <rect class="pic-pill cls-chip uses" x="356.6" y="372" width="141" height="18" rx="9" />
+      <text class="pic-pill-word cls-word quiet" x="427.1" y="384" text-anchor="middle">through UserManager</text>
+      <rect class="cls-cover" x="0" y="164" width="343" height="122" rx="14" />
+      <rect class="mrq-glass" x="0" y="164" width="343" height="122" rx="14" />
+      <rect class="cls-badge tone-green" x="14" y="188" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="28" y="206.5" text-anchor="middle">S</text>
+      <text class="pic-name" x="52" y="192" text-anchor="start">AccountsStartup, AccountsPart</text>
+      <text class="pic-note" x="52" y="208" text-anchor="start">static, what a program</text>
+      <text class="pic-note" x="52" y="220" text-anchor="start">names</text>
+      <path class="cls-divide" d="M14 240H329" />
+      <text class="cls-member" x="14" y="258" text-anchor="start">Accounts(LouisAgentBuilder, AccountsOptions)</text>
+      <text class="cls-member" x="14" y="272" text-anchor="start">AddAccounts(services, AccountsOptions)</text>
+      <rect class="cls-cover" x="0" y="326" width="343" height="110" rx="14" />
+      <rect class="mrq-glass" x="0" y="326" width="343" height="110" rx="14" />
+      <rect class="cls-badge tone-green" x="14" y="344" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="28" y="362.5" text-anchor="middle">S</text>
+      <text class="pic-name" x="52" y="354" text-anchor="start">AccountRoutes</text>
+      <text class="pic-note" x="52" y="370" text-anchor="start">static</text>
+      <path class="cls-divide" d="M14 390H329" />
+      <text class="cls-member" x="14" y="408" text-anchor="start">MapAccountRoutes(account)</text>
+      <text class="cls-member" x="14" y="422" text-anchor="start">/me /profile /logout /providers, passkeys</text>
+      <rect class="cls-cover" x="0" y="495" width="343" height="84" rx="14" />
+      <rect class="mrq-glass" x="0" y="495" width="343" height="84" rx="14" />
+      <rect class="cls-badge tone-green" x="14" y="523" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="28" y="541.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="52" y="526" text-anchor="start">GoogleProvider,</text>
+      <text class="pic-name" x="52" y="542" text-anchor="start">MicrosoftProvider,</text>
+      <text class="pic-name" x="52" y="558" text-anchor="start">LinkedInProvider</text>
+      <rect class="cls-cover" x="0" y="645" width="343" height="96" rx="14" />
+      <rect class="mrq-glass" x="0" y="645" width="343" height="96" rx="14" />
+      <rect class="cls-badge tone-green" x="14" y="663" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="28" y="681.5" text-anchor="middle">S</text>
+      <text class="pic-name" x="52" y="673" text-anchor="start">CurrentProductMiddleware</text>
+      <text class="pic-note" x="52" y="689" text-anchor="start">static</text>
+      <path class="cls-divide" d="M14 709H329" />
+      <text class="cls-member" x="14" y="727" text-anchor="start">UseCurrentProduct(app, ProductHosts)</text>
+      <rect class="cls-cover" x="0" y="794" width="343" height="110" rx="14" />
+      <rect class="mrq-glass" x="0" y="794" width="343" height="110" rx="14" />
+      <rect class="cls-badge tone-green" x="14" y="812" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="28" y="830.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="52" y="822" text-anchor="start">Membership</text>
+      <text class="pic-note" x="52" y="838" text-anchor="start">class</text>
+      <path class="cls-divide" d="M14 858H329" />
+      <text class="cls-member" x="14" y="876" text-anchor="start">AccountId, TenantId</text>
+      <text class="cls-member" x="14" y="890" text-anchor="start">Role: member or owner</text>
+      <rect class="cls-cover" x="679.2" y="14" width="322" height="110" rx="14" />
+      <rect class="mrq-glass" x="679.2" y="14" width="322" height="110" rx="14" />
+      <rect class="mrq-edge" x="703.2" y="13.5" width="274" height="1.6" rx="0" />
+      <rect class="cls-badge tone-teal" x="693.2" y="32" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="707.2" y="50.5" text-anchor="middle">R</text>
+      <text class="pic-name" x="731.2" y="42" text-anchor="start">AccountsOptions</text>
+      <text class="pic-note" x="731.2" y="58" text-anchor="start">record</text>
+      <path class="cls-divide" d="M693.2 78H987.2" />
+      <text class="cls-member" x="693.2" y="96" text-anchor="start">SqlUrl, CookieDomain, CopyTakenBefore</text>
+      <text class="cls-member" x="693.2" y="110" text-anchor="start">Google, Microsoft, LinkedIn ProviderKeys?</text>
+      <rect class="cls-cover" x="679.2" y="156" width="322" height="138" rx="14" />
+      <rect class="mrq-glass" x="679.2" y="156" width="322" height="138" rx="14" />
+      <rect class="cls-badge tone-green" x="693.2" y="188" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="707.2" y="206.5" text-anchor="middle">S</text>
+      <text class="pic-name" x="731.2" y="184" text-anchor="start">AccountsMigrator,</text>
+      <text class="pic-name" x="731.2" y="200" text-anchor="start">ProductTenants</text>
+      <text class="pic-note" x="731.2" y="216" text-anchor="start">static, run as the host</text>
+      <text class="pic-note" x="731.2" y="228" text-anchor="start">starts</text>
+      <path class="cls-divide" d="M693.2 248H987.2" />
+      <text class="cls-member" x="693.2" y="266" text-anchor="start">MigrateAsync(db, copyTakenBefore, log)</text>
+      <text class="cls-member" x="693.2" y="280" text-anchor="start">AddMissingAsync(db, ProductHosts, now)</text>
+      <rect class="cls-cover" x="679.2" y="333" width="322" height="96" rx="14" />
+      <rect class="mrq-glass" x="679.2" y="333" width="322" height="96" rx="14" />
+      <rect class="cls-badge tone-green" x="693.2" y="351" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="707.2" y="369.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="731.2" y="361" text-anchor="start">AccountUserStore</text>
+      <text class="pic-note" x="731.2" y="377" text-anchor="start">a UserStore&lt;AccountUser&gt;</text>
+      <path class="cls-divide" d="M693.2 397H987.2" />
+      <text class="cls-member" x="693.2" y="415" text-anchor="start">CreateAsync, with its membership</text>
+      <rect class="cls-cover" x="679.2" y="482" width="322" height="110" rx="14" />
+      <rect class="mrq-glass" x="679.2" y="482" width="322" height="110" rx="14" />
+      <rect class="mrq-edge" x="703.2" y="481.5" width="274" height="1.6" rx="0" />
+      <rect class="cls-badge tone-teal" x="693.2" y="500" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="707.2" y="518.5" text-anchor="middle">I</text>
+      <text class="pic-name" x="731.2" y="510" text-anchor="start">IExternalProvider</text>
+      <text class="pic-note" x="731.2" y="526" text-anchor="start">interface</text>
+      <path class="cls-divide" d="M693.2 546H987.2" />
+      <text class="cls-member" x="693.2" y="564" text-anchor="start">AddTo(AuthenticationBuilder)</text>
+      <text class="cls-member" x="693.2" y="578" text-anchor="start">FindProvedEmail(person) string?</text>
+      <rect class="cls-cover" x="1217.4" y="187" width="195.2" height="76" rx="14" />
+      <rect class="mrq-glass" x="1217.4" y="187" width="195.2" height="76" rx="14" />
+      <rect class="cls-badge tone-amber" x="1231.4" y="211" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1245.4" y="229.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="1269.4" y="215" text-anchor="start">AccountsDbContext</text>
+      <text class="pic-note" x="1269.4" y="231" text-anchor="start">an IdentityDbContext, SQL</text>
+      <text class="pic-note" x="1269.4" y="243" text-anchor="start">Server</text>
+      <rect class="cls-cover" x="1217.4" y="482" width="195.2" height="110" rx="14" />
+      <rect class="mrq-glass" x="1217.4" y="482" width="195.2" height="110" rx="14" />
+      <rect class="cls-badge tone-green" x="1231.4" y="500" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1245.4" y="518.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="1269.4" y="510" text-anchor="start">CurrentProduct</text>
+      <text class="pic-note" x="1269.4" y="526" text-anchor="start">scoped, one per request</text>
+      <path class="cls-divide" d="M1231.4 546H1398.6" />
+      <text class="cls-member" x="1231.4" y="564" text-anchor="start">Id, OpenTenant</text>
+      <text class="cls-member" x="1231.4" y="578" text-anchor="start">IsSet</text>
+      <rect class="cls-cover" x="1492.8" y="170" width="203" height="110" rx="14" />
+      <rect class="mrq-glass" x="1492.8" y="170" width="203" height="110" rx="14" />
+      <rect class="cls-badge tone-green" x="1506.8" y="188" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1520.8" y="206.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="1544.8" y="198" text-anchor="start">TenantProduct</text>
+      <text class="pic-note" x="1544.8" y="214" text-anchor="start">class</text>
+      <path class="cls-divide" d="M1506.8 234H1681.8" />
+      <text class="cls-member" x="1506.8" y="252" text-anchor="start">TenantId, ProductId</text>
+      <text class="cls-member" x="1506.8" y="266" text-anchor="start">Since, Until?</text>
+      <rect class="cls-cover" x="1492.8" y="482" width="203" height="110" rx="14" />
+      <rect class="mrq-glass" x="1492.8" y="482" width="203" height="110" rx="14" />
+      <rect class="cls-badge tone-green" x="1506.8" y="500" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1520.8" y="518.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="1544.8" y="510" text-anchor="start">AccountUser</text>
+      <text class="pic-note" x="1544.8" y="526" text-anchor="start">an IdentityUser</text>
+      <path class="cls-divide" d="M1506.8 546H1681.8" />
+      <text class="cls-member" x="1506.8" y="564" text-anchor="start">DisplayName, CreatedAt</text>
+      <text class="cls-member" x="1506.8" y="578" text-anchor="start">New(email, now) (static)</text>
+      <rect class="cls-cover" x="1768" y="482" width="196" height="110" rx="14" />
+      <rect class="mrq-glass" x="1768" y="482" width="196" height="110" rx="14" />
+      <rect class="cls-badge tone-green" x="1782" y="500" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1796" y="518.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="1820" y="510" text-anchor="start">Tenant</text>
+      <text class="pic-note" x="1820" y="526" text-anchor="start">class</text>
+      <path class="cls-divide" d="M1782 546H1950" />
+      <text class="cls-member" x="1782" y="564" text-anchor="start">Id, Name</text>
+      <text class="cls-member" x="1782" y="578" text-anchor="start">State: active or paused</text>
     </g>
-    <g class="cls-legend" transform="translate(0 892)">
-      <rect class="mrq-rule" x="0" y="0" width="1816" height="1" rx="0" />
+    <g class="cls-legend" transform="translate(0 1144)">
+      <rect class="mrq-rule" x="0" y="0" width="1964" height="1" rx="0" />
       <text class="pic-group" x="0" y="22" text-anchor="start">How to read it</text>
       <rect class="cls-badge tone-green" x="0" y="39" width="18" height="18" rx="6" />
       <text class="pic-means" x="28" y="52.5" text-anchor="start">this project</text>
@@ -386,16 +403,16 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="pic-means" x="1267.8" y="52.5" text-anchor="start">uses</text>
     </g>
     <g class="pic-brand" transform="translate(0 0)">
-      <text class="pic-name" x="1800" y="914" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+      <text class="pic-name" x="1948" y="1166" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
     </g>
   </g>
-  <rect class="notebar" x="0" y="970" width="1816" height="37" rx="8" />
-  <g class="note-icon" transform="translate(12 980) scale(0.6667)">
+  <rect class="notebar" x="0" y="1222" width="1964" height="37" rx="8" />
+  <g class="note-icon" transform="translate(12 1232) scale(0.6667)">
     <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
     <path d="M12 9h.01" />
     <path d="M11 12h1v4h1" />
   </g>
-  <text class="notes" x="38" y="992">
+  <text class="notes" x="38" y="1244">
     <tspan class="note-head">One account a person:</tspan>
     <tspan class="note-rest">the address names the product, a membership puts a new account in its open tenant, and each outside sign-in is a provider of its own.</tspan>
   </text>

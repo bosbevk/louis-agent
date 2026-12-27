@@ -91,8 +91,25 @@ made with no product known is refused.
 A membership (`Tenants/Membership`) says this person belongs to this tenant, as an `owner` or as a `member`. It goes
 when the account goes. The other way round is refused: a tenant that has people or products can't be deleted from under
 them. A tenant (`Users/Tenant`) has an id, a name, and a state, `active` or `paused`. `Tenants/TenantProduct` is a row
-for a product a tenant has: since when, and until when once it's taken away. These two are only kept so far. Nothing
-fills in a tenant's products yet, and nothing asks whether a tenant is paused.
+for a product a tenant has: since when, and until when once it's taken away. No request reads either of them yet:
+nothing asks whether a tenant is paused, or whether it has the product.
+
+The products' own tenants come from the settings. At every start, `Tenants/ProductTenants` goes through the host's
+products and makes the tenant each one names, if it isn't there yet: a customers' product's open tenant, and the
+tenant an operator's product has of its own. It goes by its id until somebody renames it. Then the start gives that
+tenant the product, but only when there was never a row for the two. So a product somebody took away stays away, and a
+new name or a pause stays too.
+
+Two hosts may start at the same moment, and each row is still made once. Asking whether it's there and adding it are one
+statement, which locks the row's place even while the row isn't there. The second host waits for the first, and then
+finds it.
+
+A tenant can also be left with people and no product. That happens after the upgrade below, when a tenant had an
+address of its own and no product lists that address yet, or later, when its product is taken away. The start writes a
+warning for each, with the tenant's id and how many people it has, and never an email.
+
+And the operator's tenant is nobody's open tenant. If a customers' product named it as one, whoever registers there
+would join it, so the host doesn't start and names both settings.
 
 The cookie carries the person's tenant (`Users/AccountClaimsFactory`; the claim's name is in the contracts'
 `AccountClaims`) when they are in exactly one. Someone in none, or in several, is signed in without one, since nobody
@@ -224,8 +241,18 @@ These are the types involved:
 
 ![The types: the address names the product, the user store puts a new account in its open tenant by a membership, and each outside sign-in is a provider](diagrams/LouisAgent.Accounts-interface.svg)
 
-The host brings the database up to date as it starts (`Store/AccountsMigrator`), and then makes sure every tenant its
-products name has a row, since a membership has to point at one.
+The host brings the database up to date as it starts (`Store/AccountsMigrator`), and then makes the tenants its
+products name (part 4), since a membership has to point at one.
+
+An upgrade can't always be undone, so a database that holds accounts waits for a person's word that a copy was taken.
+The word is the setting `Accounts:CopyTakenBefore`, and it names one upgrade: the newest one the database waits for,
+by its whole name, such as `20261227144726_OneAccountManyTenants`. With anything else there, or nothing, the host
+stops before it changes anything. The error says how many accounts there are, that the way back is a copy, and the
+exact name to set. The next upgrade has another name, so the word can't be set once and forgotten.
+
+Nobody is asked when there is nothing to lose: a database with no account in it is brought up to date by itself, and
+a start with no upgrade waiting doesn't look at the setting at all. The host takes the person's word for it, since it
+can't see the copy.
 
 One migration moves people, so it is worth telling. `OneAccountManyTenants` takes a database where every account had
 one tenant written on it, and gives each of them a membership of that tenant instead. Ids, passwords, passkeys, linked
@@ -260,15 +287,15 @@ src/hosts/LouisAgent.Accounts/
 ├── Migrations/          # what `dotnet ef migrations add` wrote, not sized by the file rule; OneAccountManyTenants also counts and moves people, by hand
 ├── Products/            # CurrentProduct (the product this request reached), CurrentProductMiddleware
 ├── Store/               # AccountsDbContext, AccountUserStore, AccountQueue (one request at a time for an account), AccountsMigrator, WireNameConverter, the design-time factory (names Identity's schema version 3)
-├── Tenants/             # Membership, MembershipRole, TenantProduct
+├── Tenants/             # Membership, MembershipRole, TenantProduct, ProductTenants (the tenants the products name, made as the host starts)
 └── Users/               # AccountUser, Tenant, TenantState, AccountClaimsFactory (the tenant on the cookie)
 src/hosts/LouisAgent.Accounts.Contracts/   # AccountInfo, ProfileBody, ProviderInfo, ExternalCodeBody, the Identity bodies (two-factor's too), the passkey bodies, AccountNames (AccountClaims, AccountPages, LoginQuery), AccountJson
 src/tests/hosts/LouisAgent.Accounts.Tests/             # pure: the options, the model, the cookie, the JSON pins
 src/tests/hosts/LouisAgent.Accounts.IntegrationTests/ # against the Docker SQL Server (ACCOUNTS_SQL_TEST_URL)
 ```
 
-**Migrations.** The schema is EF Core migrations, in `Migrations/`. The host applies them at start-up, along with
-the rows of the tenants its products name. A schema change is made with:
+**Migrations.** The schema is EF Core migrations, in `Migrations/`. The host applies them at start-up, once a
+database that holds accounts has the word for the newest one (part 11). A schema change is made with:
 
 `dotnet ef migrations add {Name} --project src/hosts/LouisAgent.Accounts --startup-project src/hosts/LouisAgent.Accounts --output-dir Migrations --namespace LouisAgent.Accounts.Migrations`
 
@@ -288,8 +315,10 @@ Accounts run inside a demo's API program, with its people and tenants in SQL Ser
 |---|---|---|
 | `Accounts:SqlUrl` | the program's user secrets, a secret | The database; unset, no accounts |
 | `Accounts:CookieDomain` | the program's `appsettings.json` | The cookie's domain; unset, the request's host |
+| `Accounts:CopyTakenBefore` | where the host runs, for one upgrade; empty in the program's `appsettings.json` | The word that a copy of the database was taken: the whole name of the newest upgrade it waits for, as the error gives it. Empty, a database that holds accounts isn't upgraded and the host doesn't start |
 | `Products` | the program's `appsettings.json` | The products and their addresses; at least one when accounts are on |
-| `Products:{product}:OpenTenant` | the program's `appsettings.json` | The tenant whoever registers there joins, as a member; unset, they join none (the starter's is `site`) |
+| `Products:{product}:OpenTenant` | the program's `appsettings.json` | The tenant whoever registers there joins, as a member; unset, they join none (the starter's is `site`). Never an operator's product's tenant |
+| `Products:{product}:Tenant` | the program's `appsettings.json` | The tenant an operator's product has of its own (the coding demo's is `operator`) |
 | `MSSQL_SA_PASSWORD` | Puls's `.env.sql` | The PC's SQL Server, read only by `puls-sql` |
 | `ACCOUNTS_SQL_TEST_URL` | shell, CI | The integration tests' server |
 | `Accounts:{Google,Microsoft,LinkedIn}:ClientId` and `:ClientSecret` | the program's user secrets; in Azure, the vault | A provider's keys; on only with both ([the guide](../guides/register-a-sign-in-provider.md)) |
@@ -315,7 +344,10 @@ there too. CI runs it against a SQL Server service container.
 The move to memberships is proved there on databases the earlier version made and used. `Store/Upgrade/Earlier` keeps
 that version's table as it was, with Identity's own routes on it, so a test can add people the old way, start the new
 host, and compare every row. `MembershipMigrationTests` signs those people in again by each way in, cuts the upgrade
-off after every one of its commands in turn, and starts two hosts at once.
+off after every one of its commands in turn, and starts two hosts at once. It also starts a host with no word, or with
+another upgrade's name, and compares the whole database before and after. For the tenants the start makes, it holds a
+table so that two hosts both stand at the missing row, and then lets them go together. `ProductTenantsDatabaseTests`
+has the rest of what the start does with tenants.
 
 The callback and the second step's code run there on `ScriptedProvider`, which writes the external cookie as a
 provider's handler would.
@@ -339,7 +371,7 @@ An account made through LinkedIn starts without a name, since the callback doesn
 gives.
 
 Tenants are not used in full yet. Nothing makes a membership but registering at a product with an open tenant, so
-nobody can invite a person or choose between two tenants, and a tenant's products and state are kept but not read.
+nobody can invite a person or choose between two tenants, and no request reads a tenant's products or its state.
 
 A few smaller limits: one Google account links to one account only. Identity's own validation messages, like a
 password that's too short, come in English whatever the site's language. And the cookie's `/account/refresh` route (for bearer tokens) is mapped but unused.

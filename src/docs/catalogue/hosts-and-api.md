@@ -256,7 +256,7 @@ pushes, pulls or rebases.
 | Passkeys | Add, list and remove passkeys, and sign in with one, under `/account/passkeys` | `LouisAgent.Accounts/Endpoints/AccountRoutes.cs` |
 | Two-factor | An authenticator app (TOTP) and recovery codes | `src/web/LouisAgent.Web.Accounts` |
 | Tenants | A person has one account, and a membership says which tenant they are in. The address names only the product, and a new account joins the product's open tenant when it names one | `LouisAgent.Accounts/Tenants/` |
-| Migrations | The database is brought up to date as the host starts | `LouisAgent.Accounts/Store/AccountsMigrator.cs` |
+| Migrations | The database is brought up to date as the host starts. One that holds accounts waits for your word, `Accounts:CopyTakenBefore`, that a copy was taken | `LouisAgent.Accounts/Store/AccountsMigrator.cs` |
 | Mail | A sender behind Identity's `IEmailSender`; the one shipped logs the mail instead of sending it | `LouisAgent.Accounts/Mail/LogEmailSender.cs` |
 
 These are the accounts' routes. The first ten are ASP.NET Core Identity's own, mapped by `MapIdentityApi` in

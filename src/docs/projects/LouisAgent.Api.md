@@ -890,7 +890,8 @@ as. Outside Docker,
 
 An id and a tenant are lower-case letters, digits and dashes. The start refuses a product with no address, an entry
 that isn't a host name, one address on two products, an operator's product with no `Tenant` or with an `OpenTenant`,
-and a customers' product with a `Tenant`. Today the address and the tenants are acted on, the tenants by the accounts
+a customers' product with a `Tenant`, and an `OpenTenant` that is the `Tenant` of a product for the operator. Today
+the address and the tenants are acted on, the tenants by the accounts
 ([how a new account joins one](LouisAgent.Accounts.md#4-the-product-and-the-tenants)). `Identity` and `Toolsets` are
 read and checked, and nothing else reads them yet.
 

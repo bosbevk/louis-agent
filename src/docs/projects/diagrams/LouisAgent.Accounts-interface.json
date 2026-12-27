@@ -18,8 +18,17 @@
         "name": "AccountsOptions",
         "kind": "record",
         "members": [
-          "+SqlUrl, CookieDomain",
+          "+SqlUrl, CookieDomain, CopyTakenBefore",
           "+Google, Microsoft, LinkedIn ProviderKeys?"
+        ]
+      },
+      {
+        "id": "atstart",
+        "name": "AccountsMigrator, ProductTenants",
+        "kind": "static, run as the host starts",
+        "members": [
+          "+MigrateAsync(db, copyTakenBefore, log)",
+          "+AddMissingAsync(db, ProductHosts, now)"
         ]
       },
       {
@@ -114,14 +123,16 @@
     ],
     "relations": [
       { "from": "startup", "to": "options", "kind": "uses", "word": "takes" },
+      { "from": "startup", "to": "atstart", "kind": "uses", "word": "runs" },
+      { "from": "atstart", "to": "db", "kind": "uses", "word": "upgrades, adds tenants" },
       { "from": "startup", "to": "iprovider", "kind": "uses", "word": "adds each with keys" },
       { "from": "middleware", "to": "current", "kind": "uses", "word": "sets" },
       { "from": "store", "to": "current", "kind": "holds" },
       { "from": "store", "to": "db", "kind": "holds" },
       { "from": "db", "to": "user", "kind": "holds" },
       { "from": "db", "to": "tenantproduct", "kind": "holds" },
-      { "from": "membership", "to": "user", "kind": "uses", "word": "says is in" },
-      { "from": "membership", "to": "tenant", "kind": "uses" },
+      { "from": "membership", "to": "user", "kind": "uses", "word": "joins" },
+      { "from": "membership", "to": "tenant", "kind": "uses", "word": "joins" },
       { "from": "tenantproduct", "to": "tenant", "kind": "uses" },
       { "from": "providers", "to": "iprovider", "kind": "implements" },
       { "from": "routes", "to": "store", "kind": "uses", "word": "through UserManager" }

@@ -12,6 +12,7 @@ public sealed class AccountsOptions
 {
     private string? _sqlUrl;
     private string? _cookieDomain;
+    private string? _copyTakenBefore;
 
     /// <summary>The section the settings are read from.</summary>
     public const string Section = "Accounts";
@@ -28,6 +29,16 @@ public sealed class AccountsOptions
     {
         get => _cookieDomain;
         set => _cookieDomain = SettingText.Given(value);
+    }
+
+    /// <summary>
+    /// The word of a person that a copy of the database was taken: the name of the upgrade it was taken before. A
+    /// database that holds accounts is upgraded only when this names the newest upgrade it waits for.
+    /// </summary>
+    public string? CopyTakenBefore
+    {
+        get => _copyTakenBefore;
+        set => _copyTakenBefore = SettingText.Given(value);
     }
 
     /// <summary>Google's keys.</summary>

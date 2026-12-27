@@ -173,6 +173,17 @@ public class ProductHostsTests
         AssertStops("Products:two:Tenant", ("Products:two:Hosts:0", "two.example"),
             ("Products:two:Audience", "operator"));
 
+    /// <summary>
+    /// The operator's tenant is nobody's open tenant, or whoever registers at a customers' address would join it. The
+    /// refusal names both settings.
+    /// </summary>
+    [TestCase("Products:one:OpenTenant")]
+    [TestCase("Products:two:Tenant")]
+    public void AnOpenTenantThatIsTheOperators_StopsTheStart(string named) =>
+        AssertStops(named, ("Products:one:Hosts:0", "one.example"), ("Products:one:OpenTenant", " workshop "),
+            ("Products:two:Hosts:0", "two.example"), ("Products:two:Audience", "operator"),
+            ("Products:two:Tenant", "workshop"));
+
     /// <summary>A customers' product names no tenant of its own.</summary>
     [Test]
     public void ACustomersProductWithATenant_StopsTheStart() =>

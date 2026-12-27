@@ -9,6 +9,7 @@ using LouisAgent.Accounts.Mail;
 using LouisAgent.Accounts.Messages;
 using LouisAgent.Accounts.Products;
 using LouisAgent.Accounts.Store;
+using LouisAgent.Accounts.Tenants;
 using LouisAgent.Accounts.Users;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -112,17 +113,27 @@ public static class AccountsStartup
         if (products.IsEmpty)
             throw new InvalidOperationException(MessageText.Format(AccountErrorMessage.ProductNeeded));
 
-        // The migrations run here, before the app listens, so a request never meets a half-built schema. A tenant a
-        // product names is a row like any other, so a membership can point at it.
-        var tenants = products.Products.Values.Select(product => product.Tenant ?? product.OpenTenant)
-            .OfType<string>().Distinct().ToList();
+        // Done here, before the app listens, so a request never meets a half-built schema.
         using (var scope = app.Services.CreateScope())
-            AccountsMigrator.MigrateAsync(scope.ServiceProvider.GetRequiredService<AccountsDbContext>(), tenants,
-                app.Logger).GetAwaiter().GetResult();
+            PrepareDatabaseAsync(scope.ServiceProvider, app.Logger).GetAwaiter().GetResult();
 
         app.UseAccountMiddleware(products);
         ((IApplicationBuilder)app).Properties[Used] = true;
         return app;
+    }
+
+    /// <summary>
+    /// The accounts' database as the host needs it: upgraded, with the products' tenants in it. A tenant whose people
+    /// have no product is told in the log.
+    /// </summary>
+    private static async Task PrepareDatabaseAsync(IServiceProvider services, ILogger log)
+    {
+        var db = services.GetRequiredService<AccountsDbContext>();
+        await AccountsMigrator.MigrateAsync(db, services.GetRequiredService<AccountsOptions>().CopyTakenBefore, log);
+
+        var now = services.GetRequiredService<TimeProvider>().GetUtcNow();
+        await ProductTenants.AddMissingAsync(db, services.GetRequiredService<ProductHosts>(), now);
+        ProductTenants.LogWithoutProduct(await ProductTenants.FindWithoutProductAsync(db, now), log);
     }
 
     /// <summary>

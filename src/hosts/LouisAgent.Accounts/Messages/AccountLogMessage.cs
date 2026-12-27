@@ -33,4 +33,10 @@ public enum AccountLogMessage
                  """)]
     [Holes(typeof(AccountsDoubledHoles))]
     AccountsDoubled,
+
+    [Description("""
+                 The tenant {Tenant} has {Members} member(s) and no product. If its people had a web address of their own, name a product with that address in Products, and name this tenant there: as the product's OpenTenant, or as its Tenant when the product is for the operator.
+                 """)]
+    [Holes(typeof(TenantWithoutProductHoles))]
+    TenantWithoutProduct,
 }

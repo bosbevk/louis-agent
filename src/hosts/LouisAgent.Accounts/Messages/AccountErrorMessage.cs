@@ -15,6 +15,12 @@ public enum AccountErrorMessage
     ProductNotResolved,
 
     [Description("""
+                 The accounts' database holds {Accounts} account(s), and this version changes it with no way back but a copy, so it wasn't upgraded and nothing in it was changed. Stop every copy of the earlier version and take a copy of the database. Then set Accounts:CopyTakenBefore to {Upgrade} and start this one again.
+                 """)]
+    [Holes(typeof(CopyNeededHoles))]
+    CopyNeeded,
+
+    [Description("""
                  {Count} accounts share an email or a user name with another, and from this version each may stand once, so the accounts' database wasn't upgraded and nothing in it was changed. The earlier version still runs on it: give each its own there, then start this one again. By their ids they are: {Ids}
                  """)]
     [Holes(typeof(AccountsDoubledHoles))]

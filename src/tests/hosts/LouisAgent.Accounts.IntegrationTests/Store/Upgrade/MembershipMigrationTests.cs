@@ -7,7 +7,9 @@ using LouisAgent.Accounts.IntegrationTests.Endpoints.TwoFactor;
 using LouisAgent.Accounts.IntegrationTests.Store.Upgrade.Earlier;
 using LouisAgent.Accounts.Store;
 using LouisAgent.Accounts.Tenants;
+using LouisAgent.Accounts.Users;
 using LouisAgent.Testing.Logging;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using static LouisAgent.Accounts.IntegrationTests.TestDatabase;
@@ -16,13 +18,17 @@ namespace LouisAgent.Accounts.IntegrationTests.Store.Upgrade;
 
 /// <summary>
 /// From one tenant on every account to a membership for each: a database the earlier version made and used keeps all
-/// its accounts, or stays just as it was. And who joins which tenant from then on. Runs when
-/// <c>ACCOUNTS_SQL_TEST_URL</c> is set.
+/// its accounts, or stays just as it was, and nothing is upgraded before a person says a copy was taken. And which
+/// tenants the start makes, and who joins them. Runs when <c>ACCOUNTS_SQL_TEST_URL</c> is set.
 /// </summary>
 [Category("Integration")]
 public class MembershipMigrationTests
 {
     private const string Database = "puls_accounts_test_upgrade";
+
+    /// <summary>The upgrade itself, by the name a person gives once the copy is taken.</summary>
+    private const string Upgrade = "20261227144726_OneAccountManyTenants";
+
     private const string Password = "Long-enough-1";
     private const string Origin = "http://localhost";
     private const string AuthenticatorKey = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
@@ -65,7 +71,7 @@ public class MembershipMigrationTests
 
         // The one column that goes is left out of both, so nothing else on an account may differ.
         var before = await DatabaseContents.ReadAsync(Database, except: "TenantId");
-        await using var host = await AccountsTestHost.StartAsync(Database, map: ScriptedProvider.Map);
+        await using var host = await StartAsync(map: ScriptedProvider.Map);
         var after = await DatabaseContents.ReadAsync(Database, except: "TenantId");
 
         string handle = Base64Url.EncodeToString(Encoding.UTF8.GetBytes(ann));
@@ -96,6 +102,43 @@ public class MembershipMigrationTests
         }), "Ben's password and Google; Ann's password alone, with the code, Google with the code, and the passkey");
     }
 
+    /// <summary>
+    /// With accounts in it, and nobody's word that a copy was taken, the database stays as it is, and the refusal says
+    /// what to do. Then the same host starts.
+    /// </summary>
+    [Test]
+    public async Task AccountsAndNoWord_StopsTheStart_AndChangesNothing()
+    {
+        await AssertWordNeededAsync(given: null);
+
+        await using var host = await StartAsync();
+        Assert.That(await MembershipsAsync(), Has.Count.EqualTo(2));
+    }
+
+    /// <summary>The word names this one upgrade: an earlier one's name, or anything else, says nothing of it.</summary>
+    [TestCase("20261107111433_Accounts")]
+    [TestCase("OneAccountManyTenants")]
+    [TestCase("yes")]
+    public Task TheNameOfAnEarlierUpgrade_IsNotEnough(string given) => AssertWordNeededAsync(given);
+
+    /// <summary>
+    /// With no account in it there is nothing to lose: a database that isn't there yet, and one the earlier version
+    /// made, are brought up to date by themselves. Nor does a start with nothing to upgrade ask, whoever joined since.
+    /// </summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task ANewDatabase_NeedsNoWord(bool madeEarlier)
+    {
+        if (madeEarlier) await (await EarlierVersion.StartAsync(Database)).DisposeAsync();
+
+        Assert.That(async () =>
+        {
+            await using var host = await AccountsTestHost.StartAsync(Database);
+            await host.SignUpAsync(Ann.Email, Password);
+        }, Throws.Nothing);
+        Assert.That(async () => await (await AccountsTestHost.StartAsync(Database)).DisposeAsync(), Throws.Nothing);
+    }
+
     /// <summary>Two accounts with one email, in whatever case, are counted before anything is changed.</summary>
     [Test]
     public async Task TwoWithOneEmail_ChangesNothing() =>
@@ -120,7 +163,8 @@ public class MembershipMigrationTests
             ben = await before.AddAsync(Ben with { Email = Ann.Email, UserName = Ann.Email });
         }
 
-        Assert.That(() => AccountsTestHost.StartAsync(Database), Throws.InvalidOperationException);
+        Assert.That(() => StartAsync(),
+            Throws.InvalidOperationException.With.Message.StartsWith("2 accounts share an email or a user name"));
 
         await using (var earlier = await EarlierVersion.StartAsync(Database))
         {
@@ -129,7 +173,7 @@ public class MembershipMigrationTests
             await earlier.ChangeEmailAsync(ben, Ben.Email);
         }
 
-        await using var host = await AccountsTestHost.StartAsync(Database);
+        await using var host = await StartAsync();
         Assert.That(await PasswordAsync(host, new LoginBody(Ben.Email, Password)), Is.EqualTo((ben, "acme")));
         Assert.That(await MembershipsAsync(), Has.Count.EqualTo(3));
     }
@@ -145,14 +189,14 @@ public class MembershipMigrationTests
         string ann = await earlier.AddAsync(Ann);
         var log = new KeptLog();
         var held = await HeldMigrationLock.TakeAsync(Database);
-        var starting = Task.Run(() => AccountsTestHost.StartAsync(Database, log: log));
+        var starting = Task.Run(() => StartAsync(log));
         await held.WaitForHostsAsync(1);
 
         string ben = await earlier.AddAsync(Ben with { Email = Ann.Email });
         var before = await DatabaseContents.ReadAsync(Database);
         await held.DisposeAsync();
 
-        await AssertStoppedAsync(starting, log, before, ann, ben);
+        await AssertDoubledAsync(starting, log, before, ann, ben);
     }
 
     /// <summary>
@@ -171,7 +215,7 @@ public class MembershipMigrationTests
             : earlier.ChangeEmailAsync(cas, Ann.Email));
 
         await using var db = Open(Database, another);
-        await AccountsMigrator.MigrateAsync(db, ["home"], new KeptLog());
+        await AccountsMigrator.MigrateAsync(db, Upgrade, new KeptLog());
 
         Assert.That(another.Meanwhile, Is.Not.Null, "there was a count");
         Assert.That(() => another.Meanwhile!, Throws.Exception, "the earlier version met the new tables");
@@ -205,7 +249,7 @@ public class MembershipMigrationTests
             cutAfter.Add(last);
         }
 
-        await using var host = await AccountsTestHost.StartAsync(Database);
+        await using var host = await StartAsync();
         Assert.Multiple(async () =>
         {
             Assert.That(cutAfter, Has.Some.Contains("INTO [Memberships]"), "it was cut off with the people half moved");
@@ -231,8 +275,7 @@ public class MembershipMigrationTests
         }
 
         var held = await HeldMigrationLock.TakeAsync(Database);
-        var starting = Enumerable.Range(0, 2).Select(_ => Task.Run(() => AccountsTestHost.StartAsync(Database)))
-            .ToList();
+        var starting = Enumerable.Range(0, 2).Select(_ => Task.Run(() => StartAsync())).ToList();
         await held.WaitForHostsAsync(2);
         await held.DisposeAsync();
         await using var first = await starting[0];
@@ -246,6 +289,49 @@ public class MembershipMigrationTests
             foreach (var host in new[] { first, second })
                 Assert.That(await PasswordAsync(host, new LoginBody(Ben.Email, Password)), Is.EqualTo((ben, "acme")));
         });
+    }
+
+    /// <summary>
+    /// Two copies that both come to a table's missing row at the same moment make it once, and both start.
+    /// </summary>
+    [TestCase("Tenants")]
+    [TestCase("TenantProducts")]
+    public async Task TwoCopiesSeedTheOpenTenantOnce(string table)
+    {
+        await ResetAsync(Database);
+        var held = await HeldTable.TakeAsync(Database, table);
+        var starting = Enumerable.Range(0, 2).Select(_ => Task.Run(() => AccountsTestHost.StartAsync(Database)))
+            .ToList();
+        await held.WaitForHostsAsync(2);
+        await held.DisposeAsync();
+
+        Assert.That(async () =>
+        {
+            foreach (var host in await Task.WhenAll(starting)) await host.DisposeAsync();
+        }, Throws.Nothing);
+        var now = await DatabaseContents.ReadAsync(Database);
+        Assert.That((now.Rows["Tenants"].Count, now.Rows["TenantProducts"].Count), Is.EqualTo((1, 1)));
+    }
+
+    /// <summary>A product somebody took away stays away at the next start, and a tenant keeps its name.</summary>
+    [Test]
+    public async Task AProductTakenAway_IsNotGivenBackAtTheStart()
+    {
+        await (await AccountsTestHost.StartAsync(Database)).DisposeAsync();
+        await using (var db = Open(Database))
+        {
+            (await db.TenantProducts.SingleAsync()).Until = Now;
+            var home = await db.Tenants.SingleAsync();
+            (home.Name, home.State) = ("The Smiths", TenantState.Paused);
+            await db.SaveChangesAsync();
+        }
+
+        var before = await DatabaseContents.ReadAsync(Database);
+        await (await AccountsTestHost.StartAsync(Database)).DisposeAsync();
+        var after = await DatabaseContents.ReadAsync(Database);
+
+        Assert.That(after.Rows["TenantProducts"], Is.EqualTo(before.Rows["TenantProducts"]));
+        Assert.That(after.Rows["Tenants"], Is.EqualTo(before.Rows["Tenants"]));
     }
 
     /// <summary>
@@ -268,6 +354,7 @@ public class MembershipMigrationTests
         await using (var db = Open(Database))
         {
             await db.Users.ExecuteDeleteAsync();
+            await db.TenantProducts.ExecuteDeleteAsync();
             await db.Tenants.ExecuteDeleteAsync();
         }
 
@@ -304,31 +391,62 @@ public class MembershipMigrationTests
 
         var before = await DatabaseContents.ReadAsync(Database);
         var log = new KeptLog();
-        await AssertStoppedAsync(AccountsTestHost.StartAsync(Database, log: log), log, before, ann, other);
+        await AssertDoubledAsync(StartAsync(log), log, before, ann, other);
+    }
+
+    /// <summary>The start was refused because of these two accounts, which the log names too, by their ids.</summary>
+    private static async Task AssertDoubledAsync(Task<AccountsTestHost> starting, KeptLog log, DatabaseContents before,
+        string one, string other)
+    {
+        string[] told = ["2 accounts share an email or a user name", one, other];
+        await AssertStoppedAsync(starting, log, before, told);
+        Assert.Multiple(() =>
+        {
+            foreach (string part in told) Assert.That(log.LinesFrom(LogLevel.Trace), Has.Some.Contains(part));
+        });
     }
 
     /// <summary>
-    /// The start was refused because of these two accounts, which the log names by their ids and never by an email,
-    /// and the database is as it was.
+    /// With two accounts of the earlier version and only this for a word, a start is refused: it says how many
+    /// accounts there are, that a copy is the way back, and the setting with the exact name to give it.
+    /// </summary>
+    private static async Task AssertWordNeededAsync(string? given)
+    {
+        await using (var earlier = await EarlierVersion.StartAsync(Database))
+        {
+            await earlier.AddAsync(Ann);
+            await earlier.AddAsync(Ben);
+        }
+
+        var before = await DatabaseContents.ReadAsync(Database);
+        var log = new KeptLog();
+        await AssertStoppedAsync(AccountsTestHost.StartAsync(Database, log: log, copyTakenBefore: given), log, before,
+            "holds 2 account(s)", "no way back but a copy", $"set Accounts:CopyTakenBefore to {Upgrade} and");
+    }
+
+    /// <summary>
+    /// The start was refused and said all of this, neither it nor the log holds an email, and the database is as it
+    /// was.
     /// </summary>
     private static async Task AssertStoppedAsync(Task<AccountsTestHost> starting, KeptLog log, DatabaseContents before,
-        params string[] ids)
+        params string[] told)
     {
         var refused = await starting.ContinueWith(start => start.Exception?.InnerException);
         var now = await DatabaseContents.ReadAsync(Database);
-        var lines = log.LinesFrom(LogLevel.Trace);
 
         Assert.Multiple(() =>
         {
-            Assert.That(refused?.Message, Does.StartWith("2 accounts share an email or a user name").And.Contain(ids[0])
-                .And.Contain(ids[1]));
-            Assert.That(lines, Has.Some.Contains("2 accounts share an email or a user name").And.Some.Contains(ids[0])
-                .And.Some.Contains(ids[1]));
-            Assert.That(lines.Append($"{refused}"), Has.None.Contains("example.com").IgnoreCase);
+            foreach (string part in told) Assert.That(refused?.Message ?? "it started", Does.Contain(part));
+            Assert.That(log.LinesFrom(LogLevel.Trace).Append($"{refused}"),
+                Has.None.Contains("example.com").IgnoreCase);
             Assert.That(now.Schema, Is.EqualTo(before.Schema));
             Assert.That(now.Rows, Is.EqualTo(before.Rows));
         });
     }
+
+    /// <summary>Starts the host with a person's word that the copy was taken.</summary>
+    private static Task<AccountsTestHost> StartAsync(KeptLog? log = null, Action<WebApplication>? map = null) =>
+        AccountsTestHost.StartAsync(Database, map: map, log: log, copyTakenBefore: Upgrade);
 
     /// <summary>Cuts the upgrade off after this many commands: the last one, or none if it got through.</summary>
     private static async Task<string?> StartCutOffAsync(int after)
@@ -337,7 +455,7 @@ public class MembershipMigrationTests
         await using var db = Open(Database, cut);
         try
         {
-            await AccountsMigrator.MigrateAsync(db, ["home"], new KeptLog());
+            await AccountsMigrator.MigrateAsync(db, Upgrade, new KeptLog());
         }
         catch (CutOffException)
         {

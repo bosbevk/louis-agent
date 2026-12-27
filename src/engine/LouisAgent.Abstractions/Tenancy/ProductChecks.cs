@@ -12,6 +12,7 @@ internal static class ProductChecks
     [
         .. products.SelectMany(product => OfAddresses(product.Key, product.Value)),
         .. products.SelectMany(product => OfTenants(product.Key, product.Value)),
+        .. OfOperatorsTenants(products),
         .. OfSharedAddresses(products),
     ];
 
@@ -47,6 +48,21 @@ internal static class ProductChecks
             if (name is null || IsPlain(name)) continue;
             var written = new ProductTenantHoles(id, setting, name);
             yield return MessageText.Format(ProductErrorMessage.TenantNotPlain, written);
+        }
+    }
+
+    /// <summary>An operator's product's tenant is nobody's open tenant: a new account would join it.</summary>
+    private static IEnumerable<string> OfOperatorsTenants(IReadOnlyDictionary<string, ProductOptions> products)
+    {
+        var operators = products.Where(product => product.Value.Audience == ProductAudience.Operator).ToList();
+        foreach (var (id, product) in products.Where(product => product.Value.Audience == ProductAudience.Customers))
+        {
+            if (product.OpenTenant is not { } open) continue;
+            foreach (var owner in operators.Where(own => own.Value.Tenant == open))
+            {
+                var both = new ProductSharedTenantHoles(id, owner.Key, open);
+                yield return MessageText.Format(ProductErrorMessage.OpenTenantIsOperators, both);
+            }
         }
     }
 
