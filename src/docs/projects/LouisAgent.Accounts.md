@@ -311,6 +311,15 @@ credential the browser made, and keep it under the name the person gave it. Ther
 Identity checks the browser's `Origin` against the request, so a credential made for another site is refused. An
 attestation sent when no options are under way is a 400, with Identity's reason.
 
+An account has at most ten passkeys, as in Microsoft's own template, and a host changes it with `Accounts:MaxPasskeys`,
+from 1 to 50. Somebody at the limit is told so when they ask for the options, before their browser asks for a
+fingerprint, in words that say to take one off first. The save asks again, because the options may have been handed out
+while there was still room. Two that come at the same moment take turns: the save waits in the account's own line
+(`Store/AccountQueue`, part 9), counts what is there when its turn comes, and only then keeps the new one. So the last
+place goes to one of them, and the other reads the same words. An account that has more than the limit, because it had
+them before or the number was lowered, keeps them all and signs in with each. It just can't add another until it is
+under the limit.
+
 *Decided in:* F61.5.
 
 ### 9. Two-factor
@@ -416,6 +425,7 @@ src/hosts/LouisAgent.Accounts/
 ├── Mail/                # LogEmailSender behind Identity's IEmailSender
 ├── Messages/            # AccountErrorMessage, AccountLogMessage, AccountUserText (ADR 0009)
 ├── Migrations/          # what `dotnet ef migrations add` wrote, not sized by the file rule; OneAccountManyTenants also counts and moves people, by hand
+├── Passkeys/            # PasskeyLimit (the most an account may have, and the setting's range)
 ├── Products/            # CurrentProduct (the product this request reached), CurrentProductMiddleware
 ├── Store/               # AccountsDbContext, AccountUserStore, AccountQueue (one request at a time for an account), AccountsMigrator, WireNameConverter, the design-time factory (names Identity's schema version 3)
 ├── Tenants/             # Membership, MembershipRole, TenantProduct, ProductTenants (the tenants the products name, made as the host starts), TenantAccess (which are a person's own now), ChosenTenant (the choice, in the sign-in's notes)
@@ -449,6 +459,7 @@ its own.
 | `Accounts:CopyTakenBefore` | where the host runs, for one upgrade; empty in the program's `appsettings.json` | The word that a copy of the database was taken: the whole name of the newest upgrade it waits for, as the error gives it. Empty, a database that holds accounts isn't upgraded and the host doesn't start |
 | `Accounts:SignInKeysDirectory` | the program's `appsettings.Docker.json`, as `/sign-in-keys`; empty in its `appsettings.json` | The folder the keys behind every sign-in are kept in. Empty, only Development starts, with a warning; a folder the agent's runner can reach, one inside `Agent:WorkspaceRoot`, or one that can't be used, stops the start (part 3) |
 | `Accounts:SignInKeysCheckTimeout` | the program's `appsettings.json`, as `00:00:10` | How long the start waits for each check that the keys' folder is the app's alone, from `00:00:01` to `00:01:00`. A later answer stops the start, as does a value outside the range; empty is ten seconds |
+| `Accounts:MaxPasskeys` | the program's `appsettings.json`, as `10` | The most passkeys an account may have, from 1 to 50. A value outside the range, or one that is no whole number, stops the start; empty is ten. Who has more already keeps them (part 8) |
 | `Products` | the program's `appsettings.json` | The products and their addresses; at least one when accounts are on |
 | `Products:{product}:OpenTenant` | the program's `appsettings.json` | The tenant whoever registers there joins, as a member; unset, they join none (the starter's is `site`). Never an operator's product's tenant |
 | `Products:{product}:Tenant` | the program's `appsettings.json` | The tenant an operator's product has of its own (the coding demo's is `operator`) |
@@ -509,7 +520,9 @@ handler would.
 
 Passkeys and two-factor need no device. The passkey routes are proved with a software authenticator the tests write
 themselves (`SoftwareAuthenticator`: an ES256 key, a "none" attestation, and the CBOR by hand on
-`System.Formats.Cbor`). Two-factor is proved with a TOTP of the tests' own (`Endpoints/TwoFactor/Totp`, RFC 6238).
+`System.Formats.Cbor`). `PasskeyLimitTests` fills an account to the limit, and sends two passkeys for the last place at
+once, to one copy of the host and to two: the first save is held until SQL Server says the other request waits behind
+it, so the two always overlap. Two-factor is proved with a TOTP of the tests' own (`Endpoints/TwoFactor/Totp`, RFC 6238).
 
 ## Limits and plans
 

@@ -2,14 +2,15 @@ using LouisAgent.Abstractions.Messages;
 using LouisAgent.Accounts.External;
 using LouisAgent.Accounts.Messages;
 using LouisAgent.Accounts.Messages.Holes.Config;
+using LouisAgent.Accounts.Passkeys;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;
 
 namespace LouisAgent.Accounts.Config;
 
 /// <summary>
-/// The checks of the accounts' settings as the host starts: a database address the SQL client can read, a time in its
-/// range, and each sign-in provider given both its keys or neither, each failure naming its key.
+/// The checks of the accounts' settings as the host starts: a database address the SQL client can read, a time and a
+/// number in their ranges, and each sign-in provider given both its keys or neither, each failure naming its key.
 /// </summary>
 public sealed class AccountsOptionsChecks : IValidateOptions<AccountsOptions>
 {
@@ -20,6 +21,7 @@ public sealed class AccountsOptionsChecks : IValidateOptions<AccountsOptions>
         [
             UnreadableSqlUrl(options.SqlUrl),
             SignInKeysCheckTime.RefusalOf(options.CheckTimeout),
+            PasskeyLimit.RefusalOf(options.PasskeysAllowed),
             HalfSet(nameof(AccountsOptions.Google), options.Google),
             HalfSet(nameof(AccountsOptions.Microsoft), options.Microsoft),
             HalfSet(nameof(AccountsOptions.LinkedIn), options.LinkedIn)

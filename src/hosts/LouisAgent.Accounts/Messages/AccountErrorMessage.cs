@@ -95,6 +95,12 @@ public enum AccountErrorMessage
     SignInKeysCheckTimeoutOutOfRange,
 
     [Description("""
+                 Accounts:MaxPasskeys is '{Given}', and must be a whole number from {Lowest} to {Highest}: the most passkeys an account may have.
+                 """)]
+    [Holes(typeof(MaxPasskeysHoles))]
+    MaxPasskeysOutOfRange,
+
+    [Description("""
                  Accounts and the visitors' door can't be on together: leave Api:Door:Identities empty, or Accounts:SqlUrl.
                  """)]
     AccountsWithTheDoor,

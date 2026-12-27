@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Accounts.Config;
 using LouisAgent.Accounts.Contracts;
+using LouisAgent.Accounts.Store;
 using LouisAgent.Accounts.Users;
 using LouisAgent.Testing.Folders;
 using LouisAgent.Testing.Logging;
@@ -10,6 +11,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -49,11 +51,13 @@ internal sealed class AccountsTestHost : IAsyncDisposable
     /// <summary>
     /// Starts the host on the fixture's database, with one product whose new accounts join this open tenant. A test
     /// about a host that doesn't start gives the log it reads, one about an upgrade the word that a copy was taken,
-    /// and one about several products the settings of the others.
+    /// one about several products the settings of the others, one about passkeys the most an account may have, and
+    /// one about two requests at once what stands between the host and its database.
     /// </summary>
     public static async Task<AccountsTestHost> StartAsync(string database, string? openTenant = "home",
         Action<WebApplication>? map = null, KeptLog? log = null, string? copyTakenBefore = null,
-        IReadOnlyDictionary<string, string?>? otherProducts = null)
+        IReadOnlyDictionary<string, string?>? otherProducts = null, int? maxPasskeys = null,
+        IInterceptor? between = null)
     {
         var address = new SqlConnectionStringBuilder(TestDatabase.Url) { InitialCatalog = database };
         var mail = new CapturingEmailSender();
@@ -73,9 +77,12 @@ internal sealed class AccountsTestHost : IAsyncDisposable
         {
             SqlUrl = address.ConnectionString,
             CopyTakenBefore = copyTakenBefore,
-            SignInKeysDirectory = KeysFolder
+            SignInKeysDirectory = KeysFolder,
+            MaxPasskeys = maxPasskeys
         };
         builder.AddLouisAgentAccounts(accounts);
+        if (between is not null)
+            builder.Services.ConfigureDbContext<AccountsDbContext>(db => db.AddInterceptors(between));
         builder.Services.AddSingleton<IEmailSender<AccountUser>>(mail);
         var app = builder.Build();
         app.UseLouisAgentAccounts(ChildAccount.Host);

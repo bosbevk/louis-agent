@@ -32,4 +32,8 @@ public enum AccountUserText
 
     [Description("The passkey couldn't be added: {Reason}")]
     PasskeyRefused,
+
+    [Description("The most passkeys an account can have is {Max}. Take one off first, then add the new one.")]
+    [Holes(typeof(PasskeysAtLimitHoles))]
+    PasskeysAtLimit,
 }

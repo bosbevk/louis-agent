@@ -95,6 +95,21 @@ public class AppSettingsDefaultsTests
         Assert.That(AppSettingsDefaults.Render([once, once]), Is.EqualTo(AppSettingsDefaults.Render([once])));
     }
 
+    /// <summary>A number a host may leave empty is written as the number it is by default, as any other is.</summary>
+    [Test]
+    public void ANumberThatMayBeLeftEmpty_IsWrittenAsItsDefault()
+    {
+        var section = new BoundSection("Shared", typeof(OptionalNumberOptions));
+
+        Assert.That(AppSettingsDefaults.Render([section]), Does.Contain("\"Most\": 10"));
+    }
+
+    /// <summary>A settings type with a number that may be left empty.</summary>
+    private sealed class OptionalNumberOptions
+    {
+        public int? Most { get; set; } = 10;
+    }
+
     /// <summary>A settings type with one setting.</summary>
     private sealed class OneOptions
     {

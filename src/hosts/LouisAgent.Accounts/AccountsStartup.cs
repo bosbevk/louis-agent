@@ -8,6 +8,7 @@ using LouisAgent.Accounts.Endpoints.Confirmation;
 using LouisAgent.Accounts.External;
 using LouisAgent.Accounts.Mail;
 using LouisAgent.Accounts.Messages;
+using LouisAgent.Accounts.Passkeys;
 using LouisAgent.Accounts.Products;
 using LouisAgent.Accounts.Store;
 using LouisAgent.Accounts.Tenants;
@@ -115,6 +116,10 @@ public static class AccountsStartup
             app.Logger.Log(LogLevel.Warning, AccountLogMessage.NoAccounts, tag: "ACCOUNTS");
             return app;
         }
+
+        // Asked here too, for a host put together by hand, which runs none of the settings' checks.
+        if (PasskeyLimit.RefusalOf(options.PasskeysAllowed) is { } outOfRange)
+            throw new InvalidOperationException(outOfRange);
 
         // Asked before the database is touched: accounts belong to products, so a host that names none doesn't start.
         var products = app.Services.GetRequiredService<ProductHosts>();

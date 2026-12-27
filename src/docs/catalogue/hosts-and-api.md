@@ -253,7 +253,7 @@ pushes, pulls or rebases.
 | Identity's own routes | Register, sign in, confirm an email, resend it, forget and reset a password, under `/account` | `LouisAgent.Accounts/Endpoints/AccountRoutes.cs` |
 | The person | `/account/me`, `PUT /account/profile`, `/account/password`, `/account/logout`, and `DELETE /account` to delete it | `LouisAgent.Accounts/Endpoints/AccountRoutes.cs` |
 | Sign in elsewhere | Google, Microsoft and LinkedIn (through OpenID Connect), linked and unlinked at `/account/external/{provider}` | `LouisAgent.Accounts/` |
-| Passkeys | Add, list and remove passkeys, and sign in with one, under `/account/passkeys` | `LouisAgent.Accounts/Endpoints/AccountRoutes.cs` |
+| Passkeys | Add, list and remove passkeys, and sign in with one, under `/account/passkeys`. An account can have `Accounts:MaxPasskeys` of them, 10 by default | `LouisAgent.Accounts/Endpoints/AccountRoutes.cs` |
 | Two-factor | An authenticator app (TOTP) and recovery codes | `src/web/LouisAgent.Web.Accounts` |
 | Tenants | A person has one account, and a membership says which tenant they are in. The address names only the product, and a new account joins the product's open tenant when it names one. A person chooses among their own, and every signed-in call to an agent route checks it | `LouisAgent.Accounts/Tenants/` |
 | Migrations | The database is brought up to date as the host starts. One that holds accounts waits for your word, `Accounts:CopyTakenBefore`, that a copy was taken | `LouisAgent.Accounts/Store/AccountsMigrator.cs` |
@@ -287,8 +287,8 @@ a provider or signs in with a passkey has no sign-in cookie of ours yet.
 | `POST /account/external/code` | open | Takes the second step's code after a provider |
 | `DELETE /account/external/{provider}` | signed in | Unlinks a provider |
 | `POST /account/password` | signed in | Sets a first password on an account made through a provider |
-| `POST /account/passkeys/options` | signed in | The options to make a passkey |
-| `POST /account/passkeys` | signed in | Adds the passkey made |
+| `POST /account/passkeys/options` | signed in | The options to make a passkey. A 400 when the account has `Accounts:MaxPasskeys` of them: take one off first |
+| `POST /account/passkeys` | signed in | Adds the passkey made. The same 400 at the limit |
 | `GET /account/passkeys` | signed in | The person's passkeys |
 | `DELETE /account/passkeys/{id}` | signed in | Removes one |
 | `POST /account/passkeys/request-options` | open | The options to sign in with a passkey |

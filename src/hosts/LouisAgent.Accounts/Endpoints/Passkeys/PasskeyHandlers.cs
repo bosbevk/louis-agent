@@ -1,10 +1,14 @@
 using System.Buffers.Text;
 using System.Security.Claims;
+using LouisAgent.Accounts.Config;
 using LouisAgent.Accounts.Contracts;
 using LouisAgent.Accounts.Messages;
+using LouisAgent.Accounts.Messages.Holes.Endpoints;
+using LouisAgent.Accounts.Store;
 using LouisAgent.Accounts.Users;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace LouisAgent.Accounts.Endpoints.Passkeys;
 
@@ -20,12 +24,17 @@ namespace LouisAgent.Accounts.Endpoints.Passkeys;
 /// </remarks>
 public static class PasskeyHandlers
 {
-    /// <summary>The options for <c>navigator.credentials.create()</c>, for the signed-in person.</summary>
-    public static async Task<Results<ContentHttpResult, UnauthorizedHttpResult>> CreationOptions(
-        ClaimsPrincipal principal, UserManager<AccountUser> users, SignInManager<AccountUser> signIn)
+    /// <summary>
+    /// The options for <c>navigator.credentials.create()</c>, for the signed-in person; none when the account has no
+    /// room for another, so the browser doesn't ask for one that can't be kept.
+    /// </summary>
+    public static async Task<Results<ContentHttpResult, UnauthorizedHttpResult, ValidationProblem>> CreationOptions(
+        ClaimsPrincipal principal, UserManager<AccountUser> users, SignInManager<AccountUser> signIn,
+        AccountsDbContext db, AccountsOptions settings)
     {
         var user = await users.GetUserAsync(principal);
         if (user is null) return TypedResults.Unauthorized();
+        if (await NoRoomAsync(db, user.Id, settings.PasskeysAllowed) is { } noRoom) return noRoom;
 
         string name = user.Email ?? user.UserName ?? user.Id;
         string options = await signIn.MakePasskeyCreationOptionsAsync(new PasskeyUserEntity
@@ -39,7 +48,8 @@ public static class PasskeyHandlers
 
     /// <summary>The credential the browser made, checked and kept under the name the person gave it.</summary>
     public static async Task<Results<NoContent, UnauthorizedHttpResult, ValidationProblem>> Add(
-        ClaimsPrincipal principal, PasskeyBody body, UserManager<AccountUser> users, SignInManager<AccountUser> signIn)
+        ClaimsPrincipal principal, PasskeyBody body, UserManager<AccountUser> users, SignInManager<AccountUser> signIn,
+        AccountsDbContext db, AccountsOptions settings)
     {
         var user = await users.GetUserAsync(principal);
         if (user is null) return TypedResults.Unauthorized();
@@ -62,9 +72,31 @@ public static class PasskeyHandlers
                 new { Reason = attestation.Failure.Message });
 
         attestation.Passkey.Name = string.IsNullOrWhiteSpace(body.Name) ? null : body.Name.Trim();
-        var added = await users.AddOrUpdatePasskeyAsync(user, attestation.Passkey);
+        // One add at a time for an account, so each is counted after the one before it was kept.
+        return await AccountQueue.RunAsync(db, user.Id,
+            () => KeepAsync(user.Id, attestation.Passkey, users, db, settings.PasskeysAllowed));
+    }
+
+    /// <summary>Keeps the passkey when the account, as it is now, has room for one more.</summary>
+    private static async Task<Results<NoContent, UnauthorizedHttpResult, ValidationProblem>> KeepAsync(string userId,
+        UserPasskeyInfo passkey, UserManager<AccountUser> users, AccountsDbContext db, int most)
+    {
+        if (await users.FindByIdAsync(userId) is not { } user) return TypedResults.Unauthorized();
+        if (await NoRoomAsync(db, userId, most) is { } noRoom) return noRoom;
+
+        var added = await users.AddOrUpdatePasskeyAsync(user, passkey);
         if (!added.Succeeded) return AccountProblems.Of(added);
         return TypedResults.NoContent();
+    }
+
+    /// <summary>The refusal of one more passkey; none while the account has fewer than the most it may have.</summary>
+    private static async Task<ValidationProblem?> NoRoomAsync(AccountsDbContext db, string userId, int most)
+    {
+        int count = await db.UserPasskeys.CountAsync(passkey => passkey.UserId == userId);
+        return count < most
+            ? null
+            : AccountProblems.Of(nameof(PasskeyBody.CredentialJson), AccountUserText.PasskeysAtLimit,
+                new PasskeysAtLimitHoles(most));
     }
 
     /// <summary>The person's passkeys, newest last.</summary>

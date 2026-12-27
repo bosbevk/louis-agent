@@ -1,5 +1,6 @@
 using LouisAgent.Abstractions.Settings;
 using LouisAgent.Accounts.External;
+using LouisAgent.Accounts.Passkeys;
 using Microsoft.Extensions.Configuration;
 
 namespace LouisAgent.Accounts.Config;
@@ -57,6 +58,19 @@ public sealed class AccountsOptions
     /// <summary>The same time as the start uses it, always there.</summary>
     internal TimeSpan CheckTimeout { get; private set; } = SignInKeysCheckTime.Default;
 
+    /// <summary>
+    /// The most passkeys an account may have: 10, and from 1 to 50. Empty is the default. An account that has more
+    /// already keeps them all and signs in with each; it only can't add another.
+    /// </summary>
+    public int? MaxPasskeys
+    {
+        get => PasskeysAllowed;
+        set => PasskeysAllowed = value ?? PasskeyLimit.Default;
+    }
+
+    /// <summary>The same number as the routes use it, always there.</summary>
+    internal int PasskeysAllowed { get; private set; } = PasskeyLimit.Default;
+
     /// <summary>Google's keys.</summary>
     public ProviderKeys Google { get; set; } = new();
 
@@ -70,15 +84,16 @@ public sealed class AccountsOptions
     public bool Enabled => SqlUrl is not null;
 
     /// <summary>
-    /// The settings in the host's <c>Accounts</c> section, defaults kept for what it doesn't set. A time that can't be
-    /// read as one is refused with its range.
+    /// The settings in the host's <c>Accounts</c> section, defaults kept for what it doesn't set. A time or a number
+    /// that can't be read as one is refused with its range.
     /// </summary>
     public static AccountsOptions From(IConfiguration configuration)
     {
         var section = configuration.GetSection(Section);
         // Asked before the binder, whose own refusal names no range.
-        if (SignInKeysCheckTime.RefusalOf(section[nameof(SignInKeysCheckTimeout)]) is { } refused)
-            throw new InvalidOperationException(refused);
+        string? refused = SignInKeysCheckTime.RefusalOf(section[nameof(SignInKeysCheckTimeout)]) ??
+                          PasskeyLimit.RefusalOf(section[nameof(MaxPasskeys)]);
+        if (refused is not null) throw new InvalidOperationException(refused);
 
         var options = new AccountsOptions();
         section.Bind(options);

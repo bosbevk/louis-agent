@@ -212,7 +212,7 @@ public static class AppSettingsDefaults
         Enum choice => JsonValue.Create(Wire(choice)),
         TimeSpan time => JsonValue.Create(time.ToString("c", CultureInfo.InvariantCulture)),
         Uri address => JsonValue.Create(address.ToString()),
-        IConvertible number when type.IsPrimitive || value is decimal => JsonValue.Create(
+        IConvertible number when value.GetType().IsPrimitive || value is decimal => JsonValue.Create(
             Convert.ToDecimal(number, CultureInfo.InvariantCulture)),
         IDictionary map => new JsonObject(map.Cast<DictionaryEntry>().Select(entry => KeyValuePair.Create(
             Convert.ToString(entry.Key, CultureInfo.InvariantCulture)!,
