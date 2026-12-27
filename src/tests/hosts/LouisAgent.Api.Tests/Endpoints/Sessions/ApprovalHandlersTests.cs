@@ -96,10 +96,11 @@ public class ApprovalHandlersTests
 
     /// <summary>
     /// A chat asked to write two files: the turn ends with a request for each, which are returned in order. The turn
-    /// of this number breaks before it streams, when one is named.
+    /// of this number breaks before it streams, when one is named, and with a task the server isn't finished with it
+    /// before that is done.
     /// </summary>
     private static async Task<(Chat Chat, List<ApprovalRequested> Asked)> AskedAsync(IApprovalPolicy? policy = null,
-        int? broken = null)
+        int? broken = null, Task? finished = null)
     {
         string workspace = Directory.CreateTempSubdirectory("approvals-").FullName;
         var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant,
@@ -108,7 +109,7 @@ public class ApprovalHandlersTests
             Write("c2", "rejected.txt")
         ])), _ => Done(), _ => Done());
         var app = ApiTestHost.Build(model: model, workspaceRoot: workspace, approvals: policy,
-            beforeTheGate: ServerErrors.AnswerAThrow, services: (builder, _) =>
+            beforeTheGate: server => ServerErrors.AnswerAThrow(server, finished), services: (builder, _) =>
             {
                 if (broken is { } turn) ServerErrors.BreakTurn(builder.Services, turn);
             });
@@ -448,6 +449,27 @@ public class ApprovalHandlersTests
                 Is.EqualTo((HttpStatusCode.InternalServerError, HttpStatusCode.OK)));
             Assert.That(chat.Wrote("approved.txt"), Is.True);
         });
+    }
+
+    /// <summary>
+    /// Whoever has the error of a going on that broke may ask again at once: it goes on while the server isn't finished
+    /// with the broken one yet.
+    /// </summary>
+    [Test]
+    public async Task GoingOnThatBreaks_IsOver_BeforeItsErrorGoesOut()
+    {
+        var finished = new TaskCompletionSource();
+        var (chat, asked) = await AskedAsync(broken: 2, finished: finished.Task);
+        await using var _ = chat;
+        foreach (var request in asked) (await chat.AnswerAsync(request.RequestId!, approved: true)).Dispose();
+
+        using var broke = await chat.ContinueAsync();
+        using var again = await chat.ContinueAsync();
+        await again.Content.ReadAsStringAsync();
+        finished.SetResult();
+
+        Assert.That((broke.StatusCode, again.StatusCode),
+            Is.EqualTo((HttpStatusCode.InternalServerError, HttpStatusCode.OK)));
     }
 
     /// <summary>

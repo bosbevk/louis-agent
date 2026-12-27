@@ -120,8 +120,8 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
         if (found.Session is not { } session) return SessionErrors.For(found, id);
         if (session.FromAVisitor) return RefuseVisitor();
         if (!session.TryStartTurn(http.RequestAborted, out var turn)) return SessionHandlers.RefuseBusy(session);
-        // The stream ends the turn; one that breaks before it streams ends with the request.
-        http.Response.RegisterForDispose(new HeldTurn(session, turn));
+        // The stream ends the turn; one that breaks before it streams ends here, before its error goes out.
+        using var held = HeldTurn.For(http.Response, session, turn);
         // Asked while the turn's lock is held, so two requests to go on can't both find the answers whole.
         if (!session.Conversation.ApprovalsAnswered)
         {
@@ -137,7 +137,7 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
         var turnTags = door.TagsForTurn(session.Id, session.Tags) with { Cause = session.Cause };
         var save = sessions.TurnSaveFor(session);
         // The calls the answers let run are for whom this request is, whoever asked or answered.
-        return TypedResults.ServerSentEvents(TurnStream.StreamAnswersAsync(session.Engine, session, turn, _turns, save,
+        return held.Stream(TurnStream.StreamAnswersAsync(session.Engine, session, turn, _turns, save,
             budgets, turnTags, SessionCaller.PrincipalOf(http)));
     }
 

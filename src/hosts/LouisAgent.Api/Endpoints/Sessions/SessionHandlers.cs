@@ -214,8 +214,8 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
         // A photo or a PDF is checked and kept before the turn starts, so a refused one starts nothing.
         if (!session.Files.TryKeep(request.Attachments ?? [], out string refusal)) return RefuseBadRequest(refusal);
         if (!session.TryStartTurn(http.RequestAborted, out var turn)) return RefuseBusy(session);
-        // The stream ends the turn; one that breaks before it streams ends with the request.
-        http.Response.RegisterForDispose(new HeldTurn(session, turn));
+        // The stream ends the turn; one that breaks before it streams ends here, before its error goes out.
+        using var held = HeldTurn.For(http.Response, session, turn);
 
         // What the message says about where it came from and why, kept for the turn and the ones that go on from it.
         session.Keep(request);
@@ -241,7 +241,7 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
         // so a chat open across midnight counts toward the new day everywhere.
         var turnTags = door.TagsForTurn(session.Id, session.Tags) with { Cause = session.Cause };
         // The turn runs for whom this request is, as the key gate let them in, whoever opened the chat.
-        return TypedResults.ServerSentEvents(TurnStream.StreamTurnAsync(session.Engine, session, prompt, turn, _turns,
+        return held.Stream(TurnStream.StreamTurnAsync(session.Engine, session, prompt, turn, _turns,
             sessions.TurnSaveFor(session, request), budgets, turnTags, SessionCaller.PrincipalOf(http)));
     }
 
