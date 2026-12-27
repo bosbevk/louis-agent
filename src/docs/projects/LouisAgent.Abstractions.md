@@ -72,8 +72,20 @@ and stop the call.
 Some rules must hold the same wherever they are asked, so they live here, once. `WorkspaceBoundary` keeps a path
 inside the workspace: relative only, never above the root, never through a symbolic link. `SensitiveFiles` names the
 secret files no tool reads, and `SecretDiffs` takes their content out of a patch of several files, so a diff lists
-a secret file and shows none of it. `ProcessRunner` is the one way to start a process: arguments passed as data, no shell,
-output captured and bounded ([ADR 0004](../adr/0004-arguments-as-data.md)). A run ends at its time limit or when its
+a secret file and shows none of it.
+
+`SecretDiffs` cuts a patch where each file's part starts, and `PatchHeader`, in `Workspace/Patches/`, reads what git
+wrote above that file's changes, by the format git documents
+([diff formats](https://git-scm.com/docs/diff-format)). That may be a file compared with one other (`diff --git`), or a
+merge's or a conflict's (`diff --cc`, `diff --combined`). A name with unusual characters comes in quotes, which
+`QuotedPath` takes off, and a colour a setting of git's adds is read past (`PatchLine`). A file is judged by every name
+its header gives. Only the first line of a hidden part stays, so you still see that the file changed. When the header
+names no file for certain, the part is hidden too, and the words that stand for a hidden part cover both. A part that is
+no secret's, and text that is no patch at all, such as an error of git's, comes back exactly as it was. Whoever shows a
+patch filters it before anything else is done to it.
+
+`ProcessRunner` is the one way to start a process: arguments passed as data, no shell, output captured and bounded
+([ADR 0004](../adr/0004-arguments-as-data.md)). A run ends at its time limit or when its
 caller's token is cancelled, and the programs it started end with it. .NET finds those programs by their parent, which
 misses one whose parent has already ended, and on Windows what Git Bash starts. So `ProcessTree`, in `Tools/Processes/`,
 also gives each run a group that holds whatever it starts: a job on Windows, a session elsewhere (`ProcessSession`). A
@@ -85,10 +97,22 @@ end it, the answer says it may still be running, never that it was killed. A can
 the host's log says it as well, with the program's name and its process id and never its arguments.
 
 `ProcessRunner.RunApartAsync` is the same run for a caller that needs a program's two outputs apart and exactly as
-written, as the API's git does for a diff. `CreateStartInfo` builds the start alone, as an account's user with the
-host's settings taken out.
-`GitReads`, in `Tools/Git/`, holds what keeps a git read to a read, which the git pack and the API both ask. The file,
-script and dotnet packs use them, and so do the API's workspace and git endpoints.
+written, as the API's git and the git pack do for a diff. When such a program can't be stopped, the answer quotes the
+end of its error output. `CreateStartInfo` builds the start alone, as an account's user with the host's settings taken
+out. The file, script and dotnet packs use them, and so do the API's workspace and git
+endpoints.
+
+Git has two parts of its own here, in `Tools/Git/`, which the git pack, the API and our orchestrator all ask.
+`GitReads` holds what keeps a git read to a read. Its `DiffOptions` also have git write a diff's headers as it documents
+them, without colour and with `a/` and `b/` before the names, whatever the repository's settings say. `CommitOf` turns
+a reference into the commit it stands for, so a read of a commit shows a commit and nothing else.
+
+`GitSettings` is what a repository's configuration has git do by itself. Git lists it before every command, and two
+things are done with the list. A read gets every program it names passed empty, so none runs. And some settings name a
+file git reads for itself. When one of them names a secret file, or a link that leads to one, git isn't run at all, and
+the answer says which setting it is. A `mailmap.blob` given by a bare hash or a tag is refused too, since nothing there
+says which file it is. Git reads two files without any setting, `.git-blame-ignore-revs` at the repository's top and
+`.git/info/attributes`, and a link there is held to the same rule.
 
 A tool that ends the turn, such as the site's `Offer`, carries the person's answer in its `answer`, and a model
 sometimes writes that answer as text beside the call too, often in other words. `AnswerBeside`, in `Tools/Answers/`,
@@ -179,8 +203,8 @@ The place to look a file up. Paths are from `src/engine/LouisAgent.Abstractions/
 | `Web/` | The four interfaces the pack context names, and the records they carry |
 | `Messages/` | `MessageText`, `ToolMessage`, `ScreenMessage`, `TextErrorMessage`, `HolesAttribute`, and their holes; `VisibleText`, a text from outside with a code for each character that doesn't show, as it stands, in quotes or line by line: for the terminal's question and opening, and for `/tools`, which puts a tool's name and words between backticks |
 | `Logging/` | `MessageLogging`, `LogContent` and `LogContentMode`, `PackLog` |
-| `Guardrails/` | `Workspace/` (`WorkspaceBoundary`, `SensitiveFiles`, `SecretDiffs`), `Frames/` (`OutsideText`, `OutsideSource`, `OutsideSourceKind`), and `Messages/` with their holes |
-| `Tools/` | `ProcessRunner` and the script runners, `ScriptInterpreters`, `ToolEffectAttribute`, `EndsTurnAttribute` (with `Answer`, the name of the parameter that carries the person's words), `Listing/` (the workspace's walk and tree), `Processes/` (`ProcessTree`, a running program with all it started, waited for or stopped, `ProcessSession`, the group it runs in outside Windows, `OutputRead`, one of its outputs read whole, and `Messages/`, the log's line on one that may still run), `Git/` (`GitReads`, what keeps a git read to a read), `Answers/` (`AnswerBeside`, `AnswerKept` and `AnswerPart`, what the person reads of an answer said beside its call) and `Outcomes/` (`EffectNotAppliedException`, what a tool throws when it changed nothing) |
+| `Guardrails/` | `Workspace/` (`WorkspaceBoundary`, `SensitiveFiles`, `SecretDiffs`, and `Patches/`: `PatchHeader`, `PatchLine` and `QuotedPath`, what git writes above a file's changes, read), `Frames/` (`OutsideText`, `OutsideSource`, `OutsideSourceKind`), and `Messages/` with their holes |
+| `Tools/` | `ProcessRunner` and the script runners, `ScriptInterpreters`, `ToolEffectAttribute`, `EndsTurnAttribute` (with `Answer`, the name of the parameter that carries the person's words), `Listing/` (the workspace's walk and tree), `Processes/` (`ProcessTree`, a running program with all it started, waited for or stopped, `ProcessSession`, the group it runs in outside Windows, `OutputRead`, one of its outputs read whole, and `Messages/`, the log's line on one that may still run), `Git/` (`GitReads`, what keeps a git read to a read, and `GitSettings`, what the configuration has git run and read by itself), `Answers/` (`AnswerBeside`, `AnswerKept` and `AnswerPart`, what the person reads of an answer said beside its call) and `Outcomes/` (`EffectNotAppliedException`, what a tool throws when it changed nothing) |
 | `Prompts/` | `PromptFolder`, `PromptFileName` |
 | `Sessions/` | `TurnIdentity` |
 | `Tenancy/` | `ProductOptions`, `ProductAudience`, `ProductHosts` with its `ProductChecks`, `TenantScope`, and `Messages/` with their holes |

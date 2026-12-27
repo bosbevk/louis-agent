@@ -916,7 +916,8 @@ the key, and an empty one runs the child as the host's own user, which is all Wi
 another user gets that user's home as its `HOME`, the one the machine's `/etc/passwd` names, as `su -` would give
 it, so git, dotnet and Python keep their files where that user may write, never in the host's home. And `ChildEnvironment`
 takes every variable a child must not see out of its environment before it starts: every host setting (a name with
-`__`), the cloud's own secrets, and any name with a part that says it holds a key, a secret or a token.
+`__` or a colon, the two ways .NET reads a setting's name from a variable), the cloud's own secrets, and any name with
+a part that says it holds a key, a secret or a token.
 
 *Decided in:* F41.2, FX329, [ADR 0138](../adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md),
 [ADR 0141](../adr/0141-one-process-owns-the-skills.md), [ADR 0008](../adr/0008-history-is-append-only.md).

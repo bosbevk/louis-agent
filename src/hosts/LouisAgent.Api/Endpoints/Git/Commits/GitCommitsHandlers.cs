@@ -82,7 +82,9 @@ internal sealed class GitCommitsHandlers(GitRunner git)
     {
         if (!CommitHash().IsMatch(sha)) return Bad(MessageText.Format(ApiGitText.ShaRequired));
 
-        var meta = await git.ReadAsync(engine, ["show", "-s", $"--format={CommitFormat}{Field}%B", sha],
+        // Only a commit's hash is read: a file's content has a hash too.
+        string reference = GitReads.CommitOf(sha);
+        var meta = await git.ReadAsync(engine, ["show", "-s", $"--format={CommitFormat}{Field}%B", reference],
             cancellationToken);
         if (meta.ExitCode != 0) return GitError(meta);
         string[] fields = meta.Output.Split(Field);
@@ -91,7 +93,7 @@ internal sealed class GitCommitsHandlers(GitRunner git)
 
         // A merge commit shows what it brought in: its diff against the first parent.
         var patch = await git.ReadAsync(engine,
-            ["show", .. GitReads.NoDiffPrograms, "--format=", "-M", "--diff-merges=first-parent", "--patch", sha],
+            ["show", .. GitReads.DiffOptions, "--format=", "-M", "--diff-merges=first-parent", "--patch", reference],
             cancellationToken);
         if (patch.ExitCode != 0) return GitError(patch);
         var (diff, truncated) = git.SafeDiff(patch.Output);

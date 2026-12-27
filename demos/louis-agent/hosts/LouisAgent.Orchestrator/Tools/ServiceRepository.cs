@@ -102,13 +102,13 @@ internal sealed class ServiceRepository(OrchestratorOptions options, ChildAccoun
         Check(OrchestratorToolMessage.CheckBranchFromMainTip, fromMainTip,
             Read("merge-base", main, branch).Output.Trim() == Read("rev-parse", main).Output.Trim());
 
-        string files = Read(["show", .. GitReads.NoDiffPrograms, "--name-only", "--format=", commit]).Output.Trim();
+        string files = Read(["show", .. GitReads.DiffOptions, "--name-only", "--format=", commit]).Output.Trim();
         Check(OrchestratorToolMessage.CheckCommitChangesFiles, null, files.Length > 0, files.ReplaceLineEndings(", "));
         string status = Status();
         Check(OrchestratorToolMessage.CheckWorkingTreeClean, null, status.Length == 0, status.ReplaceLineEndings(", "));
 
         report.AppendLine(Read([
-            "show", .. GitReads.NoDiffPrograms, "--no-patch",
+            "show", .. GitReads.DiffOptions, "--no-patch",
             "--format=author: %an <%ae>%nmessage: %s", commit
         ]).Output.Trim());
         return Finish();
@@ -141,26 +141,40 @@ internal sealed class ServiceRepository(OrchestratorOptions options, ChildAccoun
 
     /// <summary>
     /// Reads the service's repository and runs no program its configuration names. When those programs can't be
-    /// listed, the read doesn't run, and says why.
+    /// listed, or a setting names a secret file, the read doesn't run, and says why.
     /// </summary>
     private ProcessRunner.Result Read(params string[] args)
     {
         // Watched apart from the call: a read changes nothing, so one cut off says nothing of how far the call got.
         using var read = EffectOutcome.Watch();
-        var listed = Run(GitReads.DriverProgramListing, GitReads.Environment);
-        if (listed.TimedOut || !GitReads.ListedEveryKey(listed.ExitCode, listed.Output))
-        {
-            var unreadable = new GitConfigUnreadableHoles(listed.Output.Trim());
-            string notRun = MessageText.Format(OrchestratorToolMessage.GitConfigUnreadable, unreadable);
-            return new ProcessRunner.Result(NotRun, notRun, TimedOut: false);
-        }
+        if (RefusalOf(out var settings) is { } notRun) return notRun;
 
         // Each driver program the configuration names, passed empty, then the read's own arguments.
-        return Run([.. GitReads.Switches, .. GitReads.BlankEach(listed.Output), .. args], GitReads.Environment);
+        return Run([.. GitReads.Switches, .. settings.BlankedPrograms, .. args], GitReads.Environment);
     }
 
-    /// <summary>Changes the service's repository; only a fix's own run back to main does.</summary>
-    private ProcessRunner.Result Git(params string[] args) => Run(args, environment: null);
+    /// <summary>
+    /// Changes the service's repository, unless a setting names a secret file; only a fix's own run back to main does.
+    /// </summary>
+    private ProcessRunner.Result Git(params string[] args) => RefusalOf(out _) ?? Run(args, environment: null);
+
+    /// <summary>
+    /// Why git may not run, as a run that didn't: its configuration can't be listed, or has it read a secret file.
+    /// </summary>
+    private ProcessRunner.Result? RefusalOf(out GitSettings settings)
+    {
+        using var listing = EffectOutcome.Watch();
+        var start = ProcessRunner.CreateStartInfo("git", GitSettings.Listing, options.ServiceRoot, account,
+            GitReads.Environment);
+        start.RedirectStandardInput = true;
+        // Read apart, so that a line on git's error output is never taken for a setting.
+        var listed = ProcessRunner.RunApartAsync(start, GitLimit).GetAwaiter().GetResult();
+        var unreadable = new GitConfigUnreadableHoles(listed.Error.Trim());
+        string? refusal = GitSettings.TryRead(listed.ExitCode, listed.Output, out settings)
+            ? settings.RefusalFor(options.ServiceRoot)
+            : MessageText.Format(OrchestratorToolMessage.GitConfigUnreadable, unreadable);
+        return refusal is null ? null : new ProcessRunner.Result(NotRun, refusal, TimedOut: false);
+    }
 
     /// <summary>Runs git in the service's repository, as the orchestrator's own user.</summary>
     private ProcessRunner.Result Run(IEnumerable<string> args, IReadOnlyDictionary<string, string>? environment) =>

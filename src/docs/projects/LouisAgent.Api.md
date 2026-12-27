@@ -618,8 +618,18 @@ never sees, and shows a submodule that moved by its commits alone. When the prog
 doesn't run, and says why. The writes, staging, unstaging, discarding, committing, merging and deleting a branch, keep
 their hooks, which run as the runner, and git's input is closed, so a hook that asks for some finds none ([ADR 0141](../adr/0141-one-process-owns-the-skills.md)).
 
+Every diff the API sends goes through one filter, `GitRunner.SafeDiff`, which lists a secret file and drops its content
+(`SecretDiffs`, in `LouisAgent.Abstractions`), then cuts the rest at the host's length. That goes for the Changes tab's
+diff too: a secret file asked for by name is refused with a 403. When a git that was stopped may still be running, the
+answer says so, with git's error output.
+
+Some settings of git's name a file git reads for itself. The list git gives before each call, a change too, holds those
+settings beside the programs. While one names a secret file, no git runs, and the answer is a `git_error` that says
+which setting it is (`GitSettings`, in `LouisAgent.Abstractions`).
+
 For history and merging (`GitCommitsEndpoints`, `GitBranchesEndpoints`), you get branches with their ahead and behind
-counts, the log across branches, and commit and branch diffs, with secret files' content removed. Merges are
+counts, the log across branches, and commit and branch diffs, with secret files' content removed. A commit is read by
+its hash. Merges are
 `--no-ff` and abort cleanly on a conflict, and merged branches can be deleted. A branch name is only accepted if the
 branch exists, and it keeps its slashes in the route (`/v1/git/branches/feature/x`).
 

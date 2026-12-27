@@ -86,7 +86,7 @@ public enum OrchestratorToolMessage
     StashFailed,
 
     [Description("""
-        Not run: git's configuration couldn't be read, so this read couldn't be kept from the programs a repository can name. Git said: {Output}
+        Not run: git's configuration couldn't be read, so git couldn't be kept from the programs and files it can name. Git said: {Output}
         """)]
     [Holes(typeof(GitConfigUnreadableHoles))]
     GitConfigUnreadable,

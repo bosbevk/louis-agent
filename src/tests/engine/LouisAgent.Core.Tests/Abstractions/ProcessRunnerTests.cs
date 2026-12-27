@@ -51,7 +51,9 @@ public class ProcessRunnerTests
     public void AChild_SeesNoHostSetting_AndWhatItsCallerGives()
     {
         const string setting = "ProcessRunnerTests__Secret";
+        const string colonSetting = "ProcessRunnerTests:Secret";
         Environment.SetEnvironmentVariable(setting, "the-hosts-secret");
+        Environment.SetEnvironmentVariable(colonSetting, "the-hosts-colon-secret");
         try
         {
             var given = new Dictionary<string, string> { ["PROCESS_RUNNER_TESTS_GIVEN"] = "on-purpose" };
@@ -64,12 +66,14 @@ public class ProcessRunnerTests
             {
                 Assert.That(result.ExitCode, Is.EqualTo(0), result.Output);
                 Assert.That(result.Output, Does.Not.Contain("the-hosts-secret"));
+                Assert.That(result.Output, Does.Not.Contain("the-hosts-colon-secret"));
                 Assert.That(result.Output, Does.Contain("on-purpose"));
             });
         }
         finally
         {
             Environment.SetEnvironmentVariable(setting, null);
+            Environment.SetEnvironmentVariable(colonSetting, null);
         }
     }
 
@@ -81,7 +85,9 @@ public class ProcessRunnerTests
     public void AStartForAnAccount_NamesItsUser_AndKeepsNoHostSetting()
     {
         const string setting = "ProcessRunnerTests__Start";
+        const string colonSetting = "ProcessRunnerTests:Secret";
         Environment.SetEnvironmentVariable(setting, "the-hosts-secret");
+        Environment.SetEnvironmentVariable(colonSetting, "the-hosts-colon-secret");
         try
         {
             var given = new Dictionary<string, string> { ["PROCESS_RUNNER_TESTS_GIVEN"] = "on-purpose" };
@@ -95,6 +101,7 @@ public class ProcessRunnerTests
                 Assert.That(start.UserName, Is.EqualTo("skill-runner"));
                 Assert.That(start.ArgumentList, Is.EqualTo(new[] { "status", "--porcelain" }));
                 Assert.That(start.Environment.ContainsKey(setting), Is.False);
+                Assert.That(start.Environment.ContainsKey(colonSetting), Is.False);
                 Assert.That(start.Environment["PROCESS_RUNNER_TESTS_GIVEN"], Is.EqualTo("on-purpose"));
                 Assert.That(start.UseShellExecute, Is.False);
             });
@@ -102,6 +109,7 @@ public class ProcessRunnerTests
         finally
         {
             Environment.SetEnvironmentVariable(setting, null);
+            Environment.SetEnvironmentVariable(colonSetting, null);
         }
     }
 

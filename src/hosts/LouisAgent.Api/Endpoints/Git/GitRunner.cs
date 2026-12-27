@@ -42,28 +42,49 @@ internal sealed class GitRunner(ApiLimits limits)
     }
 
     /// <summary>
-    /// Runs a git read that runs no program the repository's configuration names; when git can't list them, the read
-    /// doesn't run and says why.
+    /// Runs a git read that runs no program the repository's configuration names; when git can't list them, or a
+    /// setting names a secret file, the read doesn't run and says why.
     /// </summary>
     internal async Task<GitResult> ReadAsync(AgentEngine engine, IEnumerable<string> args,
         CancellationToken cancellationToken = default)
     {
-        var listed = await RunAsync(engine, GitReads.DriverProgramListing, GitReads.Environment, cancellationToken);
-        var unlisted = new GitConfigUnlistedHoles(listed.Error.Trim());
-        if (!GitReads.ListedEveryKey(listed.ExitCode, listed.Output))
-            return new GitResult(-1, "", MessageText.Format(ApiGitText.GitConfigUnlisted, unlisted));
+        var (settings, refusal) = await ReadSettingsAsync(engine, cancellationToken);
+        if (refusal is not null) return refusal;
 
-        return await RunAsync(engine, [.. GitReads.Switches, .. GitReads.BlankEach(listed.Output), .. args],
+        return await GitAsync(engine, [.. GitReads.Switches, .. settings.BlankedPrograms, .. args],
             GitReads.Environment, cancellationToken);
     }
 
     /// <summary>
-    /// Runs git in the workspace and hands back its exit code and what it printed; a run that takes longer than the
-    /// host's wait is stopped and says so, or that something may still be running. A read goes through
-    /// <see cref="ReadAsync"/>, and only a read is given a token, since a change stopped half way could leave the index
-    /// locked.
+    /// Runs a git command that changes something, unless a setting names a secret file. It takes no token, since a
+    /// change stopped half way could leave the index locked.
     /// </summary>
-    internal async Task<GitResult> RunAsync(AgentEngine engine, IEnumerable<string> args,
+    internal async Task<GitResult> RunAsync(AgentEngine engine, IEnumerable<string> args)
+    {
+        var (_, refusal) = await ReadSettingsAsync(engine, CancellationToken.None);
+        return refusal ?? await GitAsync(engine, args);
+    }
+
+    /// <summary>
+    /// What the configuration has git do by itself, and why git may not run: the configuration can't be listed, or has
+    /// git read a secret file.
+    /// </summary>
+    private async Task<(GitSettings Settings, GitResult? Refusal)> ReadSettingsAsync(AgentEngine engine,
+        CancellationToken cancellationToken)
+    {
+        var listed = await GitAsync(engine, GitSettings.Listing, GitReads.Environment, cancellationToken);
+        var unlisted = new GitConfigUnlistedHoles(listed.Error.Trim());
+        string? refusal = GitSettings.TryRead(listed.ExitCode, listed.Output, out var settings)
+            ? settings.RefusalFor(engine.WorkspaceRoot)
+            : MessageText.Format(ApiGitText.GitConfigUnlisted, unlisted);
+        return (settings, refusal is null ? null : new GitResult(-1, "", refusal));
+    }
+
+    /// <summary>
+    /// Runs git in the workspace and hands back its exit code and what it printed; a run that takes longer than the
+    /// host's wait is stopped and says so, or that something may still be running.
+    /// </summary>
+    private async Task<GitResult> GitAsync(AgentEngine engine, IEnumerable<string> args,
         IReadOnlyDictionary<string, string>? environment = null, CancellationToken cancellationToken = default)
     {
         // As the account the agent's children run as, with no host setting: the workspace is theirs to write, so a

@@ -23,8 +23,7 @@ It's a learning project first. I'm a software engineer becoming an AI engineer, 
 (tools, context, evals, cost, safety, orchestration) gets built here by hand, measured, and written up.
 [src/docs/GOAL.md](src/docs/GOAL.md) has the skill map, and [src/docs/learning/](src/docs/learning/README.md) has the write-ups.
 
-It's also heading for a public release: Puls for the public, and the engine for .NET teams who want to build their
-own agents.
+The engine is also heading for a public release, for .NET teams who want to build their own agents.
 
 ## Where it stands
 
@@ -36,7 +35,7 @@ own agents.
 | **Sequences:** an identity can force a fixed order on the agents it calls, run in code, each step checked before the next one opens | Budgets that warn and stop, per agent |
 | A triage team: a manager with a sorter, an investigator and a reviewer, each ending its work with a typed tool | Drafts a person approves, then safety and an audit log |
 | **Evals:** one file of conversations beside the identity it proves, facts in code and criteria a judge marks; a run kept as one file and replayed for free; started, followed and stopped from the admin, where a person flips a mark and compares a run with the one before | More evals: the framework's guide and the triage team |
-| The guide's eval: twelve conversations, a prompt-injection case among them, with a live baseline of 9 of 12 | A host that names its parts with one builder, so a first agent takes a few lines |
+| The guide's eval: nineteen conversations, a prompt-injection case among them; a live run on 2026-12-13 passed all nineteen | A host that names its parts with one builder, so a first agent takes a few lines |
 | An admin that is a frame its areas plug into: an overview of the talks and what they cost, the evals, and the packs' pages | The rest of the bill checker, then the Google integration suite |
 | Cost on every answer, from a usage ledger priced by date; every turn and tool call traced with OpenTelemetry | |
 | **louis-agent.dev**, on the framework's web: a guide in the corner that knows the page you are on, takes you to a section and draws cards and forms in the chat; a showroom of three made-up businesses whose agents you can try live; every page served as HTML so a search engine can read it | |
@@ -75,9 +74,13 @@ Every request is measured. The usage ledger records each model call with its tok
 what a turn cost (`turn: 3 requests · 28k tokens (26k cached) · $0.006`), and an unknown price stays unknown instead
 of turning into 0 ([ADR 0007](src/docs/adr/0007-measure-every-request.md)).
 
-Guards live in code, not in the prompt. Model text never reaches a shell, file tools stay inside the workspace, calls
-that got cut off never run, and anything the agent writes waits for your `/approve`
-([ADR 0004](src/docs/adr/0004-arguments-as-data.md), [ADR 0005](src/docs/adr/0005-guard-the-context.md)).
+Guards live in code, not in the prompt. Skills, git and `dotnet` get the model's values as data, never joined into a
+command line, file tools stay inside the workspace, and a call that got cut off never runs. The shell tools do run
+scripts the model writes, and the Docker setup keeps them in a container. Each program sets which calls wait for a
+person. One that names no rule asks before anything destructive, while the coding agent here asks only before its
+`Push` tool. A skill the agent writes waits for your `/approve`
+([ADR 0004](src/docs/adr/0004-arguments-as-data.md), [ADR 0005](src/docs/adr/0005-guard-the-context.md),
+[ADR 0138](src/docs/adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md)).
 
 Everything streams, and is traced. You see the thinking and every tool call as they happen, in every host; with an
 OpenTelemetry collector set, each turn and tool call is also a span on a dashboard
@@ -130,8 +133,9 @@ write new skills and build its own tools, and those wait for your approval.
 | **MCP server** | `src/hosts/LouisAgent.Mcp` | Hands the tools to any MCP client, which brings its own model |
 | **Orchestrator** | `demos/louis-agent/hosts/LouisAgent.Orchestrator` | A proof of concept: a second agent reads a service's errors and has louis-agent fix and verify them |
 
-Each host is a library; a small program in `demos/louis-agent/hosts` names what it loads and starts it. Pushing always stays
-with you.
+Each host is a library; a small program in `demos/louis-agent/hosts` names what it loads and starts it. The coding
+agent's `Push` tool waits for your yes. The demo's Docker setup hands its containers no git credentials of its own, so
+what a script can reach depends on the ones you give it, or on your own git setup when you run without Docker.
 
 ## Evals
 
@@ -148,9 +152,9 @@ flip a judge's mark when it got one wrong, have the judge mark again only what c
 one before to see whether it got better or worse.
 
 The first eval is the guide's on louis-agent.dev
-([guide.eval.json](src/site/LouisAgent.Identities.Guide/agents/louis-agent-guide/guide.eval.json)): twelve
-conversations, one of them a page that tries to inject instructions. Its first live run of three repeats passed 9 of
-the 12 and cost $0.090. How the parts fit is in [the evals' design doc](src/docs/projects/LouisAgent.Evals.md).
+([guide.eval.json](src/site/LouisAgent.Identities.Guide/agents/louis-agent-guide/guide.eval.json)): nineteen
+conversations, one of them a page that tries to inject instructions. A live run on 2026-12-13 passed all nineteen and
+cost about $0.49. How the parts fit is in [the evals' design doc](src/docs/projects/LouisAgent.Evals.md).
 
 ## Quick start
 
@@ -197,5 +201,3 @@ Versions released before keep the licence they were released with: MIT, the AGPL
 2026-11-19, the PolyForm Noncommercial License 1.0.0, which the 0.1.0 packages carry. Why:
 [ADR 0135](src/docs/adr/0135-licence-mit.md). The parts others wrote keep their own licences:
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
-
-<!-- Disclaimer: FUCK EVERYONE! -->

@@ -199,7 +199,7 @@ replay streams that copy again, so it reads the same pair with no session's id i
 ### Workspace and git endpoints
 
 These don't involve the model; the web app uses them to show files and changes and to merge branches. Every path is
-checked against the workspace, and secret files are never shown.
+checked against the workspace, and a secret file's content is never shown: a diff only lists the file.
 
 | Endpoint | Request | What it does |
 |---|---|---|

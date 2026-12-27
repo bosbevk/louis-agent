@@ -50,12 +50,28 @@
     "Detail": "The parts our web pages are built from are now fit for a phone app as well as a website, and another builder can use our three looks. Each open page keeps a chat of its own, and the page layout, code colouring and fonts come from our own address, apart from the code review app's two terminal fonts."
   },
   {
+    "Id": "FX450",
+    "Name": "FX450 · Programs an agent starts see less",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-27",
+    "Detail": "This is a security fix in what a program that an agent starts can see of the settings around it. A product built on our packages should update all the LouisAgent packages it uses."
+  },
+  {
     "Id": "FX448",
     "Name": "FX448 · A safer sign-in with Google, LinkedIn or Microsoft",
     "Status": "Done",
     "Kind": "Fix",
     "Completed": "2026-12-27",
     "Detail": "This is a security fix in how you sign in with Google, LinkedIn or Microsoft. A product that uses our accounts should update LouisAgent.Accounts and LouisAgent.Web.Accounts together."
+  },
+  {
+    "Id": "FX449",
+    "Name": "FX449 · Your secret files stay out of what git shows",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-27",
+    "Detail": "This is a security fix in how our git tools show changes to files that hold passwords or keys. Such a file is listed, and its content is not shown. A product built on our packages should update all the LouisAgent packages it uses."
   },
   {
     "Id": "FX446",
@@ -72,6 +88,14 @@
     "Kind": "Fix",
     "Completed": "2026-12-26",
     "Detail": "The way a chat keeps the texts attached to a message is mended, so it always goes on to the next message."
+  },
+  {
+    "Id": "CL108",
+    "Name": "CL108 · The first page of our code is up to date",
+    "Status": "Done",
+    "Kind": "Cleanup",
+    "Completed": "2026-12-27",
+    "Detail": "The page you read first at our code on GitHub now tells it as it is today. It says plainly which actions of an agent wait for a person and who decides that, and how the website's guide did in its latest test: nineteen conversations, and all nineteen passed."
   },
   {
     "Id": "CL106",

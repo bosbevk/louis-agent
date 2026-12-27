@@ -1,7 +1,6 @@
 
 using LouisAgent.Abstractions.Guardrails.Workspace;
 using LouisAgent.Abstractions.Messages;
-using LouisAgent.Abstractions.Tools.Git;
 using LouisAgent.Packs.Git.Messages;
 using LouisAgent.Packs.Git.Messages.Holes;
 
@@ -16,9 +15,6 @@ internal static class GitArguments
 {
     /// <summary>The marker after which git reads nothing as an option.</summary>
     public const string EndOfOptions = "--end-of-options";
-
-    /// <summary>A diff-shaped read's own refusals, so a diff shows what git computes itself.</summary>
-    public static readonly IReadOnlyList<string> NoDrivers = GitReads.NoDiffPrograms;
 
     /// <summary>
     /// The refusal for a value that names something and starts with <c>-</c>: git would read it as an option, so it
@@ -41,10 +37,6 @@ internal static class GitArguments
             ? MessageText.Format(GitToolMessage.GitSecretFileRefused, secret)
             : null;
     }
-
-    /// <summary>What a diff printed, with each secret file listed and none of its content shown.</summary>
-    public static string WithoutSecrets(string patch) =>
-        SecretDiffs.Hide(patch, MessageText.Format(GitToolMessage.GitSecretDiffHidden));
 
     /// <summary>
     /// The refusal for a branch that is really a refspec: neither marker sees one, yet <c>+main</c> forces the push
