@@ -1,0 +1,306 @@
+using System.Net;
+using LouisAgent.Accounts.Contracts;
+using LouisAgent.Accounts.IntegrationTests;
+using LouisAgent.Accounts.IntegrationTests.Endpoints.TwoFactor;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using static LouisAgent.Api.IntegrationTests.Tenancy.Operators.SecondSteps;
+using static LouisAgent.Api.IntegrationTests.Tenancy.TenancyHost;
+
+namespace LouisAgent.Api.IntegrationTests.Tenancy.Operators;
+
+/// <summary>
+/// What counts as the operator's second step: one that was done in this very sign-in, a short while ago, by a way the
+/// account still has. Runs when <c>ACCOUNTS_SQL_TEST_URL</c> is set.
+/// </summary>
+[Category("Integration")]
+public class SecondStepTests
+{
+    private const string Database = "louis_agent_test_second_step";
+
+    private readonly DatabaseFaultInterceptor _fault = new();
+    private TenancyHost _host = null!;
+    private int _people;
+
+    /// <summary>Starts the host with as many operators as there are tests, so none changes another's account.</summary>
+    [OneTimeSetUp]
+    public async Task Start()
+    {
+        Needed();
+        await DropAsync(Database);
+        string[] operators = [.. Enumerable.Range(1, 30).Select(number => $"operator-{number}")];
+        _host = await StartAsync(Database, operators: operators, between: _fault);
+    }
+
+    /// <summary>Stops the host and drops the database.</summary>
+    [OneTimeTearDown]
+    public async Task StopAndDrop()
+    {
+        if (_host is not null) await _host.DisposeAsync();
+        await DropAsync(Database);
+    }
+
+    /// <summary>
+    /// A recovery code signs in, and doesn't open the operator's doors. From that sign-in the app is set up anew, and
+    /// the new app's code opens them.
+    /// </summary>
+    [Test]
+    public async Task ARecoveryCode_SignsIn_AndOnlyANewCodeOpensTheDoors()
+    {
+        var (person, codes) = await AddOperatorAsync();
+        using var browser = _host.OpenBrowser(WorkshopAddress);
+
+        await browser.SignInAsync(person, recoveryCode: codes.RecoveryCodes![0]);
+        string recovered = await browser.AskAdminAsync();
+        string? said = OperatorIn(await browser.ReadMeAsync());
+        await browser.ChangeCodeAsync(new TwoFactorBody(ResetSharedKey: true));
+        await browser.SignInAsync(person);
+        var anew = await browser.TurnCodeOnAsync();
+        await browser.SignInAsync(person, Totp.Now(anew.SharedKey));
+
+        Assert.That((recovered, said), Is.EqualTo((NotThere, "second-step-needed")));
+        Assert.That(anew.SharedKey, Is.Not.EqualTo(codes.SharedKey));
+        Assert.That(await browser.AskAdminAsync(), Is.EqualTo(LetIn));
+    }
+
+    /// <summary>
+    /// A second step belongs to the sign-in it was done in: the same person elsewhere, signed in without one, is let in
+    /// nowhere by it.
+    /// </summary>
+    [Test]
+    public async Task AStepInAnotherBrowser_DoesNotCountHere()
+    {
+        using var authenticator = new SoftwareAuthenticator();
+        string person = await AddPersonAsync();
+        using var there = _host.OpenBrowser(WorkshopAddress);
+        await there.SignInAsync(person);
+        string handle = await there.AddPasskeyAsync(authenticator, WorkshopAddress);
+        await there.SignInWithPasskeyAsync(authenticator, handle, WorkshopAddress);
+
+        using var here = _host.OpenBrowser(WorkshopAddress);
+        await here.SignInAsync(person);
+
+        Assert.That(await there.AskAdminAsync(), Is.EqualTo(LetIn));
+        Assert.That(await here.AskAdminAsync(), Is.EqualTo(NotThere));
+    }
+
+    /// <summary>
+    /// At the operator's address every sign-in asks for the code, so whoever signs in again there is never left
+    /// without a second step. At a customers' address a browser is still remembered.
+    /// </summary>
+    [Test]
+    public async Task AtTheOperatorsAddress_NoBrowserIsRemembered()
+    {
+        var (person, codes) = await AddOperatorAsync();
+        using var workshop = _host.OpenBrowser(WorkshopAddress);
+        await workshop.SignInAsync(person, Totp.Now(codes.SharedKey));
+        using var site = _host.OpenBrowser();
+        await site.SignInAsync(person, Totp.Now(codes.SharedKey));
+
+        using var asked = await workshop.TrySignInAsync(person);
+        using var remembered = await site.TrySignInAsync(person);
+
+        Assert.That(await asked.Content.ReadAsStringAsync(), Does.Contain("RequiresTwoFactor"));
+        Assert.That(remembered.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+    }
+
+    /// <summary>
+    /// The time of a second step stays its own when the sign-in is written again: by a choice of a tenant, by a first
+    /// password, or by the cookie's own renewal.
+    /// </summary>
+    [Test]
+    public async Task WritingTheSignInAgain_LeavesTheStepsTime()
+    {
+        var (person, codes) = await AddOperatorAsync();
+        using var browser = _host.OpenBrowser(WorkshopAddress);
+        await browser.SignInAsync(person, Totp.Now(codes.SharedKey));
+
+        _host.Clock.Advance(TimeSpan.FromHours(11));
+        using var chosen = await browser.ChooseAsync("operator");
+        await _host.ChangeAsync(async db => (await db.Users.FindAsync(person))!.PasswordHash = null);
+        var body = new SetPasswordBody(Password);
+        using var password = await browser.SendAsync(HttpMethod.Post, "/account/password", body);
+        string before = await browser.AskAdminAsync();
+        _host.Clock.Advance(TimeSpan.FromHours(2));
+        string after = await browser.AskAdminAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(chosen.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            Assert.That(password.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+            Assert.That((before, after), Is.EqualTo((LetIn, NotThere)));
+        });
+    }
+
+    /// <summary>Whoever turns the app's code off again has one step left, and the doors close at once.</summary>
+    [Test]
+    public async Task TurningTheCodeOff_ClosesTheDoorsAtOnce()
+    {
+        var (person, codes) = await AddOperatorAsync();
+        using var browser = _host.OpenBrowser(WorkshopAddress);
+        await browser.SignInAsync(person, Totp.Now(codes.SharedKey));
+        string before = await browser.AskAdminAsync();
+
+        await browser.ChangeCodeAsync(new TwoFactorBody(Enable: false));
+        string after = await browser.AskAdminAsync();
+        await browser.SignInAsync(person);
+
+        Assert.That((before, after), Is.EqualTo((LetIn, NotThere)));
+        Assert.That(await browser.AskAdminAsync(), Is.EqualTo(NotThere), "a password alone");
+    }
+
+    /// <summary>A passkey taken off the account ends what it opened, at once, on its own device too.</summary>
+    [Test]
+    public async Task TakingThePasskeyOff_ClosesTheDoorsAtOnce()
+    {
+        using var authenticator = new SoftwareAuthenticator();
+        string person = await AddPersonAsync();
+        using var lost = _host.OpenBrowser(WorkshopAddress);
+        await lost.SignInAsync(person);
+        string handle = await lost.AddPasskeyAsync(authenticator, WorkshopAddress);
+        await lost.SignInWithPasskeyAsync(authenticator, handle, WorkshopAddress);
+        string before = await lost.AskAdminAsync();
+
+        using var here = _host.OpenBrowser(WorkshopAddress);
+        await here.SignInAsync(person);
+        using var removed = await here.SendAsync(HttpMethod.Delete, $"/account/passkeys/{authenticator.CredentialId}");
+
+        Assert.That(removed.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+        Assert.That((before, await lost.AskAdminAsync()), Is.EqualTo((LetIn, NotThere)));
+    }
+
+    /// <summary>
+    /// A passkey that only felt a touch signs nobody in. On a host that takes such ones no passkey counts as a second
+    /// step, since Identity doesn't say then which of the two it was.
+    /// </summary>
+    [Test]
+    public async Task APasskeyThatOnlyFeltATouch_IsNoSecondStep()
+    {
+        using var authenticator = new SoftwareAuthenticator { ChecksThePerson = false };
+        string person = await AddPersonAsync();
+        using var browser = _host.OpenBrowser(WorkshopAddress);
+        await browser.SignInAsync(person);
+        string handle = await browser.AddPasskeyAsync(authenticator, WorkshopAddress);
+        var identity = _host.Services.GetRequiredService<IOptions<IdentityPasskeyOptions>>().Value;
+        string? asked = identity.UserVerificationRequirement;
+
+        Assert.That(() => browser.SignInWithPasskeyAsync(authenticator, handle, WorkshopAddress),
+            Throws.TypeOf<HttpRequestException>().With.Message.Contains("401"));
+        identity.UserVerificationRequirement = "preferred";
+        try
+        {
+            await browser.SignInWithPasskeyAsync(authenticator, handle, WorkshopAddress);
+        }
+        finally
+        {
+            identity.UserVerificationRequirement = asked;
+        }
+
+        Assert.That(await browser.AskAdminAsync(), Is.EqualTo(NotThere));
+    }
+
+    /// <summary>A new password ends every other sign-in's way in at once, whatever step it was made with.</summary>
+    [Test]
+    public async Task ANewPassword_ClosesTheDoorsAtOnce()
+    {
+        var (person, codes) = await AddOperatorAsync();
+        using var browser = _host.OpenBrowser(WorkshopAddress);
+        await browser.SignInAsync(person, Totp.Now(codes.SharedKey));
+        string before = await browser.AskAdminAsync();
+
+        using var changed = await browser.SendAsync(HttpMethod.Post, "/account/manage/info",
+            new InfoBody(NewPassword: "Another-one-2", OldPassword: Password));
+
+        Assert.That(changed.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        Assert.That((before, await browser.AskAdminAsync()), Is.EqualTo((LetIn, NotThere)));
+    }
+
+    /// <summary>
+    /// A sign-in through somebody else is one step, whatever that provider asked; together with the app's code it is
+    /// two.
+    /// </summary>
+    [Test]
+    public async Task AProvidersSignIn_CountsOnlyWithTheCode()
+    {
+        string person = await AddPersonAsync();
+        using var browser = _host.OpenBrowser(WorkshopAddress);
+        await browser.SignInAsync(person);
+        var google = new ScriptedAnswer("google", $"key-of-{person}", EmailOf(person), Xsrf: person);
+        await ComeBackAsync(browser, google, "&link=true");
+        await ComeBackAsync(browser, google with { Xsrf = null });
+        string alone = await browser.AskAdminAsync();
+
+        var codes = await browser.TurnCodeOnAsync();
+        await ComeBackAsync(browser, google with { Xsrf = null });
+        using var entered = await browser.SendAsync(HttpMethod.Post, "/account/external/code",
+            new ExternalCodeBody(TwoFactorCode: Totp.Now(codes.SharedKey)));
+
+        Assert.That(entered.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        Assert.That((alone, await browser.AskAdminAsync()), Is.EqualTo((NotThere, LetIn)));
+    }
+
+    /// <summary>A sign-in made at a customers' address, second step and all, is none at the operator's.</summary>
+    [Test]
+    public async Task ASignInFromACustomersAddress_IsNoneHere()
+    {
+        var (person, codes) = await AddOperatorAsync();
+        using var site = _host.OpenBrowser();
+        await site.SignInAsync(person, Totp.Now(codes.SharedKey));
+        using var workshop = _host.OpenBrowser(WorkshopAddress);
+
+        workshop.SignIn = site.SignIn!;
+
+        Assert.That(await workshop.AskAdminAsync(), Is.EqualTo(Nobody));
+    }
+
+    /// <summary>
+    /// A database that fails while it is asked about the operator lets nobody in, and the host goes on: the next call
+    /// is answered as ever.
+    /// </summary>
+    [Test]
+    public async Task ADatabaseThatFails_LetsNobodyIn_AndTheHostGoesOn()
+    {
+        var (person, codes) = await AddOperatorAsync();
+        using var browser = _host.OpenBrowser(WorkshopAddress);
+        await browser.SignInAsync(person, Totp.Now(codes.SharedKey));
+
+        _fault.IsFailing = true;
+        try
+        {
+            // The test server throws at the test what a real one answers with a 500.
+            Assert.That(() => browser.AskAdminAsync(), Throws.TypeOf<InvalidDataException>());
+        }
+        finally
+        {
+            _fault.IsFailing = false;
+        }
+
+        Assert.That(await browser.AskAdminAsync(), Is.EqualTo(LetIn));
+    }
+
+    /// <summary>Adds one more person the settings name, with a password alone.</summary>
+    private async Task<string> AddPersonAsync()
+    {
+        string person = $"operator-{++_people}";
+        await _host.AddPersonAsync(person, "operator");
+        return person;
+    }
+
+    /// <summary>Adds one more operator, with the app's code on: who, and their app's key and recovery codes.</summary>
+    private async Task<(string Person, TwoFactorReply Codes)> AddOperatorAsync()
+    {
+        string person = await AddPersonAsync();
+        using var browser = _host.OpenBrowser();
+        await browser.SignInAsync(person);
+        return (person, await browser.TurnCodeOnAsync());
+    }
+
+    /// <summary>The provider says this in the person's browser, and the accounts take it from there.</summary>
+    private static async Task ComeBackAsync(TenancyBrowser browser, ScriptedAnswer answer, string asked = "")
+    {
+        using var said = await browser.SendAsync(HttpMethod.Get, "/test/external" + answer.ToQuery());
+        said.EnsureSuccessStatusCode();
+        using var back = await browser.SendAsync(HttpMethod.Get, $"/account/external/callback?returnUrl=%2F{asked}");
+    }
+}

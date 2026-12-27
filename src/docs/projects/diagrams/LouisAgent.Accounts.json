@@ -14,6 +14,10 @@
           "text": "Who you are, your display name, sign-out, and deleting your own account." },
         { "id": "tenant", "icon": "world", "title": "The tenants",
           "text": "A membership for each one a person is in. A new account joins the product's open tenant." }
+      ] },
+      { "cards": [
+        { "id": "operator", "icon": "shield", "title": "The operator", "code": "Accounts:Operators",
+          "text": "Whoever the settings name, at an address of their own, with a second step that isn't too old." }
       ] }
     ],
     "links": [

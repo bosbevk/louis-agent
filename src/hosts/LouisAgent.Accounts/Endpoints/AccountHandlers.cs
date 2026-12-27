@@ -1,11 +1,8 @@
 using System.Security.Claims;
-using LouisAgent.Abstractions.Tenancy;
 using LouisAgent.Accounts.Contracts;
 using LouisAgent.Accounts.External;
 using LouisAgent.Accounts.Messages;
 using LouisAgent.Accounts.Messages.Holes.Endpoints;
-using LouisAgent.Accounts.Products;
-using LouisAgent.Accounts.Tenants;
 using LouisAgent.Accounts.Users;
 using LouisAgent.Choices;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -40,19 +37,17 @@ public static class AccountHandlers
     public const int MaxDisplayName = 256;
 
     /// <summary>Who the cookie says, with what the profile page shows.</summary>
-    public static async Task<Info> Me(HttpContext context, UserManager<AccountUser> users, CurrentProduct product,
-        ITenantAccess access)
+    public static async Task<Info> Me(HttpContext context, UserManager<AccountUser> users, AccountInfoReader reader)
     {
         var user = await users.GetUserAsync(context.User);
         if (user is null) return TypedResults.Unauthorized();
 
-        string? tenant = await FindTenantAsync(context, user, product, access);
-        return TypedResults.Json(await ReadInfoAsync(user, tenant, users), AccountJson.Web);
+        return TypedResults.Json(await reader.ReadAsync(context, user), AccountJson.Web);
     }
 
     /// <summary>Changes the name the person goes by; blank clears it.</summary>
     public static async Task<Changed> UpdateProfile(HttpContext context, ProfileBody body,
-        UserManager<AccountUser> users, CurrentProduct product, ITenantAccess access)
+        UserManager<AccountUser> users, AccountInfoReader reader)
     {
         var user = await users.GetUserAsync(context.User);
         if (user is null) return TypedResults.Unauthorized();
@@ -66,8 +61,7 @@ public static class AccountHandlers
 
         user.DisplayName = name;
         await users.UpdateAsync(user);
-        string? tenant = await FindTenantAsync(context, user, product, access);
-        return TypedResults.Json(await ReadInfoAsync(user, tenant, users), AccountJson.Web);
+        return TypedResults.Json(await reader.ReadAsync(context, user), AccountJson.Web);
     }
 
     /// <summary>Ends the sign-in: the cookie is cleared.</summary>
@@ -95,23 +89,4 @@ public static class AccountHandlers
             new ProvidersReply(providers.Select(p => new ProviderInfo(p.Name.Wire(), p.Label, p.IsConfigured))
                 .ToList()),
             AccountJson.Web);
-
-    /// <summary>The tenant the person is in at this product now; none while nobody can say.</summary>
-    private static async Task<string?> FindTenantAsync(HttpContext context, AccountUser user, CurrentProduct product,
-        ITenantAccess access)
-    {
-        string? chosen = await ChosenTenant.ReadAsync(context);
-        return (await access.FindScopeAsync(product.Id, user.Id, chosen, context.RequestAborted))?.Tenant;
-    }
-
-    /// <summary>The account as the browser sees it.</summary>
-    private static async Task<AccountInfo> ReadInfoAsync(AccountUser user, string? tenant,
-        UserManager<AccountUser> users) => new(
-        user.Id,
-        tenant,
-        user.Email ?? "",
-        user.DisplayName,
-        user.EmailConfirmed,
-        (await users.GetLoginsAsync(user)).Select(login => login.LoginProvider).ToList(),
-        await users.HasPasswordAsync(user));
 }

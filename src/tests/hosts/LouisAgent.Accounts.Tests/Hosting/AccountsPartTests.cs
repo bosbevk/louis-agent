@@ -89,6 +89,7 @@ public class AccountsPartTests
     [TestCase("LinkedIn:ClientSecret", "a-secret", "Accounts:LinkedIn")]
     [TestCase("SignInKeysCheckTimeout", "00:00:00", "from 00:00:01 to 00:01:00")]
     [TestCase("MaxPasskeys", "0", "from 1 to 50")]
+    [TestCase("SecondStepMaxAge", "00:00:00", "from 00:05:00 to 1.00:00:00")]
     public void AnAccountsSettingThatCantBeRight_StopsTheStart_NamingIt(string key, string value, string named)
     {
         var app = HostWith(agent => agent.Accounts(), ($"Accounts:{key}", value));

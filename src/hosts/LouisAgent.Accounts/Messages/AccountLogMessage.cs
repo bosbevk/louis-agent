@@ -2,6 +2,7 @@ using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Accounts.Messages.Holes.Endpoints;
 using LouisAgent.Accounts.Messages.Holes.Mail;
+using LouisAgent.Accounts.Messages.Holes.Operators;
 using LouisAgent.Accounts.Messages.Holes.Store;
 
 namespace LouisAgent.Accounts.Messages;
@@ -50,6 +51,18 @@ public enum AccountLogMessage
                  """)]
     [Holes(typeof(TenantWithoutProductHoles))]
     TenantWithoutProduct,
+
+    [Description("""
+                 Nobody can use this host's admin routes: {Products} product(s) have the operator as their Audience, and Accounts:Operators names {People} account id(s), and it takes at least one of each. The operator signs in at that product's address with a second step; the admin key opens nothing while accounts are on.
+                 """)]
+    [Holes(typeof(NoOperatorsDoorHoles))]
+    NoOperatorsDoor,
+
+    [Description("""
+                 Accounts:Operators:{Entry} is the id of no account here, so it makes nobody an operator. On a new database, make the account first, put its id there, and start again.
+                 """)]
+    [Holes(typeof(OperatorWithoutAccountHoles))]
+    OperatorWithoutAccount,
 
     [Description("Signing in through {Provider} couldn't start: what it publishes about itself can't be read.")]
     [Holes(typeof(ProviderUnreachableHoles))]

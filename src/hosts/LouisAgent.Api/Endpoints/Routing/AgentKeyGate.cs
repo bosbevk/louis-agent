@@ -7,6 +7,7 @@ using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Routes;
 using LouisAgent.Core.Guardrails.Auth;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace LouisAgent.Api.Endpoints.Routing;
 
@@ -124,14 +125,15 @@ internal static class AgentKeyGate
         products is not null && context.Request.Path.StartsWithSegments(ApiMap.Version) &&
         products.Refuses(context.Request.Host.Value) && !BringsKey(context, apiKey);
 
+    /// <summary>Answers a call as a route that isn't there.</summary>
+    private static Task AnswerNothingAsync(HttpContext context) => UnknownRoute(context.Request).ExecuteAsync(context);
+
     /// <summary>The answer of a route that isn't there, so the call learns nothing.</summary>
-    private static Task AnswerNothingAsync(HttpContext context)
+    internal static JsonHttpResult<ApiError> UnknownRoute(HttpRequest request)
     {
-        context.Request.Path.StartsWithSegments(ApiMap.Version, out var rest);
+        request.Path.StartsWithSegments(ApiMap.Version, out var rest);
         var unknown = new UnknownRouteHoles(rest.Value?.TrimStart('/') ?? "");
-        context.Response.StatusCode = StatusCodes.Status404NotFound;
-        return context.Response.WriteAsJsonAsync(ApiErrors.Body(ApiErrorKind.NotFound,
-            MessageText.Format(ApiUserText.UnknownRoute, unknown)));
+        return ApiErrors.NotFound(MessageText.Format(ApiUserText.UnknownRoute, unknown));
     }
 
     /// <summary>Whether the request brings the API's key, in either header that carries one.</summary>
@@ -217,7 +219,7 @@ internal static class AgentKeyGate
         };
 
     /// <summary>Whether the cookie's person counts on this request: signed in, on a call the web made itself.</summary>
-    private static bool CookieCounts(HttpContext context)
+    internal static bool CookieCounts(HttpContext context)
     {
         string? requestedWith = context.Request.Headers[HostAuth.RequestedWithHeader].FirstOrDefault();
         return HostAuth.IsSignedIn(context.User.Identity?.IsAuthenticated == true, requestedWith);

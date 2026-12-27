@@ -57,6 +57,25 @@ public class AccountsOptionsTests
             Throws.InvalidOperationException.With.Message.Contains($"{CheckTimeout} is '{given}'")
                 .And.Message.Contains("from 00:00:01 to 00:01:00"));
 
+    /// <summary>
+    /// The operators keep the places they have in the settings, blanks too, so a line about one names its key; who
+    /// they are is each once, however it is written.
+    /// </summary>
+    [Test]
+    public void TheOperators_AreReadInTheirPlaces()
+    {
+        var options = AccountsOptions.From(Settings(("Accounts:Operators:0", " an-id "), ("Accounts:Operators:1", ""),
+            ("Accounts:Operators:2", "AN-ID"), ("Accounts:Operators:3", "another")));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(options.Operators, Is.EqualTo(new[] { "an-id", "", "AN-ID", "another" }));
+            Assert.That(options.OperatorIds, Is.EquivalentTo(new[] { "an-id", "another" }));
+            Assert.That(AccountsOptions.From(Settings(("Accounts:Operators", ""))).Operators, Is.Empty);
+            Assert.That(AccountsOptions.From(Settings()).Operators, Is.Empty);
+        });
+    }
+
     /// <summary>Every setting is read from the section and trimmed.</summary>
     [Test]
     public void EverySetting_IsReadAndTrimmed()

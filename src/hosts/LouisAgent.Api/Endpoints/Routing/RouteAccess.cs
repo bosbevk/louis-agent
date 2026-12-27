@@ -15,7 +15,10 @@ public enum RouteAccess
     /// </summary>
     Open,
 
-    /// <summary>The admin portal's own key, checked by <c>AdminGate</c>, never by the agent's key gate.</summary>
+    /// <summary>
+    /// Whoever runs the host: by the admin portal's own key, and on a host with accounts by the operator's sign-in and
+    /// no key. <c>AdminDoor</c> asks, never the agent's key gate.
+    /// </summary>
     AdminKey,
 
     /// <summary>

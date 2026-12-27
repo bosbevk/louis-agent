@@ -1,6 +1,7 @@
 using LouisAgent.Abstractions.Logging;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tenancy;
+using LouisAgent.Abstractions.Tenancy.Operators;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Accounts.Config;
 using LouisAgent.Accounts.Endpoints;
@@ -8,6 +9,7 @@ using LouisAgent.Accounts.Endpoints.Confirmation;
 using LouisAgent.Accounts.External;
 using LouisAgent.Accounts.Mail;
 using LouisAgent.Accounts.Messages;
+using LouisAgent.Accounts.Operators;
 using LouisAgent.Accounts.Passkeys;
 using LouisAgent.Accounts.Products;
 using LouisAgent.Accounts.Store;
@@ -73,6 +75,11 @@ public static class AccountsStartup
         services.AddScoped<TenantAccess>();
         services.AddScoped<ITenantAccess>(provider => provider.GetRequiredService<TenantAccess>());
 
+        // Whether a person runs this host, asked by the API before every route that is the operator's.
+        services.AddScoped<OperatorAccess>();
+        services.AddScoped<IOperatorAccess>(provider => provider.GetRequiredService<OperatorAccess>());
+        services.AddScoped<AccountInfoReader>();
+
         // Identity: the cookie it signs in with, its managers over our store, and its JSON routes; then every sign-in
         // provider this instance has keys for, each under its own name.
         services.AddAuthorization();
@@ -119,13 +126,15 @@ public static class AccountsStartup
         }
 
         // Asked here too, for a host put together by hand, which runs none of the settings' checks.
-        if (PasskeyLimit.RefusalOf(options.PasskeysAllowed) is { } outOfRange)
-            throw new InvalidOperationException(outOfRange);
+        string? outOfRange = PasskeyLimit.RefusalOf(options.PasskeysAllowed) ??
+                             SecondStepAge.RefusalOf(options.LongestSecondStep);
+        if (outOfRange is not null) throw new InvalidOperationException(outOfRange);
 
         // Asked before the database is touched: accounts belong to products, so a host that names none doesn't start.
         var products = app.Services.GetRequiredService<ProductHosts>();
         if (products.IsEmpty)
             throw new InvalidOperationException(MessageText.Format(AccountErrorMessage.ProductNeeded));
+        OperatorMemberships.LogNoDoor(options, products, app.Logger);
 
         // Before the database too: a sign-in must outlast this start, and its keys be the app's alone.
         SignInKeys.Prepare(app, runner, SignInKeysGuard.AskTheRunner);
@@ -140,16 +149,19 @@ public static class AccountsStartup
     }
 
     /// <summary>
-    /// The accounts' database as the host needs it: upgraded, with the products' tenants in it. A tenant whose people
-    /// have no product is told in the log.
+    /// The accounts' database as the host needs it: upgraded, with the products' tenants in it and the operators in
+    /// theirs. A tenant whose people have no product is told in the log, and so is an operator who has no account.
     /// </summary>
     private static async Task PrepareDatabaseAsync(IServiceProvider services, ILogger log)
     {
         var db = services.GetRequiredService<AccountsDbContext>();
-        await AccountsMigrator.MigrateAsync(db, services.GetRequiredService<AccountsOptions>().CopyTakenBefore, log);
+        var options = services.GetRequiredService<AccountsOptions>();
+        await AccountsMigrator.MigrateAsync(db, options.CopyTakenBefore, log);
 
         var now = services.GetRequiredService<TimeProvider>().GetUtcNow();
-        await ProductTenants.AddMissingAsync(db, services.GetRequiredService<ProductHosts>(), now);
+        var products = services.GetRequiredService<ProductHosts>();
+        await ProductTenants.AddMissingAsync(db, products, now);
+        await OperatorMemberships.AddMissingAsync(db, options, products, log);
         ProductTenants.LogWithoutProduct(await ProductTenants.FindWithoutProductAsync(db, now), log);
     }
 

@@ -5,13 +5,13 @@
 > **Docker services:** `api` in the coding demo (http://127.0.0.1:5082, `API_PORT`)
 > **Also shows:** `component`
 
-![The agent over HTTP, and its parts: sessions, the routes, the site's pages, the workspace and the admin key](diagrams/LouisAgent.Api.svg)
+![The agent over HTTP, and its parts: sessions, the routes, the site's pages, the workspace and the admin's routes](diagrams/LouisAgent.Api.svg)
 
 ## Purpose
 
 This is the agent over HTTP. You open a session, send it a message, and the answer streams back as Server-Sent
 Events, shaped like Claude's. Beside that, it lets you browse the workspace read-only, has a git interface, serves the
-packs' screens and uploads, and holds the admin key. It also serves the web app.
+packs' screens and uploads, and keeps the admin's routes behind a door of their own. It also serves the web app.
 
 Other programs and agents, such as the orchestrator, use it to hand louis-agent a whole task.
 
@@ -115,11 +115,30 @@ Resources are nouns. A create answers `201` with a `Location`. A delete is `DELE
 `POST /v1/{resource}/{verb}`.
 
 A route needs the key unless the code marks it otherwise: `RouteAccess.Open` for the prices, the rates, the feeds and
-a site's search, `AdminKey` for `/v1/admin`, and `HostKey` for the skills routes, which the key opens and a
+a site's search, `AdminKey` for `/v1/admin`, which has [a door of its own](#the-admin-routes), and `HostKey` for the skills routes, which the key opens and a
 signed-in person's cookie never does. A `/v1` path that no route matches gets a JSON `404`. `ApiRoutesSnapshot.json` pins the
 whole table, and `ApiRouteRuleTests` checks the rule on it.
 
-*Decided in:* CL20, [ADR 0039](../adr/0039-api-routes-under-v1.md).
+#### The admin routes
+
+Everything under `/v1/admin` stands behind one door, `Endpoints/Admin/AdminDoor`, and what opens it depends on the host.
+
+On a host without accounts it is the admin key, `Api:Admin:Key`, or `Api:ApiKey` when that isn't set. With neither, the
+door stays closed, and the answer says which setting opens it.
+
+On a host with accounts it is a person: [the operator](LouisAgent.Accounts.md#12-the-operator), signed in at an address
+of their own, with a second step that isn't too old. The API finds out by asking `IOperatorAccess`, which the accounts
+answer. No key opens a route there, so losing one gives nobody the admin. A call that carries no person gets a 401, and
+the web's header has to come with the cookie, as on every route. A person who isn't the operator gets the 404 of a route
+that isn't there, word for word, so the answer doesn't say what is behind it.
+
+The door stands around the whole route and not among its filters. A filter runs once the request's body has been read,
+and whoever may not come in should learn nothing of what a route takes.
+
+Wherever this doc, or another project's, says a route is behind the admin key, it means this door.
+
+*Decided in:* CL20, [ADR 0039](../adr/0039-api-routes-under-v1.md);
+[ADR 0147](../adr/0147-one-account-many-tenants-the-host-names-the-product.md) for the operator.
 
 ### 3. Serving a site's pages as HTML
 
@@ -864,14 +883,14 @@ written in the sessions API's snake case.
 | `Endpoints/Admin/Overview/` | `GET /v1/admin/overview?day=` behind the admin key (F127.8): `OverviewReader` joins the month's turn log and ledger by session into `OverviewReply` (today and the month, the talks by part and by who answered, the latest twenty), costs as the ledger charged them, an unpriced one null, a period with no talks 0 and one with talks the ledger holds nothing of null, a talk marked the admin's when any of its turns was; `OverviewHandlers` reads the two files |
 | `Endpoints/Admin/Sessions/` | `POST /v1/admin/sessions/{id}/mine` behind the admin key (FX207): the admin's own browser says a session it opened is theirs, and `AgentSession.FromTheAdmin` carries that into the turn log, so the overview can tell the admin's talks from visitors'; an unknown session is a 404, and one that can't be opened right now a 503 |
 | `Sessions/SessionReplyFactories.cs`, `SessionCreatedReplyFactory.cs`, `Sessions/Requests/` | A session as the API shows it; how it reads the request bodies, which are shared records in `LouisAgent.SessionStream`'s `Wire/` (`CreateSessionRequestReading`: `CreateSessionRequest`, `SendMessageRequest`, `AttachmentRequest`, `PageRequest`, `ReplayRequest`), and what `replay` resolves to (`ReplayResolution`, F18) |
-| `Admin/AdminGate.cs`, `AdminAccess.cs` | The gate on `/v1/admin` (F27): the admin key, else the agent's, else closed; what it decided |
+| `Admin/AdminGate.cs`, `AdminAccess.cs` | What a key opens on `/v1/admin` of a host without accounts (F27): the admin key, else the agent's, else closed; what it decided |
 | `Endpoints/Admin/Imports/ImportHandlers.cs`, `ImportEndpoints.cs` | The packs' uploads (F55, ADR 0071), behind the admin key: `GET /v1/admin/imports` lists each with its files, `POST …/{name}/preview` and `…/save` hand the files to the pack and return its report, all in the contract's `Admin/Imports/ImportRows.cs` |
 | `Endpoints/Admin/Screens/` | The packs' described screens (ADR 0086), behind the admin key, naming no pack: `ScreenHandlers` the list and a page of rows, `ScreenRowHandlers` a row's form, `ScreenActionHandlers` an action |
 | `Endpoints/Admin/Prompts/PromptsHandlers.cs` | `GET /v1/admin/prompts` (CL27, ADR 0063), behind the admin key: every built-in prompt from core's `PromptCatalog` as its header says it, a `PromptRow` each (path, name, description, level by its wire name or null, the toolsets it always loads) in the contract's `Admin/Prompts/PromptRows.cs` |
 | `Config/Limits/ApiLimits.cs`, `Config/Settings/ApiLimitsValidator.cs` | The API's own limits, `Api:Limits`, bound on their own and checked at start: how long an idle chat stays in memory, the longest attachment and page a message carries, the longest tag, the sizes of files, uploads and workspace files, how many places a site's search answers, how long git may run and how much of a diff is sent; handed whole to the sessions, the prompt, the routes and the git runner |
 | `Config/SiteAddressOptions.cs` | Where a site lives, `Api:SiteAddress:Address`: every canonical link's host, and where a page on another host is sent; only a whole https address counts |
-| `Config/AdminOptions.cs` | The admin key, `Api:Admin:Key` else `Api:ApiKey`; neither closes the admin routes |
-| `Endpoints/Admin/AdminGroup.cs`, `AdminGateFilter.cs`, `AdminEndpoints.cs` | The gated `/admin` group the API hands out (CL57): one filter that refuses without the key, a group per library that maps on it; the API's own admin routes are the overview, the prompts, the imports and the screens |
+| `Config/AdminOptions.cs` | The admin key, `Api:Admin:Key` else `Api:ApiKey`; neither closes the admin routes. On a host with accounts it opens nothing |
+| `Endpoints/Admin/AdminGroup.cs`, `AdminDoor.cs`, `AdminEndpoints.cs` | The `/admin` group the API hands out (CL57), and its door: the operator on a host with accounts, the admin key on one without; a group per library that maps on it; the API's own admin routes are the overview, the prompts, the imports and the screens |
 
 ## Configuration
 
@@ -908,8 +927,8 @@ products, an operator's product with no `Tenant` or with an `OpenTenant`, a cust
 tenants by the accounts ([how a new account joins one](LouisAgent.Accounts.md#4-the-product-and-the-tenants)).
 `Identity` and `Toolsets` are read and checked, and nothing else reads them yet.
 
-The admin routes use `Api:Admin:Key`, or `Api:ApiKey` when that's not set. `Api:Sessions:Store` keeps sessions in
-`memory`, the default, or in `mongo`, the MongoDB `Api:Sessions:Url` names, for `Api:Sessions:Retention` after their last
+On a host without accounts the admin routes use `Api:Admin:Key`, or `Api:ApiKey` when that's not set; on one with
+accounts, `Accounts:Operators` says who opens them. `Api:Sessions:Store` keeps sessions in `memory`, the default, or in `mongo`, the MongoDB `Api:Sessions:Url` names, for `Api:Sessions:Retention` after their last
 message; a value that can't be read stops the host as it starts. As the skills' owner it reads core's
 `Agent:SkillsDirectory`, its live skills folder, and `Agent:SkillsSeedDirectory`, the seed planted into it once.
 [SETUP](../SETUP.md) has the full list.

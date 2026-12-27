@@ -1,4 +1,5 @@
 using System.Net;
+using LouisAgent.Abstractions.Tenancy;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Accounts.Config;
 using LouisAgent.Accounts.Mail;
@@ -23,10 +24,16 @@ namespace LouisAgent.Accounts.Tests;
 /// </summary>
 public class AccountsStartupTests
 {
-    private static WebApplication Build(AccountsOptions options)
+    /// <summary>A database address nothing listens at, which a start gives up on at once.</summary>
+    private const string Unreachable =
+        "Server=tcp:127.0.0.1,1;Connect Timeout=1;Encrypt=false;ConnectRetryCount=0";
+
+    private static WebApplication Build(AccountsOptions options, ProductHosts? products = null, KeptLog? log = null)
     {
-        var builder = WebApplication.CreateBuilder();
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Development" });
         builder.WebHost.UseTestServer();
+        if (products is not null) builder.Services.AddSingleton(products);
+        if (log is not null) builder.Logging.AddProvider(log);
         builder.AddLouisAgentAccounts(options);
         return builder.Build();
     }
@@ -79,6 +86,30 @@ public class AccountsStartupTests
             Assert.That(warnings, Has.All.EndsWith(
                 "If nobody may join by registering, empty OpenTenant again after that start."));
         });
+    }
+
+    /// <summary>
+    /// A host nobody can be the operator of says so, in one line that counts both things it takes; one with both says
+    /// nothing. A blank id names nobody.
+    /// </summary>
+    [TestCase("customers", "", "0 product(s) have the operator as their Audience, and Accounts:Operators names 0")]
+    [TestCase("customers", "an-id", "0 product(s) have the operator as their Audience, and Accounts:Operators names 1")]
+    [TestCase("operator", " ", "1 product(s) have the operator as their Audience, and Accounts:Operators names 0")]
+    [TestCase("operator", "an-id", null)]
+    public void NoOperatorsDoor_IsLogged(string audience, string named, string? said)
+    {
+        var log = new KeptLog();
+        var product = new ProductOptions { Hosts = ["localhost"] };
+        if (audience == "operator") (product.Audience, product.Tenant) = (ProductAudience.Operator, "operator");
+        var products = ProductHosts.Of(new Dictionary<string, ProductOptions> { ["test"] = product });
+        var app = Build(new AccountsOptions { SqlUrl = Unreachable, Operators = [named] }, products, log);
+
+        // The start goes no further than the database, which isn't there, and says this before it.
+        Assert.That(() => app.UseLouisAgentAccounts(ChildAccount.Host), Throws.Exception);
+
+        var lines = log.LinesFrom(LogLevel.Warning).Where(line => line.StartsWith("Nobody can use")).ToList();
+        Assert.That(lines, Has.Count.EqualTo(said is null ? 0 : 1));
+        if (said is not null) Assert.That(lines[0], Does.Contain(said));
     }
 
     /// <summary>The mail seam resolves to the log sender, and the store to ours, from the services alone.</summary>

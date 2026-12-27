@@ -19,6 +19,9 @@ public sealed class CurrentProduct
     /// <summary>The tenant an account made here joins; none, and it joins no tenant.</summary>
     public string? OpenTenant { get; private set; }
 
+    /// <summary>Whether it is a product for whoever runs the host, and not for customers.</summary>
+    public bool IsForTheOperator { get; private set; }
+
     /// <summary>Whether the address named a product.</summary>
     public bool IsSet => Id.Length > 0;
 
@@ -27,5 +30,6 @@ public sealed class CurrentProduct
     {
         Id = id;
         OpenTenant = product.OpenTenant;
+        IsForTheOperator = product.Audience == ProductAudience.Operator;
     }
 }

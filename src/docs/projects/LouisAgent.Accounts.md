@@ -6,7 +6,7 @@
 > **Kind:** host (a library, ASP.NET Core Identity) · **Path:** `src/hosts/LouisAgent.Accounts/`
 > **Also shows:** `component`
 
-![Accounts, and their parts: ASP.NET Core Identity, our routes beside it, and the tenants](diagrams/LouisAgent.Accounts.svg)
+![Accounts, and their parts: ASP.NET Core Identity, our routes beside it, the tenants, and the operator](diagrams/LouisAgent.Accounts.svg)
 
 ## Purpose
 
@@ -440,6 +440,67 @@ accounts in it, since only the host gives the word.
 
 *Read on:* [how EF Core applies migrations, its lock and its transactions](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying).
 
+### 12. The operator
+
+The operator is whoever runs the host: they read every product's talks and set its budgets, so they work at an address
+of their own. On a host with accounts, the API's admin routes under `/v1/admin` open for a signed-in operator and for
+nobody else. No key opens them there, neither the API's nor the admin's, and a key sent beside a sign-in changes
+nothing. A host without accounts keeps the admin key
+([how the API asks](LouisAgent.Api.md#the-admin-routes)).
+
+Three things have to hold, and `Operators/OperatorAccess` asks for all of them anew on every request.
+
+1. **The address is an operator's.** The product it names has `Audience` `operator`. At a customers' address the operator
+   is a person like any other.
+2. **The settings name the person.** `Accounts:Operators` lists the ids of their accounts. Nothing in the database makes
+   an operator: a membership of the operator's tenant doesn't, and neither does being its owner.
+3. **They did a second step, not too long ago.** That is the code from their app after a password or a provider, or a
+   passkey, which checks the person as well as the device. A provider's sign-in alone isn't one, whatever the provider
+   asked for, and neither is a recovery code.
+
+Somebody who isn't signed in gets a 401. Somebody who is, and isn't let in, gets the 404 of a route that isn't there.
+
+**The second step is written in the sign-in's notes**, sealed in the cookie beside the product: when it was done, and
+with which passkey if it was one (`Operators/SecondStepMark`). `Users/AccountSignInManager` writes it as the step
+succeeds. A renewal of the cookie keeps the time it had, so staying signed in never makes an old step new.
+`Accounts:SecondStepMaxAge` says how long it counts: twelve hours, and anything from five minutes to a day. NIST's
+guidance has the same two numbers, a day at most where two steps are asked for and twelve hours at its highest level.
+After that the person signs in again.
+
+The step is also held against the account as it is now. Once the code is turned off, the password is changed, or that
+very passkey is taken off the account, the doors are closed at the next request. And at an operator's product no browser
+is remembered, so a sign-in there always asks for the code. At a customers' product the choice to be remembered stays.
+
+A passkey counts because Identity asks each one to have checked the person, by a finger, a face or a PIN, and refuses
+one that didn't. That is its own default (`IdentityPasskeyOptions.UserVerificationRequirement`). A host that changes it
+can still let people sign in with a passkey, but there no passkey counts as a second step.
+
+**Becoming the operator takes two starts on a new database.** Register at the host and confirm the email, put the
+account's id in `Accounts:Operators`, and start again. The start then makes the person an owner in the tenant of every
+operator's product (`Operators/OperatorMemberships`), if they aren't in it yet, and changes no row that is there. Two
+hosts that start together make each row once, in the way the products' tenants are made (part 4). An entry no account
+has makes nothing and stops nothing: the log warns, and names the entry by its place, such as `Accounts:Operators:2`,
+since somebody may have typed an email there. When no product is an operator's, or the settings name nobody, one
+warning at the start says that nobody can use the admin routes.
+
+Taking somebody off the list closes the doors at the next start, though their membership stays. The other way round, a
+database that fails while somebody asks fails that request alone, lets nobody in, and leaves the host running.
+
+**What the browser is told.** `GET /account/me` has one more field for an operator at an operator's address, `operator`:
+`ready`, or `second-step-needed` when the step is missing or too old. `PUT /account/profile` answers with it too, since
+`Endpoints/AccountInfoReader` makes both answers. For everybody else, and for the operator at a customers' address, the
+field isn't there at all.
+
+**An operator who lost their second step** still has their recovery codes, or another passkey. Another passkey opens
+the doors by itself. A recovery code signs them in but opens nothing yet, so from the profile they turn the code off, set
+the app up again, sign out, and sign in with the new code. With neither left, they register another account, put its id
+in `Accounts:Operators` in the old one's place, and start the host again. That takes a hand on the host's settings,
+which is what makes somebody the operator in the first place.
+
+*Decided in:* [ADR 0147](../adr/0147-one-account-many-tenants-the-host-names-the-product.md).
+*Read on:* [NIST on when to sign in again](https://pages.nist.gov/800-63-4/sp800-63b.html), and
+[what a passkey says about the person](https://www.w3.org/TR/webauthn-3/#user-verification).
+
 ## Structure
 
 ```
@@ -448,7 +509,7 @@ src/hosts/LouisAgent.Accounts/
 ├── Config/              # AccountsOptions (the settings), AccountCookies (the cookie's rules, and that it works at one product),
 │                        # SignInKeys (the folder the keys behind the cookie are kept in), SignInKeysGuard (that it is the app's alone),
 │                        # SignInKeysCheckTime (how long each of its checks may take, and the range)
-├── Endpoints/           # AccountHandlers (named static methods), AccountRoutes (the map), AccountProblems (a refusal in Identity's shape),
+├── Endpoints/           # AccountHandlers (named static methods), AccountInfoReader (who is signed in, as the browser is told), AccountRoutes (the map), AccountProblems (a refusal in Identity's shape),
 │                        # AccountRequestGuard (what a request must carry, asked before its route); Addresses/ (AddressLimit: what an email address can be),
 │                        # Confirmation/ (the link's landing), External/ (ExternalLoginHandlers: the challenge, the callback, the second step's code, unlink, a first password; SignInPage; LocalPath),
 │                        # Passkeys/ (the options, add, list, remove, sign in), Tenants/ (TenantHandlers: a person's own tenants, and the choice)
@@ -456,12 +517,13 @@ src/hosts/LouisAgent.Accounts/
 ├── Mail/                # LogEmailSender behind Identity's IEmailSender
 ├── Messages/            # AccountErrorMessage, AccountLogMessage, AccountUserText (ADR 0009)
 ├── Migrations/          # what `dotnet ef migrations add` wrote, not sized by the file rule; OneAccountManyTenants also counts and moves people, by hand
+├── Operators/           # OperatorAccess (whether a person runs this host now), OperatorMemberships (their rows, made as the host starts), SecondStepMark (the step, in the sign-in's notes), SecondStepAge (how long it counts, and the setting's range)
 ├── Passkeys/            # PasskeyLimit (the most an account may have, and the setting's range)
 ├── Products/            # CurrentProduct (the product this request reached), CurrentProductMiddleware
 ├── Store/               # AccountsDbContext, AccountUserStore, AccountQueue (one request at a time for an account), AccountsMigrator, WireNameConverter, the design-time factory (names Identity's schema version 3); Faults/ (DatabaseFault: which errors are the database's)
 ├── Tenants/             # Membership, MembershipRole, TenantProduct, ProductTenants (the tenants the products name, made as the host starts), TenantAccess (which are a person's own now), ChosenTenant (the choice, in the sign-in's notes)
-└── Users/               # AccountUser, AccountSignInManager (Identity's sign-in, with a passkey's failures told apart), Tenant, TenantState
-src/hosts/LouisAgent.Accounts.Contracts/   # AccountInfo, ProfileBody, ProviderInfo, ExternalCodeBody, the Identity bodies (two-factor's too), the passkey bodies, AccountNames (AccountClaims, SignInNotes, AccountPages, LoginQuery), AccountJson; Tenants/ (TenantChoice, its reply and the body that chooses)
+└── Users/               # AccountUser, AccountSignInManager (Identity's sign-in, with a passkey's failures told apart and a second step noted), Tenant, TenantState
+src/hosts/LouisAgent.Accounts.Contracts/   # AccountInfo, ProfileBody, ProviderInfo, ExternalCodeBody, the Identity bodies (two-factor's too), the passkey bodies, AccountNames (AccountClaims, SignInNotes, AccountPages, LoginQuery), AccountJson; Operators/ (OperatorState: how far an operator's sign-in is); Tenants/ (TenantChoice, its reply and the body that chooses)
 src/tests/hosts/LouisAgent.Accounts.Tests/             # pure: the options, the model, the cookie, the JSON pins
 src/tests/hosts/LouisAgent.Accounts.IntegrationTests/ # against the Docker SQL Server (ACCOUNTS_SQL_TEST_URL)
 ```
@@ -491,9 +553,11 @@ its own.
 | `Accounts:SignInKeysDirectory` | the program's `appsettings.Docker.json`, as `/sign-in-keys`; empty in its `appsettings.json` | The folder the keys behind every sign-in are kept in. Empty, only Development starts, with a warning; a folder the agent's runner can reach, one inside `Agent:WorkspaceRoot`, or one that can't be used, stops the start (part 3) |
 | `Accounts:SignInKeysCheckTimeout` | the program's `appsettings.json`, as `00:00:10` | How long the start waits for each check that the keys' folder is the app's alone, from `00:00:01` to `00:01:00`. A later answer stops the start, as does a value outside the range; empty is ten seconds |
 | `Accounts:MaxPasskeys` | the program's `appsettings.json`, as `10` | The most passkeys an account may have, from 1 to 50. A value outside the range, or one that is no whole number, stops the start; empty is ten. Who has more already keeps them (part 8) |
+| `Accounts:Operators` | where the host runs, or the program's `appsettings.json`, which has `[]` | The ids of the accounts whose people run this host. Empty, nobody does, and the start says so. An id no account has makes nothing, with a warning (part 12) |
+| `Accounts:SecondStepMaxAge` | the program's `appsettings.json`, as `12:00:00` | How long a second step opens the operator's doors, from `00:05:00` to `1.00:00:00`, a day. A value outside the range, or one that is no time, stops the start; empty is twelve hours (part 12) |
 | `Products` | the program's `appsettings.json` | The products and their addresses; at least one when accounts are on |
 | `Products:{product}:OpenTenant` | the program's `appsettings.json` | The tenant whoever registers there joins, as a member; unset, they join none (the starter's is `site`). Never an operator's product's tenant |
-| `Products:{product}:Tenant` | the program's `appsettings.json` | The tenant an operator's product has of its own (the coding demo's is `operator`) |
+| `Products:{product}:Tenant` | the program's `appsettings.json` | The tenant an operator's product has of its own (the coding demo's is `operator`, and so is the starter's) |
 | `Stack:SqlPassword` | the starter's user secrets, a secret | The password of the starter's SQL Server; its `settings.ps1` hands it to that server alone, and writes `Accounts:SqlUrl` for the API with it |
 | `ACCOUNTS_SQL_TEST_URL` | shell, CI | The integration tests' server |
 | `Accounts:{Google,Microsoft,LinkedIn}:ClientId` and `:ClientSecret` | the program's user secrets; in Azure, the vault | A provider's keys; on only with both ([the guide](../guides/register-a-sign-in-provider.md)) |
@@ -550,6 +614,12 @@ it asks a real folder as a real other user, through `sudo` where the tests aren'
 volume is mounted in the API and nowhere else is held for both compose files, by `StackChildrenTests` for the coding
 demo and `StarterStackTests` for the starter.
 
+The operator is proved there too, in `Tenancy/Operators/`, on a third product that is theirs. `OperatorTests` asks an
+admin route as everybody who might: the operator at each address, a member who isn't named, nobody, and each key alone or
+beside a sign-in. `SecondStepTests` moves the clock and the account: a step that got old, one done in another browser, a
+recovery code, the code turned off, a new password, a passkey taken away. `OperatorStartTests` starts hosts on one
+database with odd ids, with somebody taken off the list, and three at once.
+
 The callback and the second step's code run on `ScriptedProvider`, which writes the external cookie as a provider's
 handler would.
 
@@ -575,8 +645,8 @@ Someone who only uses Microsoft registers with their email first, since a sign-i
 An account made through LinkedIn starts without a name, since the callback doesn't read the name LinkedIn's handler
 gives.
 
-Tenants are not used in full yet. Nothing makes a membership but registering at a product with an open tenant, so
-nobody can invite a person. The two routes to choose a tenant are there and so are the web client's calls to them, but
+Tenants are not used in full yet. Nothing makes a membership but registering at a product with an open tenant, and the
+start for an operator, so nobody can invite a person. The two routes to choose a tenant are there and so are the web client's calls to them, but
 no page asks a person which one yet.
 
 The sign-in keys aren't encrypted where they lie, and the start asks about their folder but not about the folders above

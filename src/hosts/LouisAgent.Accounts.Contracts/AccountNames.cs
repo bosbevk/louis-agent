@@ -22,6 +22,12 @@ public static class SignInNotes
 
     /// <summary>The tenant the person chose there: only their wish, and whoever reads it asks if it holds.</summary>
     public const string Tenant = "louis-agent.tenant";
+
+    /// <summary>
+    /// The second step that was done in this sign-in, and when: only the accounts can read it, and whoever finds it
+    /// asks them if it still counts.
+    /// </summary>
+    public const string SecondStep = "louis-agent.second-step";
 }
 
 /// <summary>

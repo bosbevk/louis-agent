@@ -25,12 +25,21 @@ internal sealed class TenancyBrowser(HttpMessageHandler server, string address) 
         set => _cookies[SignInName] = value!;
     }
 
-    /// <summary>Signs in with the password, which must work.</summary>
-    public async Task SignInAsync(string person)
+    /// <summary>What this browser's every call says beside the web app's own header.</summary>
+    public Dictionary<string, string> Headers { get; } = [];
+
+    /// <summary>Signs in with the password, and a code of either kind when one is given, which must work.</summary>
+    public async Task SignInAsync(string person, string? code = null, string? recoveryCode = null)
     {
-        var login = new LoginBody(TenancyHost.EmailOf(person), TenancyHost.Password);
-        using var response = await SendAsync(HttpMethod.Post, "/account/login?useCookies=true", login);
+        using var response = await TrySignInAsync(person, code, recoveryCode);
         response.EnsureSuccessStatusCode();
+    }
+
+    /// <summary>Asks to sign in with the password, and gives back the answer.</summary>
+    public Task<HttpResponseMessage> TrySignInAsync(string person, string? code = null, string? recoveryCode = null)
+    {
+        var login = new LoginBody(TenancyHost.EmailOf(person), TenancyHost.Password, code, recoveryCode);
+        return SendAsync(HttpMethod.Post, "/account/login?useCookies=true", login);
     }
 
     /// <summary>Chooses a tenant to work in, and gives back the answer.</summary>
@@ -57,16 +66,22 @@ internal sealed class TenancyBrowser(HttpMessageHandler server, string address) 
             : $"{(int)response.StatusCode}";
     }
 
-    /// <summary>Sends one call as the web app would, and keeps the cookies its answer sets.</summary>
+    /// <summary>
+    /// Sends one call as the web app would, unless the test says it isn't its own, and keeps the cookies its answer
+    /// sets. A body is a record to write as JSON, or content as it stands.
+    /// </summary>
     public async Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, object? body = null,
-        string? tenantHeader = null)
+        string? tenantHeader = null, bool asTheWeb = true)
     {
         using var request = new HttpRequestMessage(method, path);
-        request.Headers.Add(HostAuth.RequestedWithHeader, HostAuth.RequestedWithWeb);
+        if (asTheWeb) request.Headers.Add(HostAuth.RequestedWithHeader, HostAuth.RequestedWithWeb);
+        foreach (var (name, value) in Headers) request.Headers.Add(name, value);
         if (tenantHeader is not null) request.Headers.Add("X-Tenant", tenantHeader);
         if (_cookies.Count > 0)
             request.Headers.Add("Cookie", string.Join("; ", _cookies.Select(cookie => $"{cookie.Key}={cookie.Value}")));
-        if (body is not null) request.Content = JsonContent.Create(body, body.GetType(), options: AccountJson.Web);
+        if (body is not null)
+            request.Content = body as HttpContent ??
+                              JsonContent.Create(body, body.GetType(), options: AccountJson.Web);
 
         var response = await _client.SendAsync(request);
         foreach (var cookie in SetBy(response)) Keep(cookie);

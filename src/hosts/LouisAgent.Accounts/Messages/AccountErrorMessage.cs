@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Accounts.Messages.Holes.Config;
+using LouisAgent.Accounts.Messages.Holes.Operators;
 using LouisAgent.Accounts.Messages.Holes.SignInKeys;
 using LouisAgent.Accounts.Messages.Holes.Store;
 
@@ -99,6 +100,12 @@ public enum AccountErrorMessage
                  """)]
     [Holes(typeof(MaxPasskeysHoles))]
     MaxPasskeysOutOfRange,
+
+    [Description("""
+                 Accounts:SecondStepMaxAge is '{Given}', and must be a time from {Shortest} to {Longest}: how long after a second step the operator's routes still answer, before they ask for a new sign-in.
+                 """)]
+    [Holes(typeof(SecondStepMaxAgeHoles))]
+    SecondStepMaxAgeOutOfRange,
 
     [Description("""
                  Accounts and the visitors' door can't be on together: leave Api:Door:Identities empty, or Accounts:SqlUrl.

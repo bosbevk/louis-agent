@@ -1,19 +1,23 @@
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Accounts;
 using LouisAgent.Accounts.Config;
+using LouisAgent.Accounts.IntegrationTests;
 using LouisAgent.Accounts.Store;
 using LouisAgent.Accounts.Tenants;
 using LouisAgent.Accounts.Users;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Testing.Folders;
+using LouisAgent.Testing.Logging;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
 
 namespace LouisAgent.Api.IntegrationTests.Tenancy;
@@ -32,6 +36,14 @@ internal sealed class TenancyHost : IAsyncDisposable
 
     /// <summary>Another address of the first product, whose name is also a tenant's.</summary>
     public const string AcmesAddress = "acme.example.test";
+
+    /// <summary>The operator's product, on a host that is given its operators, and its address.</summary>
+    public const string Workshop = "workshop";
+    public const string WorkshopAddress = "workshop.example.test";
+
+    /// <summary>The key every host here lets programs in with, and the one its admin portal is given.</summary>
+    public const string ApiKey = "tenancy-key";
+    public const string AdminKey = "tenancy-admin-key";
 
     /// <summary>An address no product lists.</summary>
     public const string UnlistedAddress = "elsewhere.example.test";
@@ -58,6 +70,9 @@ internal sealed class TenancyHost : IAsyncDisposable
     /// <summary>The host's clock, which a test moves on.</summary>
     public FakeTimeProvider Clock { get; }
 
+    /// <summary>The host's services, for a test that changes an option of Identity's own.</summary>
+    public IServiceProvider Services => _app.Services;
+
     /// <summary>Skips the fixture when there is no SQL Server to talk to.</summary>
     public static void Needed() => Outside.Tool(!string.IsNullOrEmpty(Environment.GetEnvironmentVariable(Setting)),
         $"{Setting} isn't set: a tenant isn't chosen here");
@@ -72,25 +87,44 @@ internal sealed class TenancyHost : IAsyncDisposable
 
     /// <summary>
     /// Starts the API on this database, whose first product may have a tenant that new accounts join. A test about
-    /// the sign-in keys names their folder, and the user what the agent starts runs as.
+    /// the sign-in keys names their folder, and the user what the agent starts runs as. One about the operator names
+    /// who that is, which brings their product along, and may keep the host's log and stand before its database.
     /// </summary>
     public static async Task<TenancyHost> StartAsync(string database, string? openTenant = null,
-        string? keysFolder = null, ChildAccount? runner = null)
+        string? keysFolder = null, ChildAccount? runner = null, IReadOnlyList<string>? operators = null,
+        KeptLog? log = null, IInterceptor? between = null)
     {
         var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero));
         var accounts = new AccountsOptions
         {
             SqlUrl = AddressOf(database),
-            SignInKeysDirectory = keysFolder ?? SharedKeysFolder
+            SignInKeysDirectory = keysFolder ?? SharedKeysFolder,
+            Operators = operators ?? []
         };
-        var app = ApiTestHost.Build(apiKey: "tenancy-key",
-            services: (builder, _) => AddAccounts(builder, accounts, openTenant, clock),
+        var app = ApiTestHost.Build(apiKey: ApiKey, adminKey: AdminKey,
+            services: (builder, _) =>
+            {
+                AddAccounts(builder, accounts, openTenant, clock);
+                if (operators is not null) builder.Configuration.AddInMemoryCollection(OperatorsProduct);
+                if (log is not null) builder.Logging.AddProvider(log);
+                if (between is not null)
+                    builder.Services.ConfigureDbContext<AccountsDbContext>(db => db.AddInterceptors(between));
+            },
             beforeTheGate: gate => ((WebApplication)gate).UseLouisAgentAccounts(runner ?? ChildAccount.Host),
             routes: api => api.MapGet("/scope", DescribeScope));
         app.MapLouisAgentAccounts();
+        ScriptedProvider.Map(app);
         await app.StartAsync();
         return new TenancyHost(app, database, clock);
     }
+
+    /// <summary>The operator's product, as a program's settings name it beside the customers' two.</summary>
+    private static readonly Dictionary<string, string?> OperatorsProduct = new()
+    {
+        ["Products:workshop:Hosts:0"] = WorkshopAddress,
+        ["Products:workshop:Audience"] = "operator",
+        ["Products:workshop:Tenant"] = "operator"
+    };
 
     /// <summary>The accounts and the two products, as a program's settings name them.</summary>
     private static void AddAccounts(WebApplicationBuilder builder, AccountsOptions accounts, string? openTenant,

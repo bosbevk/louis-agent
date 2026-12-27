@@ -37,6 +37,17 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The accounts' tests' own passkey, code app and sign-in provider, linked rather than copied, for the operator's
+         second step. -->
+    <Compile Include="..\LouisAgent.Accounts.IntegrationTests\SoftwareAuthenticator.cs"
+             Link="Tenancy\Operators\Linked\SoftwareAuthenticator.cs" />
+    <Compile Include="..\LouisAgent.Accounts.IntegrationTests\ScriptedProvider.cs"
+             Link="Tenancy\Operators\Linked\ScriptedProvider.cs" />
+    <Compile Include="..\LouisAgent.Accounts.IntegrationTests\Endpoints\TwoFactor\Totp.cs"
+             Link="Tenancy\Operators\Linked\Totp.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="NUnit.Framework" />
     <Using Include="LouisAgent.Testing" />
     <Using Include="LouisAgent.Api.Testing" />

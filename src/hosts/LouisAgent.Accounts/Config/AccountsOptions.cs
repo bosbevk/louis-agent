@@ -1,5 +1,6 @@
 using LouisAgent.Abstractions.Settings;
 using LouisAgent.Accounts.External;
+using LouisAgent.Accounts.Operators;
 using LouisAgent.Accounts.Passkeys;
 using Microsoft.Extensions.Configuration;
 
@@ -14,6 +15,7 @@ public sealed class AccountsOptions
     private string? _sqlUrl;
     private string? _copyTakenBefore;
     private string? _signInKeysDirectory;
+    private IReadOnlyList<string> _operators = [];
 
     /// <summary>The section the settings are read from.</summary>
     public const string Section = "Accounts";
@@ -71,6 +73,36 @@ public sealed class AccountsOptions
     /// <summary>The same number as the routes use it, always there.</summary>
     internal int PasskeysAllowed { get; private set; } = PasskeyLimit.Default;
 
+    /// <summary>
+    /// The account ids of the people who run this host, its operators, each trimmed. Only this list makes somebody
+    /// one, and only at the address of a product whose audience is the operator; empty names nobody.
+    /// </summary>
+    public IReadOnlyList<string> Operators
+    {
+        get => _operators;
+        set
+        {
+            _operators = [.. value.Select(id => SettingText.Given(id) ?? "")];
+            OperatorIds = _operators.Where(id => id.Length > 0).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+    }
+
+    /// <summary>The same ids without the blanks, each once however it is written.</summary>
+    internal IReadOnlySet<string> OperatorIds { get; private set; } = new HashSet<string>();
+
+    /// <summary>
+    /// How long after a second step the operator's routes still answer: 12 hours, and from 5 minutes to 24 hours.
+    /// Empty is the default. After it the operator signs in again; nobody else notices.
+    /// </summary>
+    public TimeSpan? SecondStepMaxAge
+    {
+        get => LongestSecondStep;
+        set => LongestSecondStep = value ?? SecondStepAge.Default;
+    }
+
+    /// <summary>The same time as the operator's check uses it, always there.</summary>
+    internal TimeSpan LongestSecondStep { get; private set; } = SecondStepAge.Default;
+
     /// <summary>Google's keys.</summary>
     public ProviderKeys Google { get; set; } = new();
 
@@ -92,7 +124,8 @@ public sealed class AccountsOptions
         var section = configuration.GetSection(Section);
         // Asked before the binder, whose own refusal names no range.
         string? refused = SignInKeysCheckTime.RefusalOf(section[nameof(SignInKeysCheckTimeout)]) ??
-                          PasskeyLimit.RefusalOf(section[nameof(MaxPasskeys)]);
+                          PasskeyLimit.RefusalOf(section[nameof(MaxPasskeys)]) ??
+                          SecondStepAge.RefusalOf(section[nameof(SecondStepMaxAge)]);
         if (refused is not null) throw new InvalidOperationException(refused);
 
         var options = new AccountsOptions();
