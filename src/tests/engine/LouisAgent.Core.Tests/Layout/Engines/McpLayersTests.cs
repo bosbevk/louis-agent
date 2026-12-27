@@ -16,8 +16,7 @@ public class McpLayersTests
 
     // The root is the one exception: the folders below read its settings types, reaching them from their own
     // namespaces with no using, so a folder that uses the root without a using is never seen, and a using of the root
-    // alone is let through. A partly written name is never seen either: Tools.ServerTool inside
-    // LouisAgent.Core.Mcp.Config resolves through the enclosing namespace, with no using and no full name to read.
+    // alone is let through.
     /// <summary>Core.Mcp's folders, each at its layer: a folder may use only the ones of a lower layer.</summary>
     private static readonly FolderLayers Layers = new(RootNamespace, new Dictionary<string, int>
     {
@@ -91,6 +90,27 @@ public class McpLayersTests
                   private {{WrittenOut}}? _tool;
               }
               """, "Config/Sample.cs");
+
+        Assert.That(Layers.FindBreaks(code, [], CoreAndMcp),
+            Is.EqualTo(new[]
+            {
+                $"Config/Sample.cs: Config (layer 1) uses Tools (layer 2), QualifiedName {WrittenOut}"
+            }));
+    }
+
+    /// <summary>Config reaches Tools through the enclosing Mcp namespace, without a using.</summary>
+    [Test]
+    public void ANameRelativeToMcp_BreaksIt()
+    {
+        var code = CodeFile.Parse(
+            """
+            namespace LouisAgent.Core.Mcp.Config;
+
+            public sealed class Sample
+            {
+                private Tools.ServerTool? _tool;
+            }
+            """, "Config/Sample.cs");
 
         Assert.That(Layers.FindBreaks(code, [], CoreAndMcp),
             Is.EqualTo(new[]

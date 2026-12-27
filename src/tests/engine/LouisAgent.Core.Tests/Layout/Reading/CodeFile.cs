@@ -46,7 +46,10 @@ public sealed record CodeFile(
     /// </summary>
     public bool BuildsAProcessStart { get; init; }
 
-    /// <summary>The first name of every namespace of ours, which a name written out in code starts with.</summary>
+    /// <summary>Names a layer can reach through an enclosing namespace, without a using.</summary>
+    private IReadOnlyList<(string Scope, Dependency Name)> RelativeNames { get; init; } = [];
+
+    /// <summary>The first name of every namespace of ours.</summary>
     private const string OurRoot = "LouisAgent";
 
     /// <summary>
@@ -60,6 +63,7 @@ public sealed record CodeFile(
             [.. reads.SelectMany(read => read.Dependencies).Distinct()],
             reads.Any(read => read.SetsProcessArguments))
         {
+            RelativeNames = [.. reads.SelectMany(read => read.RelativeNames).Distinct()],
             CodeTypes = [.. reads.SelectMany(read => read.CodeTypes).Distinct()],
             BuildsAProcessStart = reads.Any(read => read.BuildsAProcessStart),
         };
@@ -82,8 +86,8 @@ public sealed record CodeFile(
     /// counted too. A name counts only when that project is the engine project that owns it.
     /// </summary>
     public IEnumerable<(string Folder, Dependency Dependency)> FindFoldersReached(string root,
-        IEnumerable<Dependency> projectUsings, EngineNamespaces owners) =>
-        Dependencies.Concat(projectUsings)
+        IEnumerable<Dependency> projectUsings, EngineNamespaces owners, IEnumerable<string> folders) =>
+        Dependencies.Concat(RelativeTargets(root, folders)).Concat(projectUsings)
             .Where(dependency => owners.OwnerOf(dependency.Target) == root)
             .Select(dependency => (Folder: dependency.FolderUnder(root), Dependency: dependency))
             .Where(reach => reach.Folder is not null)
@@ -97,8 +101,8 @@ public sealed record CodeFile(
             .Where(directive => directive.NamespaceOrType is not null)
             .Select(directive => new Dependency(Plain(directive.NamespaceOrType!), KindOf(directive),
                 $"{where}:{LineOf(directive)}"));
-        var written = root.DescendantNodes()
-            .Where(IsAWrittenOutNameOfOurs)
+        var names = root.DescendantNodes().Where(IsAWrittenOutName).ToList();
+        var written = names.Where(StartsWithOurs)
             .Select(name => new Dependency(Plain(name), DependencyKind.QualifiedName, $"{where}:{LineOf(name)}"));
         var declared = NamespacesOf(root);
         var types = root.DescendantNodes().OfType<MemberDeclarationSyntax>()
@@ -111,6 +115,7 @@ public sealed record CodeFile(
             .ToList();
         return new CodeFile(where, declared, types, [.. usings, .. written], SetsArguments(root))
         {
+            RelativeNames = [.. names.SelectMany(name => RelativeName(name, where))],
             CodeTypes = codeTypes,
             BuildsAProcessStart = BuildsStart(root),
         };
@@ -153,14 +158,57 @@ public sealed record CodeFile(
     };
 
     /// <summary>
-    /// A whole dotted name in code that starts with ours: the outermost of its chain, never one inside a using or
+    /// A whole dotted name in code: the outermost of its chain, never one inside a using or
     /// the namespace's own name, which are counted as what they are.
     /// </summary>
-    private static bool IsAWrittenOutNameOfOurs(SyntaxNode node) =>
+    private static bool IsAWrittenOutName(SyntaxNode node) =>
         node is QualifiedNameSyntax or MemberAccessExpressionSyntax
         && node.Parent is not (QualifiedNameSyntax or MemberAccessExpressionSyntax or BaseNamespaceDeclarationSyntax)
-        && !node.Ancestors().OfType<UsingDirectiveSyntax>().Any()
-        && StartsWithOurs(node);
+        && !node.Ancestors().OfType<UsingDirectiveSyntax>().Any();
+
+    /// <summary>
+    /// A relative type name as each enclosing namespace could supply it. The layer rules recognise only folders
+    /// of the project that owns the name. A member access such as Web.Search can be a property on an object.
+    /// </summary>
+    private static IEnumerable<(string, Dependency)> RelativeName(SyntaxNode name, string where)
+    {
+        // A static call through a folder names at least the folder, the type and the member.
+        if (name is MemberAccessExpressionSyntax { Expression: not MemberAccessExpressionSyntax }) yield break;
+        var first = name;
+        while (first is MemberAccessExpressionSyntax access) first = access.Expression;
+        while (first is QualifiedNameSyntax qualified) first = qualified.Left;
+        if (first is not IdentifierNameSyntax identifier || identifier.Identifier.Text == OurRoot) yield break;
+
+        var enclosing = name.Ancestors().OfType<BaseNamespaceDeclarationSyntax>().FirstOrDefault();
+        if (enclosing is null) yield break;
+
+        yield return (FullNameOf(enclosing),
+            new Dependency(Plain(name), DependencyKind.QualifiedName, $"{where}:{LineOf(name)}"));
+    }
+
+    /// <summary>Each relative name resolved against the project's folders, nearest enclosing namespace first.</summary>
+    private IEnumerable<Dependency> RelativeTargets(string root, IEnumerable<string> folders)
+    {
+        foreach (var (scope, name) in RelativeNames)
+        {
+            // A namespace below the project root can reach only its own concern until the search reaches the root.
+            if (scope != root && !scope.StartsWith($"{root}.", StringComparison.Ordinal)) continue;
+            string prefix = root;
+            while (true)
+            {
+                var target = name with { Target = $"{prefix}.{name.Target}" };
+                if (target.FolderUnder(root) is { } folder && folders.Contains(folder))
+                {
+                    yield return target;
+                    break;
+                }
+
+                int dot = prefix.LastIndexOf('.');
+                if (dot < 0) break;
+                prefix = prefix[..dot];
+            }
+        }
+    }
 
     /// <summary>Whether the leftmost part of a dotted name is ours, <c>global::</c> or not.</summary>
     private static bool StartsWithOurs(SyntaxNode node) => node switch
