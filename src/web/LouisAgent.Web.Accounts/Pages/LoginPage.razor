@@ -1,13 +1,21 @@
 @page "/login"
 @layout AccountFrame
 
-@* Sign in, the same on every site: the form, then the other ways in. A person already signed in is sent on. Drawn
-   with the framework's controls (ADR 0125). *@
+@* Sign in, the same on every site: the form, then the other ways in. A person already signed in is sent on. When a
+   provider's sign-in still waits for a code, only the code's form shows. Drawn with the framework's controls
+   (ADR 0125). *@
 
 <PageTitle>@Text.SignIn</PageTitle>
 
 <PageTop Title="@Text.SignIn" Lead="@Text.SignInIntro"/>
-<FormNotice Message="@(Failed == "external" ? Text.ExternalFailed : null)" IsError="true"/>
-<LoginForm OnSignedIn="GoOn"/>
-<PasskeySignIn OnSignedIn="GoOn"/>
-<ProviderButtons ReturnUrl="@ReturnUrl"/>
+@if (AsksForCode)
+{
+    <ExternalCodeForm OnSignedIn="GoOn"/>
+}
+else
+{
+    <ProviderNotice Failed="@Failed" Provider="@Provider"/>
+    <LoginForm OnSignedIn="GoOn"/>
+    <PasskeySignIn OnSignedIn="GoOn"/>
+    <ProviderButtons ReturnUrl="@ReturnUrl"/>
+}

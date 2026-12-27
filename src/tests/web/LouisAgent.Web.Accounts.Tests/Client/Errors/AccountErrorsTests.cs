@@ -20,6 +20,12 @@ public class AccountErrorsTests
     public void ACode_IsSaidInTheSitesWords(string code, string expected) =>
         Assert.That(AccountErrors.Of(Refused(code), Text), Is.EqualTo(new AccountErrorView(expected, [])));
 
+    /// <summary>Where only a code was sent, a no is about the code.</summary>
+    [TestCase("Failed", "That didn't work. Check the code and try again, or go back to sign in and start over.")]
+    [TestCase("LockedOut", "Too many tries: this account is locked for a while.")]
+    public void ACodeAloneThatIsRefused_NeverSpeaksOfAPassword(string code, string expected) =>
+        Assert.That(AccountErrors.OfCode(Refused(code), Text), Is.EqualTo(new AccountErrorView(expected, [])));
+
     [Test]
     public void TheMessagesOfABodyThatDidNotPass_AreListed()
     {

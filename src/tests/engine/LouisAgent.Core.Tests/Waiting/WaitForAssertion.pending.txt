@@ -23,7 +23,6 @@ src/tests/web/LouisAgent.Web.Accounts.Tests/Components/Providers/ProviderBrandTe
 src/tests/web/LouisAgent.Web.Accounts.Tests/Components/RegisterFormTests.cs
 src/tests/web/LouisAgent.Web.Accounts.Tests/Components/TwoFactor/TwoFactorSectionTests.cs
 src/tests/web/LouisAgent.Web.Accounts.Tests/Pages/ConfirmAndResetPagesTests.cs
-src/tests/web/LouisAgent.Web.Accounts.Tests/Pages/LoginPageTests.cs
 src/tests/web/LouisAgent.Web.Accounts.Tests/Pages/ProfilePageTests.cs
 src/tests/web/LouisAgent.Web.Budgets.Tests/Admin/BudgetsCardTests.cs
 src/tests/web/LouisAgent.Web.Budgets.Tests/Pages/BudgetsPageTests.cs

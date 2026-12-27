@@ -75,6 +75,21 @@ thing over the client. The sign-in buttons for Google and the other providers dr
 (`Components/Providers/`). When something goes wrong, they say so in the site's own words, through `AccountErrors`, a
 switch on Identity's codes. And after every write, they read again, so what you see is what's really stored.
 
+The sign-in page takes an address to go back to, in `?returnUrl=`. `SafeReturn` checks it before it's followed: a
+page of this site is, and anything else becomes the site's home. The server holds the same rule for its own redirects
+(`LocalPath` in [LouisAgent.Accounts](LouisAgent.Accounts.md)).
+
+A provider's sign-in ends at the API, which may send the browser back to this page with a word in the address
+(`LoginQuery`, in the contracts). With `?failed=`, `ProviderNotice` says over the usual form why it stopped: the
+email already has an account, the provider doesn't prove the email, or it simply didn't work. It names the provider by
+the label the API lists, never by the word in the address. A provider the API doesn't list is spoken of without a
+name.
+
+With `?step=code`, the second step is left, and the page shows `ExternalCodeForm` alone. The cursor starts in its one
+box, and the code goes to `POST /account/external/code`. On a yes the person goes on to where they came from. A no is
+said in words about the code, since there's no password on this form to be wrong. Someone already signed in is normally
+sent on from this page, but not while a code is asked for.
+
 *Decided in:* [ADR 0042](../adr/0042-the-web-shows-the-live-results.md).
 
 ### 4. Passkeys
@@ -89,19 +104,20 @@ helpers just doesn't see the form.
 ### 5. Two-factor
 
 Two-factor lives in `Components/TwoFactor/` and `Client/TwoFactor/`. It shows the key as text, plus an
-`otpauth://` link with the site's host as the issuer (`OtpAuth`). The sign-in form has one second box for it
-(`SecondStep`): digits are read as the app's code, and anything else as a recovery code.
+`otpauth://` link with the site's host as the issuer (`OtpAuth`). The sign-in form has one second box for it, and so
+does the form after a provider's sign-in. Both read it the same way (`SecondStep`): digits are the app's code, and
+anything else is a recovery code.
 
 ### 6. Words and styles
 
 The words are `AccountText`, in `Text/`, in English. A site can register its own copy before
 `AddLouisAgentAccounts()`, in its own language, as Puls does with its Afrikaans in its own repository.
 
-The styles sit beside their components. `AccountShell.razor.scss` holds the card, and under `::deep`, what every page
-draws inside it. The notice, the password field, the providers' divider, the facts and the key each have their own
-file. The build scopes and bundles them, so a site lists none of them, and colours only ever come from variables.
+This library has no styles of its own. The card (`AccountShell`), the form boxes, the notices and the buttons are all
+controls of the framework's web, each with its styles beside it there. The build scopes and bundles them, so a site
+lists none of them, and colours only ever come from variables.
 
-No sheet here draws a surface itself. The card is a pane, a box you type in is a field, the main button is a press
+None of those sheets draws a surface itself. The card is a pane, a box you type in is a field, the main button is a press
 and the second one a quiet press, each included from the framework's surface tool
 ([the framework's web](LouisAgent.Web.md)). So the account pages wear whatever theme the site's page wears, and on
 a site that names no theme they keep the site's own colours.
@@ -126,7 +142,7 @@ src/web/LouisAgent.Web.Accounts/
 ├── AccountLibrary.cs    # the assembly a site's router lists
 ├── Client/              # AccountApi, AccountApiException, AccountProblem, AccountState, CookieAuthenticationStateProvider, AccountServices;
 │                        # Errors/ (AccountErrors), Navigation/ (SafeReturn), TwoFactor/ (OtpAuth, SecondStep), Menu/ (AccountMenu)
-├── Components/          # AccountShell, AccountNotice, PasswordField, ProviderButtons, LoginForm, RegisterForm;
+├── Components/          # ProviderButtons, ProviderNotice, LoginForm, ExternalCodeForm, RegisterForm;
 │                        # Profile/ (details, email, password, set password, linked logins, delete), Passkeys/ (list, sign in), TwoFactor/ (section),
 │                        # Providers/ (ProviderBrand, ProviderLogo)
 ├── Layout/              # AccountFrame, on SiteFrames.Account

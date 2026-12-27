@@ -155,4 +155,18 @@ public class TextFieldTests
             Assert.That(holder.Times, Is.EqualTo(1));
         });
     }
+
+    /// <summary>A page can put the cursor in the box, a line or several.</summary>
+    [TestCase(false, "input")]
+    [TestCase(true, "textarea")]
+    public async Task TheBox_CanBeGivenTheCursor(bool multiline, string element)
+    {
+        using var ctx = new BunitContext();
+        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        var field = Render(ctx, new Holder(), "", multiline);
+
+        await field.InvokeAsync(async () => await field.Instance.FocusAsync());
+
+        ctx.JSInterop.VerifyFocusAsyncInvoke().Arguments[0].ShouldBeElementReferenceTo(field.Find(element));
+    }
 }

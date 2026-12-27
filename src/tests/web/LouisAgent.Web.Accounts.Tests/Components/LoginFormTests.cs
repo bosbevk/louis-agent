@@ -62,7 +62,7 @@ public class LoginFormTests
         cut.Find("form").Submit();
         cut.WaitForAssertion(() =>
             Assert.That(cut.Find(".form-notice:not(.is-error)").TextContent, Does.Contain("authenticator app")));
-        cut.Find("input[inputmode=numeric]").Change("123456");
+        cut.Find("input[autocomplete=one-time-code]").Change("123456");
         cut.Find("form").Submit();
 
         cut.WaitForAssertion(() => Assert.That(signedIn, Is.True));

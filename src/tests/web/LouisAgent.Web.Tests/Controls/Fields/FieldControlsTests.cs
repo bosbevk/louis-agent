@@ -19,7 +19,7 @@ public class FieldControlsTests
     [TestCase(TextKind.Text, "text", "off", null)]
     [TestCase(TextKind.Email, "email", "email", "email")]
     [TestCase(TextKind.Password, "password", "current-password", null)]
-    [TestCase(TextKind.OneTimeCode, "text", "one-time-code", "numeric")]
+    [TestCase(TextKind.OneTimeCode, "text", "one-time-code", null)]
     [TestCase(TextKind.Search, "search", "off", null)]
     public void ATextFieldsKind_SaysHowTheBrowserTreatsIt(TextKind kind, string type, string fill, string? keyboard)
     {

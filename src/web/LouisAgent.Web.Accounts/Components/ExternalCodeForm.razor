@@ -1,0 +1,8 @@
+@* The second step after a provider's sign-in: one box, for the app's code or a recovery code. Drawn with the
+   framework's controls (ADR 0125). *@
+<FormBox OnSubmit="SendAsync">
+    <FormNotice Message="@_said.Message" Details="_said.Details" IsError="@_refused"/>
+    <TextField @ref="_box" Label="@Text.AuthenticatorCode" Kind="TextKind.OneTimeCode" @bind-Value="_code"/>
+    <SubmitButton Text="@Text.SignIn" Disabled="@_busy"/>
+    <FormLinks Links="AccountLinks.BackToSignIn(Text)"/>
+</FormBox>
