@@ -115,7 +115,8 @@ The design decisions every change keeps, one line each: the *why* is its ADR in 
   [ADR 0052](../../src/docs/adr/0052-edit-never-script.md).
 - **Each craft builds its own files** — another craft reviews them, read-only; no agent commits or pushes; a guard holds
   each builder to its paths, and only the software engineer changes a guard, with a boundary review each time; the main session never writes the work. [ADR 0145](../../src/docs/adr/0145-each-craft-builds-its-own-files.md).
-- **Test first**, and tests are platform-neutral (they run on Linux in the agent's containers).
+- **Test first**: every case where safety, sign-in, keys, private photos or money hang on it, a few everywhere else
+  ([how many](tests.md#what-every-test-is)). Tests are platform-neutral (they run on Linux in the agent's containers).
   [ADR 0014](../../src/docs/adr/0014-test-first.md). **Test what you touch** while coding; the full suite once, when the feature is built. [ADR 0075](../../src/docs/adr/0075-test-what-you-touch.md).
 
 **The web and the docs** (the how in `.claude/rules/razor.md` and `docs.md`)

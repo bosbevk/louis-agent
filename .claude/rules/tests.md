@@ -17,6 +17,12 @@ each.
 ## What every test is
 
 - **Written first, and seen failing** (ADR 0014). The how is in `/do-a-step`.
+- **As many as the part needs, and no more** (Louis, 27 December 2026: "tell all the teams to write fewer tests, but this
+  should be a rule also"). What guards safety, sign-in, keys, private photos or money keeps its full set:
+  each rule, each refusal, each edge, and a mistake planted on purpose. Everything else gets a few: that it
+  works, that it fails as it should, and one for each fault that was really found. There, about as many lines of test as
+  of code is plenty. No test for what another test or the compiler holds already, and one of a kind in place of one for
+  each value. In doubt a part counts as one that guards. Older doubles stay until they get a day of their own.
 - **Offline.** No network, no model and no Docker. `FakeChatClient` plays the model and `StubHandler` answers HTTP.
   They are in `src/tests/shared/LouisAgent.Testing` (*Use the shared fakes*).
 - **Platform-neutral.** The agent runs the tests on Linux in its containers, and CI runs on Ubuntu. Build a path
