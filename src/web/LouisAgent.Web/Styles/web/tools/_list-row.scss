@@ -1,0 +1,14 @@
+@use "surface";
+
+/* The look of a whole row to press or follow, written once for both. Each sets its own height. */
+@mixin row() {
+    padding: 14px 8px;
+    @include surface.rule(bottom);
+    color: var(--bs-body-color);
+    text-decoration: none;
+
+    &:last-child { border-bottom: 0; }
+    &-body { gap: 2px; min-width: 0; }
+    &-heading { font-weight: 600; }
+    &:hover:not(:disabled) .row-link-body > :first-child { text-decoration: underline; }
+}
