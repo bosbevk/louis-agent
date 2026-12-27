@@ -74,6 +74,14 @@
     "Detail": "The way a chat keeps the texts attached to a message is mended, so it always goes on to the next message."
   },
   {
+    "Id": "CL108",
+    "Name": "CL108 · The first page of our code is up to date",
+    "Status": "Done",
+    "Kind": "Cleanup",
+    "Completed": "2026-12-27",
+    "Detail": "The page you read first at our code on GitHub now tells it as it is today. It says plainly which actions of an agent wait for a person and who decides that, and how the website's guide did in its latest test: nineteen conversations, and all nineteen passed."
+  },
+  {
     "Id": "CL106",
     "Name": "CL106 · Old versions of the websites are cleared away",
     "Status": "In progress",
