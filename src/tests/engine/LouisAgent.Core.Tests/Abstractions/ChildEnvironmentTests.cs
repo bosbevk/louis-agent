@@ -14,6 +14,12 @@ public partial class ChildEnvironmentTests
     [TestCase("Llm__Profiles__anthropic__ApiKey")]
     [TestCase("Api__Sessions__Url")]
     [TestCase("Agent__PeerKeys__self")]
+    [TestCase("Api:ApiKey")]
+    [TestCase("Llm:Profiles:x:ApiKey")]
+    [TestCase("ConnectionStrings:Mongo")]
+    [TestCase("API:APIKEY")]
+    [TestCase("DOTNET_Api:ApiKey")]
+    [TestCase("ASPNETCORE_Kestrel:Certificates:Default:Password")]
     [TestCase("CUSTOMCONNSTR_Mongo")]
     [TestCase("APPSETTING_Api__AdminKey")]
     [TestCase("IDENTITY_HEADER")]
@@ -46,6 +52,7 @@ public partial class ChildEnvironmentTests
         {
             ["PATH"] = "/usr/bin",
             ["Api__ApiKey"] = "the-key",
+            ["Api:AdminKey"] = "another-key",
             ["MY_TOKEN"] = "a-token"
         };
 

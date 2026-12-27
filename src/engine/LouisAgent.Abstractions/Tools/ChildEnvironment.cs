@@ -5,17 +5,21 @@ namespace LouisAgent.Abstractions.Tools;
 /// cloud's own secrets, and any name that says it holds a key, a secret or a token.
 /// </summary>
 /// <remarks>
-/// A deny-list by shape. A .NET host reads a setting from a variable whose name holds <c>__</c>, which is how every
-/// key and connection string reaches it, so removing those names catches a secret by where it comes from, whatever it
-/// is called; the tools a child runs read single-underscore names and keep them. The platform's injected names and the
-/// word list catch what doesn't come in as a setting.
+/// A deny-list by shape. A .NET host reads a setting from a variable whose name holds <c>__</c> or a colon, which is
+/// how every key and connection string reaches it, so removing those names catches a secret by where it comes from,
+/// whatever it is called; the tools a child runs read single-underscore names and keep them. The platform's injected
+/// names and the word list catch what doesn't come in as a setting.
 /// </remarks>
+/// <seealso href="https://learn.microsoft.com/dotnet/core/extensions/configuration-providers">.NET: configuration providers</seealso>
 /// <seealso href="https://cwe.mitre.org/data/definitions/526.html">CWE-526: exposure of sensitive information through environment variables</seealso>
 /// <seealso href="https://learn.microsoft.com/azure/app-service/reference-app-settings">Azure App Service: environment variables</seealso>
 public static class ChildEnvironment
 {
-    /// <summary>What marks a host setting in an environment variable's name.</summary>
-    private const string SettingSeparator = "__";
+    /// <summary>
+    /// What marks a host setting in an environment variable's name: the double underscore every platform takes, and
+    /// the colon .NET writes a setting's own name with.
+    /// </summary>
+    private static readonly string[] SettingSeparators = ["__", ":"];
 
     /// <summary>The prefixes of the variables Azure adds for connection strings and app settings.</summary>
     private static readonly string[] PlatformPrefixes =
@@ -51,7 +55,7 @@ public static class ChildEnvironment
 
     /// <summary>A child process never sees a variable of this name.</summary>
     public static bool IsWithheld(string name) =>
-        name.Contains(SettingSeparator, StringComparison.Ordinal)
+        SettingSeparators.Any(separator => name.Contains(separator, StringComparison.Ordinal))
         || PlatformNames.Contains(name)
         || PlatformPrefixes.Any(prefix => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
         || IsTelemetryHeaders(name)
