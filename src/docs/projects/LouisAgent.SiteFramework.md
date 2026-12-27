@@ -181,8 +181,9 @@ draws each page as the host does and holds the words beside its card to the page
 [changing the site](../guides/change-the-site.md#draw-the-framework-sites-page-cards) says when to draw them again.
 
 In Azure it is the Container App `louis-agent-framework-app`, beside louis-agent.dev's in the same environment, on the
-same image, from `src/site/deploy/azure/louis-agent-framework-app.yaml`. Every merge to `main` releases it, after
-louis-agent.dev. It reads the vault with louis-agent.dev's identity and keeps its logs and usage ledger in
+same image, from `src/site/deploy/azure/louis-agent-framework-app.yaml`. A merge to `main` releases it, after
+louis-agent.dev, unless all it changed is under `.claude/`, which no image holds. It reads the vault with
+louis-agent.dev's identity and keeps its logs and usage ledger in
 `framework/logs/` on louis-agent.dev's file share, so it added nothing to Azure but the app. Its own two keys come
 from its user-secrets store, `louis-agent-framework`, under the vault suffix `-framework`, and the model's key is the one both sites
 share, as is the GitHub token `/now` may send, `now-github-token`, named in the yaml only once the vault holds it.
