@@ -51,6 +51,24 @@ public class WireTextTests
             $"\n({offending.Count} in all)");
     }
 
+    /// <summary>The scan includes the sites, identities, starter and packages beside tests, but no test assembly.</summary>
+    [Test]
+    public void TheCompiledProjects_IncludeTheSitesAndDemosAndPackages_ButNoTests()
+    {
+        var names = SourceTree.BuiltAssemblies().Select(Path.GetFileNameWithoutExtension).ToList();
+        string[] expected =
+        [
+            "LouisAgent.Site", "LouisAgent.Identities.Coding", "LouisAgent.Starter", "LouisAgent.Starter.Api",
+            "LouisAgent.Web.Testing", "LouisAgent.Agents.Sample"
+        ];
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(names, Is.SupersetOf(expected), "Build the whole solution before checking the assemblies.");
+            Assert.That(names, Has.None.EndsWith("Tests"));
+        });
+    }
+
     [Test]
     public void NoCompiledCode_CallsToStringOnAnEnumWeDeclare()
     {

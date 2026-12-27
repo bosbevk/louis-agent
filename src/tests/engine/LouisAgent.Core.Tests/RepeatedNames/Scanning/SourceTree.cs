@@ -21,11 +21,18 @@ public static class SourceTree
     /// <summary>The compiled assembly of each project that is not a test project (its newest build), when the solution has been built.</summary>
     public static IReadOnlyList<string> BuiltAssemblies()
     {
-        var projects = new List<string>();
+        // These two packages stand among test projects. Only their own folders belong in the scan.
+        var projects = new List<string>
+        {
+            "src/tests/web/LouisAgent.Web.Testing",
+            "src/tests/packages/LouisAgent.Agents.Sample"
+        };
         foreach (string group in new[]
                  {
-                     "src/engine", "src/hosts", "src/web", "src/evals", "src/tools", "src/tests/shared", "packs/tools", "packs/evals", "packs/web",
-                     "demos/louis-agent/web", "demos/louis-agent/hosts"
+                     "src/engine", "src/hosts", "src/web", "src/evals", "src/tools", "src/site", "src/tests/shared",
+                     "packs/tools", "packs/evals", "packs/web",
+                     "demos/louis-agent/web", "demos/louis-agent/hosts", "demos/louis-agent/identity",
+                     "demos/starter/web", "demos/starter/hosts"
                  })
         {
             string dir = Path.Combine(TestPaths.RepoRoot, group);
