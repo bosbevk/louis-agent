@@ -396,6 +396,13 @@ Two-factor is Identity's own `POST /account/manage/2fa`. An empty body reads the
 on, and how many recovery codes are left. `enable` with the app's first code turns it on, and answers with the ten
 recovery codes, once. `enable: false` turns it off, and `resetRecoveryCodes` makes a new set.
 
+Turning it off ends the key and the recovery codes that went with it. Setting it up again starts with a new key and
+gives ten new recovery codes, and nothing of the old set signs in. The host holds that itself, whatever a client sends:
+`AccountUserStore` takes both off the account in the save that turns the code off, so there is never one without the
+other. Turning it on or off also ends the person's other sign-ins. The operator's doors close to those at once, and the
+sign-ins themselves end when Identity next looks at the account, at most half an hour later. Identity's route doesn't
+write this browser's sign-in anew, so the person signs in again here too by then.
+
 After that, the password alone answers 401 `RequiresTwoFactor`, and `login` takes `twoFactorCode` or
 `twoFactorRecoveryCode` beside it. A recovery code works once. The key goes to the person as text and as an
 `otpauth://` link; there's no QR code yet.
@@ -657,8 +664,8 @@ demo and `StarterStackTests` for the starter.
 The operator is proved there too, in `Tenancy/Operators/`, on a third product that is theirs. `OperatorTests` asks an
 admin route as everybody who might: the operator at each address, a member who isn't named, nobody, and each key alone or
 beside a sign-in. `SecondStepTests` moves the clock and the account: a step that got old, one done in another browser, a
-recovery code, the code turned off, a new password, a passkey taken away. `OperatorStartTests` starts hosts on one
-database with odd ids, with somebody taken off the list, and three at once.
+recovery code, the code turned off and set up anew, a new password, a passkey taken away. `OperatorStartTests` starts
+hosts on one database with odd ids, with somebody taken off the list, and three at once.
 
 `Tenancy/Routes/RunningRoutesTests` walks every route of that host, these accounts' among them: each has its mark, nobody
 is told to sign in, and a customer, the operator at the customers' address and somebody else in the operator's tenant
@@ -690,11 +697,13 @@ An account made through LinkedIn starts without a name, since the callback doesn
 gives.
 
 Tenants are not used in full yet. Nothing makes a membership but registering at a product with an open tenant, and the
-start for an operator, so nobody can invite a person. The two routes to choose a tenant are there and so are the web client's calls to them, but
-no page asks a person which one yet.
+start for an operator, so nobody can invite a person. The two routes to choose a tenant are there and so are the web
+client's calls to them, but no page asks a person which one yet.
 
-The sign-in keys aren't encrypted where they lie, and the start asks about their folder but not about the folders above
-it. A folder that is already there keeps the owner and the mode it has.
+The sign-in keys aren't encrypted where they lie, so what protects them is who may reach their folder. The start asks
+about that folder and about each one on the way to it, but only then: a change made while the host runs is seen at the
+next start. It mends nothing either. A folder that is already there keeps the owner and the mode it has, and when they
+are wrong the error names the folder to change.
 
 A few smaller limits: one Google account links to one account only. Identity's own validation messages, like a
 password that's too short, come in English whatever the site's language. And an app that can't keep a cookie can't sign

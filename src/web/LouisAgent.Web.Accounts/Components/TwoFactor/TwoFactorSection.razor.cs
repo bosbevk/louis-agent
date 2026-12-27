@@ -45,8 +45,9 @@ public partial class TwoFactorSection
     private Task TurnOnAsync() =>
         SendAsync(new TwoFactorBody(Enable: true, TwoFactorCode: _code?.Trim() ?? ""), Text.TwoFactorOn);
 
-    /// <summary>Turns it off.</summary>
-    private Task TurnOffAsync() => SendAsync(new TwoFactorBody(Enable: false), Text.TwoFactorOff);
+    /// <summary>Turns it off, and asks for a new key in the same call.</summary>
+    private Task TurnOffAsync() =>
+        SendAsync(new TwoFactorBody(Enable: false, ResetSharedKey: true), Text.TwoFactorOff);
 
     /// <summary>Asks for a new set of recovery codes.</summary>
     private Task NewCodesAsync() => SendAsync(new TwoFactorBody(ResetRecoveryCodes: true), null);

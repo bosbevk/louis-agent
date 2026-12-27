@@ -29,7 +29,8 @@ public sealed record InfoBody(string? NewEmail = null, string? NewPassword = nul
 
 /// <summary>
 /// <c>POST /account/manage/2fa</c> (F61.5): an empty body only reads the state; <c>Enable</c> with the app's code
-/// turns it on, <c>Enable</c> false turns it off, <c>ResetRecoveryCodes</c> makes a new set.
+/// turns it on, <c>Enable</c> false turns it off and ends its key and recovery codes, <c>ResetRecoveryCodes</c> makes
+/// a new set.
 /// </summary>
 public sealed record TwoFactorBody(
     bool? Enable = null,

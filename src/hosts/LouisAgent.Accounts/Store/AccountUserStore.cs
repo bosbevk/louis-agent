@@ -15,9 +15,10 @@ namespace LouisAgent.Accounts.Store;
 /// own register route puts people in the right tenant without knowing tenants exist. Without a product it refuses.
 /// </summary>
 /// <remarks>
-/// A subclass of <see cref="UserStore{TUser}"/> that overrides the call where the tenant matters and the saves two
-/// requests can meet in (Template Method, Identity's own extension point): finding a person, the managers, the
-/// endpoints and the rest of the store stay Identity's, across the whole table.
+/// A subclass of <see cref="UserStore{TUser}"/> that overrides the call where the tenant matters, the one that turns
+/// the second step's code off and the saves two requests can meet in (Template Method, Identity's own extension
+/// point): finding a person, the managers, the endpoints and the rest of the store stay Identity's, across the whole
+/// table.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0147-one-account-many-tenants-the-host-names-the-product.md">ADR 0147: one account, many tenants</seealso>
 public sealed class AccountUserStore(AccountsDbContext db, CurrentProduct product, TimeProvider? time = null)
@@ -41,6 +42,21 @@ public sealed class AccountUserStore(AccountsDbContext db, CurrentProduct produc
     /// <summary>Saves an account and what goes with it, such as a passkey just added to it.</summary>
     public override Task<IdentityResult> UpdateAsync(AccountUser user, CancellationToken cancellationToken = default) =>
         SaveAsync(() => base.UpdateAsync(user, cancellationToken), ErrorDescriber.ConcurrencyFailure());
+
+    /// <summary>
+    /// Turns the second step's code on or off. Off takes the app's key and the recovery codes off the account in the
+    /// same save, whatever the caller asked, and Identity makes new ones when the code is set up again.
+    /// </summary>
+    public override async Task SetTwoFactorEnabledAsync(AccountUser user, bool enabled,
+        CancellationToken cancellationToken = default)
+    {
+        await base.SetTwoFactorEnabledAsync(user, enabled, cancellationToken);
+        if (enabled) return;
+
+        // To Identity this is an account that never set the code up: no code is right for it, of either kind.
+        await SetAuthenticatorKeyAsync(user, null!, cancellationToken);
+        await ReplaceCodesAsync(user, [], cancellationToken);
+    }
 
     /// <summary>
     /// Puts a passkey on the account. One this request already read is only ever updated, so the save fails when it

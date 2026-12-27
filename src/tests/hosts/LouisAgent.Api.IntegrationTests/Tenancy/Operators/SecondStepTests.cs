@@ -150,6 +150,86 @@ public class SecondStepTests
         Assert.That(await browser.AskAdminAsync(), Is.EqualTo(NotThere), "a password alone");
     }
 
+    /// <summary>
+    /// Turning the code off ends the key of the app it was for, whether the caller asked for a new one or not. Set up
+    /// anew, the account takes the new app's code, which opens the operator's doors, and none of the old app's.
+    /// </summary>
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task TurningTheCodeOff_EndsTheOldAppsKey(bool asksForANewKey)
+    {
+        var (person, old) = await AddOperatorAsync();
+        using var browser = _host.OpenBrowser(WorkshopAddress);
+        await browser.SignInAsync(person, recoveryCode: old.RecoveryCodes![0]);
+
+        await browser.ChangeCodeAsync(new TwoFactorBody(Enable: false, ResetSharedKey: asksForANewKey));
+        var anew = await browser.TurnCodeOnAsync();
+        using var left = await browser.SendAsync(HttpMethod.Post, "/account/logout");
+        using var refused = await browser.TrySignInAsync(person, Totp.Now(old.SharedKey));
+        string withTheOld = await browser.AskAdminAsync();
+        using var taken = await browser.TrySignInAsync(person, Totp.Now(anew.SharedKey));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(left.IsSuccessStatusCode, Is.True, "signed out");
+            Assert.That((refused.StatusCode, withTheOld), Is.EqualTo((HttpStatusCode.Unauthorized, Nobody)));
+            Assert.That(taken.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        });
+        Assert.That(await browser.AskAdminAsync(), Is.EqualTo(LetIn));
+    }
+
+    /// <summary>
+    /// Turning the code off ends its recovery codes too: set up anew, the account hands out ten new ones, which sign
+    /// in, and takes none of the old.
+    /// </summary>
+    [Test]
+    public async Task TurningTheCodeOff_EndsTheOldRecoveryCodes()
+    {
+        var (person, old) = await AddOperatorAsync();
+        using var browser = _host.OpenBrowser(WorkshopAddress);
+        await browser.SignInAsync(person, Totp.Now(old.SharedKey));
+
+        var off = await browser.ChangeCodeAsync(new TwoFactorBody(Enable: false));
+        var anew = await browser.TurnCodeOnAsync();
+        using var refused = await browser.TrySignInAsync(person, recoveryCode: old.RecoveryCodes![0]);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That((off.RecoveryCodesLeft, anew.RecoveryCodes?.Count), Is.EqualTo((0, 10)));
+            Assert.That(refused.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+        });
+        using var taken = await browser.TrySignInAsync(person, recoveryCode: anew.RecoveryCodes![0]);
+        Assert.That(taken.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+    }
+
+    /// <summary>
+    /// Whoever turns the code off is still signed in there after it. Another sign-in of theirs closes the operator's
+    /// doors at once, and has ended when Identity next looks at the account, half an hour later at most.
+    /// </summary>
+    [Test]
+    public async Task TurningTheCodeOff_EndsTheOtherSignIns()
+    {
+        var (person, codes) = await AddOperatorAsync();
+        using var there = _host.OpenBrowser(WorkshopAddress);
+        await there.SignInAsync(person, Totp.Now(codes.SharedKey));
+        string before = await there.AskAdminAsync();
+        using var here = _host.OpenBrowser(WorkshopAddress);
+        await here.SignInAsync(person, Totp.Now(codes.SharedKey));
+
+        await here.ChangeCodeAsync(new TwoFactorBody(Enable: false, ResetSharedKey: true));
+        string atOnce = await there.AskAdminAsync();
+        using var hereAfter = await here.SendAsync(HttpMethod.Get, "/account/me");
+        _host.Clock.Advance(TimeSpan.FromMinutes(31));
+        using var thereLater = await there.SendAsync(HttpMethod.Get, "/account/me");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That((before, atOnce), Is.EqualTo((LetIn, NotThere)));
+            Assert.That(hereAfter.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(thereLater.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+        });
+    }
+
     /// <summary>A passkey taken off the account ends what it opened, at once, on its own device too.</summary>
     [Test]
     public async Task TakingThePasskeyOff_ClosesTheDoorsAtOnce()
