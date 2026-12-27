@@ -50,6 +50,14 @@
     "Detail": "The parts our web pages are built from are now fit for a phone app as well as a website, and another builder can use our three looks. Each open page keeps a chat of its own, and the page layout, code colouring and fonts come from our own address, apart from the code review app's two terminal fonts."
   },
   {
+    "Id": "FX451",
+    "Name": "FX451 · Microsoft's security updates for signing in",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-27",
+    "Detail": "Our accounts package now asks for Microsoft's December security updates. A product that uses our accounts needs two things: the new LouisAgent.Accounts, and .NET 11.0.1 or later to run on. The package alone is not enough, since part of the fix is in .NET itself."
+  },
+  {
     "Id": "FX450",
     "Name": "FX450 · Programs an agent starts see less",
     "Status": "Done",

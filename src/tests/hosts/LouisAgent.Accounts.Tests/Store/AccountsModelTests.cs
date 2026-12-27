@@ -59,7 +59,7 @@ public class AccountsModelTests
 
     /// <summary>The migrations make the model the code has, so a change to one without the other is seen here.</summary>
     [Test]
-    public void TheMigrations_MakeThisModel() =>
+    public void TheModel_MatchesTheLastMigration() =>
         Assert.That(_context.Database.HasPendingModelChanges(), Is.False);
 
     /// <summary>There is no way back from many tenants to one, so the migration says so instead of losing any.</summary>
