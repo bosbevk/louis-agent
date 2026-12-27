@@ -188,15 +188,27 @@ public class MembershipMigrationTests
         await using var earlier = await EarlierVersion.StartAsync(Database);
         string ann = await earlier.AddAsync(Ann);
         var log = new KeptLog();
-        var held = await HeldMigrationLock.TakeAsync(Database);
-        var starting = Task.Run(() => StartAsync(log));
-        await held.WaitForHostsAsync(1);
 
-        string ben = await earlier.AddAsync(Ben with { Email = Ann.Email });
-        var before = await DatabaseContents.ReadAsync(Database);
-        await held.DisposeAsync();
+        var (starting, before, ben) = await AddWhileItWaitsAsync(earlier, Ben with { Email = Ann.Email },
+            () => StartAsync(log));
 
         await AssertDoubledAsync(starting, log, before, ann, ben);
+    }
+
+    /// <summary>
+    /// The first account of all, made while a host with nobody's word stands at the lock: it is counted there again,
+    /// and the refusal is the same one.
+    /// </summary>
+    [Test]
+    public async Task AnAccountMadeWhileItWaits_NeedsTheWordToo()
+    {
+        await using var earlier = await EarlierVersion.StartAsync(Database);
+        var log = new KeptLog();
+
+        var (starting, before, _) = await AddWhileItWaitsAsync(earlier, Ann,
+            () => AccountsTestHost.StartAsync(Database, log: log));
+
+        await AssertStoppedAsync(starting, log, before, CopyNeeded(accounts: 1));
     }
 
     /// <summary>
@@ -245,7 +257,7 @@ public class MembershipMigrationTests
         {
             string? last = await StartCutOffAsync(after: cutAfter.Count + 1);
             now = await DatabaseContents.ReadAsync(Database);
-            if (last is null || !IsSame(now, old)) break;
+            if (last is null || !now.IsSameAs(old)) break;
             cutAfter.Add(last);
         }
 
@@ -366,18 +378,6 @@ public class MembershipMigrationTests
         Assert.That(await after.Users.CountAsync(), Is.Zero, "an account without its membership was kept");
     }
 
-    /// <summary>A product that names no open tenant takes a new account into none, and its sign-in says so.</summary>
-    [Test]
-    public async Task ANewAccount_AtAProductWithNoOpenTenant_JoinsNone()
-    {
-        await using var host = await AccountsTestHost.StartAsync(Database, openTenant: null);
-        await host.SignUpAsync(Ann.Email, Password);
-
-        var me = await host.Client.GetFromJsonAsync<AccountInfo>("/account/me", AccountJson.Web);
-        Assert.That(me!.TenantId, Is.Null);
-        Assert.That(await MembershipsAsync(), Is.Empty);
-    }
-
     /// <summary>With Ann and this double of hers, a start is refused and nothing in the database differs.</summary>
     private static async Task AssertRefusedAsync(EarlierPerson twin)
     {
@@ -421,7 +421,27 @@ public class MembershipMigrationTests
         var before = await DatabaseContents.ReadAsync(Database);
         var log = new KeptLog();
         await AssertStoppedAsync(AccountsTestHost.StartAsync(Database, log: log, copyTakenBefore: given), log, before,
-            "holds 2 account(s)", "no way back but a copy", $"set Accounts:CopyTakenBefore to {Upgrade} and");
+            CopyNeeded(accounts: 2));
+    }
+
+    /// <summary>What the refusal says when the word is missing and there are this many accounts.</summary>
+    private static string[] CopyNeeded(int accounts) =>
+    [
+        $"holds {accounts} account(s)", "no way back but a copy", $"set Accounts:CopyTakenBefore to {Upgrade} and"
+    ];
+
+    /// <summary>
+    /// Starts a host, and once it stands at the migrations' lock adds this person with the earlier version. Gives the
+    /// start as it goes on, the database as it was just before, and the person's id.
+    /// </summary>
+    private static async Task<(Task<AccountsTestHost> Starting, DatabaseContents Before, string Id)>
+        AddWhileItWaitsAsync(EarlierVersion earlier, EarlierPerson person, Func<Task<AccountsTestHost>> start)
+    {
+        await using var held = await HeldMigrationLock.TakeAsync(Database);
+        var starting = Task.Run(start);
+        await held.WaitForHostsAsync(1);
+        string id = await earlier.AddAsync(person);
+        return (starting, await DatabaseContents.ReadAsync(Database), id);
     }
 
     /// <summary>
@@ -464,11 +484,6 @@ public class MembershipMigrationTests
 
         return cut.LastCommand;
     }
-
-    /// <summary>Whether two readings of the database hold the same, what it is made of and every row.</summary>
-    private static bool IsSame(DatabaseContents one, DatabaseContents other) =>
-        one.Schema.SequenceEqual(other.Schema) && one.Rows.Count == other.Rows.Count &&
-        one.Rows.All(table => table.Value.SequenceEqual(other.Rows[table.Key]));
 
     /// <summary>Who is in which tenant now, and as what.</summary>
     private static async Task<List<(string AccountId, string TenantId, MembershipRole Role)>> MembershipsAsync()

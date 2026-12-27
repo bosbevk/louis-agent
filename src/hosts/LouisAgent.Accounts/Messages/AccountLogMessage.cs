@@ -35,7 +35,7 @@ public enum AccountLogMessage
     AccountsDoubled,
 
     [Description("""
-                 The tenant {Tenant} has {Members} member(s) and no product. If its people had a web address of their own, name a product with that address in Products, and name this tenant there: as the product's OpenTenant, or as its Tenant when the product is for the operator.
+                 The tenant {Tenant} has {Members} member(s) and no product. If its people had a web address of their own, name a product with that address in Products, and name this tenant there: as the product's OpenTenant, or as its Tenant when the product is for the operator. If nobody may join by registering, empty OpenTenant again after that start.
                  """)]
     [Holes(typeof(TenantWithoutProductHoles))]
     TenantWithoutProduct,

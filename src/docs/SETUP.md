@@ -192,6 +192,18 @@ Then upgrade:
 The name is that of the upgrade, so the next upgrade asks for another one, and a name left set does no harm. The host
 can't see whether a copy was really taken. It takes your word.
 
+If people join your site only by invitation, name your old tenant as `OpenTenant` for step 5 only, in the environment
+(`Products__{id}__OpenTenant`). If step 5 stops on shared emails or names, keep it for the start that does upgrade.
+Do that start while nobody outside can reach the site, because whoever registers meanwhile joins your old members.
+
+Close the site before step 2, while the old version still runs, for example by stopping its proxy or ingress. Then open
+each of its addresses from a phone that isn't on your network. None may answer. Checked now, silence means the site is
+closed, not just that nothing is running.
+
+Then take the setting away and start again, and only after that open the site. Your old members' tenant keeps the
+product, and a new account joins no tenant. Keep the product's id the same in both starts. Registering itself stays
+open to anybody at `/account/register`, and such an account belongs to no tenant.
+
 If two accounts share an email or a user name, step 5 stops too. It changes nothing and lists the accounts by their
 ids. To settle it:
 

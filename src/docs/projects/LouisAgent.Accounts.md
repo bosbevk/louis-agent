@@ -108,6 +108,11 @@ A tenant can also be left with people and no product. That happens after the upg
 address of its own and no product lists that address yet, or later, when its product is taken away. The start writes a
 warning for each, with the tenant's id and how many people it has, and never an email.
 
+A site by invitation only has no open tenant, yet its old tenant needs the product too. So for one start it names that
+tenant as its `OpenTenant`, and the start gives it the product. Then the setting is emptied again. The tenant keeps the
+product and its people, since the start never takes away what no setting names, and whoever registers from then on
+joins nobody. While that one start runs, though, anybody who can reach the site can join.
+
 And the operator's tenant is nobody's open tenant. If a customers' product named it as one, whoever registers there
 would join it, so the host doesn't start and names both settings.
 
@@ -270,6 +275,13 @@ work and the other finds it done. And the count holds both tables until the end,
 earlier version at that very moment waits, and isn't missed. There is no migration back: the way back is a copy of the
 database taken before the upgrade.
 
+The same count asks for the person's word once more. Think of an empty database, which needs no word, while a copy of
+the earlier version still runs on it. Somebody may register there just after the host looked. So the host leaves the
+word as a value on its connection to the database, and the migration looks for it once it holds the tables. When there
+are accounts and no such value, nothing is changed, and the host stops with the same error as before. A connection that
+lost its value is refused too, never let through. So is somebody who runs the migration by hand on a database with
+accounts in it, since only the host gives the word.
+
 *Read on:* [how EF Core applies migrations, its lock and its transactions](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying).
 
 ## Structure
@@ -345,9 +357,9 @@ The move to memberships is proved there on databases the earlier version made an
 that version's table as it was, with Identity's own routes on it, so a test can add people the old way, start the new
 host, and compare every row. `MembershipMigrationTests` signs those people in again by each way in, cuts the upgrade
 off after every one of its commands in turn, and starts two hosts at once. It also starts a host with no word, or with
-another upgrade's name, and compares the whole database before and after. For the tenants the start makes, it holds a
-table so that two hosts both stand at the missing row, and then lets them go together. `ProductTenantsDatabaseTests`
-has the rest of what the start does with tenants.
+another upgrade's name, or lets the first person register while the host waits its turn, and compares the whole
+database before and after. For the tenants the start makes, it holds a table so that two hosts both stand at the missing
+row, and then lets them go together. `ProductTenantsDatabaseTests` has the rest of what the start does with tenants.
 
 The callback and the second step's code run there on `ScriptedProvider`, which writes the external cookie as a
 provider's handler would.

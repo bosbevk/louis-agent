@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Tenancy;
 using LouisAgent.Accounts.Tenants;
 using LouisAgent.Accounts.Users;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -19,9 +20,6 @@ namespace LouisAgent.Accounts.Store;
 public sealed class AccountsDbContext(DbContextOptions<AccountsDbContext> options)
     : IdentityDbContext<AccountUser>(options)
 {
-    /// <summary>The longest id of a tenant or a product.</summary>
-    private const int IdLength = 64;
-
     /// <summary>The longest wire name of a choice kept in a column.</summary>
     private const int ChoiceLength = 16;
 
@@ -59,7 +57,7 @@ public sealed class AccountsDbContext(DbContextOptions<AccountsDbContext> option
         builder.Entity<Tenant>(tenant =>
         {
             tenant.ToTable("Tenants");
-            tenant.Property(t => t.Id).HasMaxLength(IdLength);
+            tenant.Property(t => t.Id).HasMaxLength(ProductOptions.LongestId);
             tenant.Property(t => t.Name).HasMaxLength(256);
             tenant.Property(t => t.State).HasMaxLength(ChoiceLength)
                 .HasConversion<WireNameConverter<TenantState>>();
@@ -74,7 +72,7 @@ public sealed class AccountsDbContext(DbContextOptions<AccountsDbContext> option
                 m.AccountId,
                 m.TenantId
             });
-            membership.Property(m => m.TenantId).HasMaxLength(IdLength);
+            membership.Property(m => m.TenantId).HasMaxLength(ProductOptions.LongestId);
             membership.Property(m => m.Role).HasMaxLength(ChoiceLength)
                 .HasConversion<WireNameConverter<MembershipRole>>();
             membership.HasOne<AccountUser>().WithMany().HasForeignKey(m => m.AccountId)
@@ -90,8 +88,8 @@ public sealed class AccountsDbContext(DbContextOptions<AccountsDbContext> option
                 p.TenantId,
                 p.ProductId
             });
-            product.Property(p => p.TenantId).HasMaxLength(IdLength);
-            product.Property(p => p.ProductId).HasMaxLength(IdLength);
+            product.Property(p => p.TenantId).HasMaxLength(ProductOptions.LongestId);
+            product.Property(p => p.ProductId).HasMaxLength(ProductOptions.LongestId);
             product.HasOne<Tenant>().WithMany().HasForeignKey(p => p.TenantId).OnDelete(DeleteBehavior.Restrict);
         });
     }

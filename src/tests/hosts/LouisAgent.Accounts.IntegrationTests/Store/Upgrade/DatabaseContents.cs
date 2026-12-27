@@ -55,6 +55,11 @@ internal sealed record DatabaseContents(
         return new DatabaseContents(schema, rows);
     }
 
+    /// <summary>Whether another reading holds the same: what the database is made of, and every row.</summary>
+    public bool IsSameAs(DatabaseContents other) =>
+        Schema.SequenceEqual(other.Schema) && Rows.Count == other.Rows.Count &&
+        Rows.All(table => table.Value.SequenceEqual(other.Rows[table.Key]));
+
     /// <summary>What the query gives, a line for each row and in one order, whichever the server chose.</summary>
     private static async Task<IReadOnlyList<string>> ReadLinesAsync(SqlConnection connection, string query,
         string[] except)

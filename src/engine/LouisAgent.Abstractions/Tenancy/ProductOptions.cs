@@ -16,6 +16,9 @@ public sealed class ProductOptions
     /// <summary>The section the products are read from, a key per product's id; empty names no product.</summary>
     public const string Section = "Products";
 
+    /// <summary>The longest id of a product or a tenant: the room the accounts' database has for one.</summary>
+    public const int LongestId = 64;
+
     /// <summary>The host names the product is reached at, without a port; a leading www. counts as none.</summary>
     public IReadOnlyList<string> Hosts { get; set; } = [];
 

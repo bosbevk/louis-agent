@@ -27,12 +27,23 @@ public static class AccountsMigrator
         var waiting = db.Database.GetMigrations().Except(applied).ToList();
 
         // A database that never had a migration has no tables, so nobody has an account in it.
-        if (applied.Count > 0 && waiting.Count > 0 && waiting[^1] != copyTakenBefore)
-            await RequireNoAccountsAsync(db, waiting[^1], cancellationToken);
+        bool isAsked = applied.Count > 0 && waiting.Count > 0;
+        bool isCopyTaken = isAsked && waiting[^1] == copyTakenBefore;
+        if (isAsked && !isCopyTaken)
+        {
+            // A count reads no column, so it works on the tables of any earlier version.
+            int accounts = await db.Users.CountAsync(cancellationToken);
+            if (accounts > 0) throw CopyNeeded(accounts, waiting[^1]);
+        }
 
         try
         {
-            await db.Database.MigrateAsync(cancellationToken);
+            await ApplyAsync(db, isCopyTaken, cancellationToken);
+        }
+        catch (SqlException e) when (e.Number == OneAccountManyTenants.CopyNeeded && !isCopyTaken)
+        {
+            // Somebody registered with the earlier version after the count above.
+            throw CopyNeeded(await db.Users.CountAsync(cancellationToken), waiting[^1], e);
         }
         catch (SqlException e) when (e.Number == OneAccountManyTenants.AccountsDoubled)
         {
@@ -46,18 +57,36 @@ public static class AccountsMigrator
     }
 
     /// <summary>
-    /// Without the word for this upgrade only a database with no account in it goes on. Any other stops here, told how
-    /// many accounts there are and what to do.
+    /// Applies the migrations, on a connection that carries the person's word when there is one: the migration that
+    /// moves people looks for it once nobody can register any more.
     /// </summary>
-    private static async Task RequireNoAccountsAsync(AccountsDbContext db, string upgrade,
-        CancellationToken cancellationToken)
+    private static async Task ApplyAsync(AccountsDbContext db, bool isCopyTaken, CancellationToken cancellationToken)
     {
-        // A count reads no column, so it works on the tables of any earlier version.
-        int accounts = await db.Users.CountAsync(cancellationToken);
-        if (accounts == 0) return;
+        if (!isCopyTaken)
+        {
+            await db.Database.MigrateAsync(cancellationToken);
+            return;
+        }
 
+        // The value lives as long as the connection is open, so it is held open around the migrations.
+        await db.Database.OpenConnectionAsync(cancellationToken);
+        try
+        {
+            await db.Database.ExecuteSqlAsync(
+                $"EXEC sp_set_session_context {OneAccountManyTenants.CopyTaken}, 1", cancellationToken);
+            await db.Database.MigrateAsync(cancellationToken);
+        }
+        finally
+        {
+            await db.Database.CloseConnectionAsync();
+        }
+    }
+
+    /// <summary>The refusal of an upgrade with no word: how many accounts there are, and what to do.</summary>
+    private static InvalidOperationException CopyNeeded(int accounts, string upgrade, Exception? told = null)
+    {
         var needed = new CopyNeededHoles(accounts, upgrade);
-        throw new InvalidOperationException(MessageText.Format(AccountErrorMessage.CopyNeeded, needed));
+        return new InvalidOperationException(MessageText.Format(AccountErrorMessage.CopyNeeded, needed), told);
     }
 
     /// <summary>The accounts that share an email or a user name with another, by id, those with one email together.</summary>

@@ -75,6 +75,8 @@ public class AccountsStartupTests
             Assert.That(warnings[0], Does.StartWith("The tenant home has 1 member(s) and no product."));
             Assert.That(warnings[1], Does.StartWith("The tenant acme has 12 member(s) and no product."));
             Assert.That(warnings, Has.All.Contains("Products").And.All.Contains("OpenTenant"));
+            Assert.That(warnings, Has.All.EndsWith(
+                "If nobody may join by registering, empty OpenTenant again after that start."));
         });
     }
 

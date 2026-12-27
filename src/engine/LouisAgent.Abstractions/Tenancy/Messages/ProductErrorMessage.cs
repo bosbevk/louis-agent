@@ -53,4 +53,8 @@ public enum ProductErrorMessage
     [Description("Products:{Product}:{Setting} '{Name}' must be lower-case letters, digits and dashes.")]
     [Holes(typeof(ProductTenantHoles))]
     TenantNotPlain,
+
+    [Description("{Setting} is an id of {Length} characters, and an id has room for {Longest}.")]
+    [Holes(typeof(ProductLongIdHoles))]
+    IdTooLong,
 }

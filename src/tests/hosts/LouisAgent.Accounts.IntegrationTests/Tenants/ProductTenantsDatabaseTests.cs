@@ -1,3 +1,5 @@
+using System.Net.Http.Json;
+using LouisAgent.Accounts.Contracts;
 using LouisAgent.Accounts.Tenants;
 using LouisAgent.Accounts.Users;
 using LouisAgent.Testing.Logging;
@@ -97,6 +99,47 @@ public class ProductTenantsDatabaseTests
             Assert.That(Told(first), Is.EqualTo(new[] { acme }));
             Assert.That(Told(second), Is.EqualTo(new[] { acme, home }));
             Assert.That(second.LinesFrom(LogLevel.Trace), Has.None.Contains("example.com").IgnoreCase);
+        });
+    }
+
+    /// <summary>A product that names no open tenant takes a new account into none, and its sign-in says so.</summary>
+    [Test]
+    public async Task ANewAccount_AtAProductWithNoOpenTenant_JoinsNone()
+    {
+        await using var host = await AccountsTestHost.StartAsync(Database, openTenant: null);
+        await host.SignUpAsync("ann@example.com", "Long-enough-1");
+
+        var me = await host.Client.GetFromJsonAsync<AccountInfo>("/account/me", AccountJson.Web);
+        await using var db = Open(Database);
+        Assert.That(me!.TenantId, Is.Null);
+        Assert.That(await db.Memberships.CountAsync(), Is.Zero);
+    }
+
+    /// <summary>
+    /// A site by invitation names its tenant as the open one for a single start. Once the setting is empty again the
+    /// tenant keeps the product and its people, and whoever registers joins nobody.
+    /// </summary>
+    [Test]
+    public async Task AnOpenTenantTakenOutOfTheSettings_KeepsItsProduct()
+    {
+        await using (var open = await AccountsTestHost.StartAsync(Database))
+            await open.SignUpAsync("ann@example.com", "Long-enough-1");
+
+        var log = new KeptLog();
+        await using (var closed = await AccountsTestHost.StartAsync(Database, openTenant: "", log: log))
+            await closed.SignUpAsync("ben@example.com", "Long-enough-1");
+
+        await using var db = Open(Database);
+        var product = await db.TenantProducts.SingleAsync();
+        var membership = await db.Memberships.SingleAsync();
+        var people = await db.Users.ToDictionaryAsync(user => user.Id, user => user.Email);
+        Assert.Multiple(() =>
+        {
+            Assert.That((product.TenantId, product.ProductId), Is.EqualTo(("home", "test")));
+            Assert.That(product.Until, Is.Null, "nobody took it away");
+            Assert.That(people, Has.Count.EqualTo(2));
+            Assert.That((membership.TenantId, people[membership.AccountId]), Is.EqualTo(("home", "ann@example.com")));
+            Assert.That(Told(log), Is.Empty);
         });
     }
 

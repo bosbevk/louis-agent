@@ -12,6 +12,7 @@ internal static class ProductChecks
     [
         .. products.SelectMany(product => OfAddresses(product.Key, product.Value)),
         .. products.SelectMany(product => OfTenants(product.Key, product.Value)),
+        .. products.SelectMany(product => OfLongIds(product.Key, product.Value)),
         .. OfOperatorsTenants(products),
         .. OfSharedAddresses(products),
     ];
@@ -49,6 +50,21 @@ internal static class ProductChecks
             var written = new ProductTenantHoles(id, setting, name);
             yield return MessageText.Format(ProductErrorMessage.TenantNotPlain, written);
         }
+    }
+
+    /// <summary>A product's id and its tenants' each fit where the accounts' database keeps them.</summary>
+    private static IEnumerable<string> OfLongIds(string id, ProductOptions product)
+    {
+        string setting = $"{ProductOptions.Section}:{id}";
+        (string Setting, string? Id)[] ids =
+        [
+            (setting, id),
+            ($"{setting}:{nameof(ProductOptions.Tenant)}", product.Tenant),
+            ($"{setting}:{nameof(ProductOptions.OpenTenant)}", product.OpenTenant)
+        ];
+        return ids.Where(named => named.Id?.Length > ProductOptions.LongestId)
+            .Select(named => new ProductLongIdHoles(named.Setting, named.Id!.Length, ProductOptions.LongestId))
+            .Select(tooLong => MessageText.Format(ProductErrorMessage.IdTooLong, tooLong));
     }
 
     /// <summary>An operator's product's tenant is nobody's open tenant: a new account would join it.</summary>

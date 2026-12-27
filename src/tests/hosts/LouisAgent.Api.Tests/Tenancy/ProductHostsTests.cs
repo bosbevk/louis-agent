@@ -215,6 +215,34 @@ public class ProductHostsTests
         AssertStops(named, ($"Products:{product}:Hosts:0", "one.example"),
             ($"Products:{product}:{setting}", tenant));
 
+    /// <summary>An id with no room where the accounts keep it is refused by its setting, before any database.</summary>
+    [TestCase(65, 4, "customers", "OpenTenant", "Products:{0}")]
+    [TestCase(3, 65, "customers", "OpenTenant", "Products:{0}:OpenTenant")]
+    [TestCase(3, 65, "operator", "Tenant", "Products:{0}:Tenant")]
+    public void AnIdTooLongToKeep_StopsTheStart(int product, int tenant, string audience, string setting, string named)
+    {
+        string id = new('p', product);
+
+        AssertStops($"{string.Format(named, id)} is an id of 65 characters, and an id has room for 64.",
+            ($"Products:{id}:Hosts:0", "one.example"), ($"Products:{id}:Audience", audience),
+            ($"Products:{id}:{setting}", new string('t', tenant)));
+    }
+
+    /// <summary>The control: ids that just fit are taken.</summary>
+    [Test]
+    public void AnIdThatJustFits_IsTaken()
+    {
+        string longest = new('a', 64);
+        var product = new ProductOptions
+        {
+            Hosts = ["one.example"],
+            OpenTenant = longest
+        };
+
+        Assert.That(ProductHosts.Of(new Dictionary<string, ProductOptions> { [longest] = product }).Products.Keys,
+            Is.EqualTo(new[] { longest }));
+    }
+
     /// <summary>With the key check off a wrong product still stops the start.</summary>
     [Test]
     public async Task WithTheKeyCheckOff_AWrongProductStillStopsTheStart()

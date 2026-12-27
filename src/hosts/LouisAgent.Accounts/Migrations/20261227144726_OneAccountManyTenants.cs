@@ -9,8 +9,8 @@ namespace LouisAgent.Accounts.Migrations;
 
 /// <summary>
 /// From one tenant on every account to a membership for each: every account keeps its id and all that opens it, and is
-/// a member of the tenant it was in. It counts before it changes anything, and stops when two accounts share an email
-/// or a user name.
+/// a member of the tenant it was in. It counts before it changes anything, and stops when there are accounts and
+/// nobody said a copy was taken, or when two share an email or a user name.
 /// </summary>
 /// <remarks>
 /// All of it is one migration on purpose: EF Core gives each migration one transaction, so the count, the move and the
@@ -23,13 +23,25 @@ public partial class OneAccountManyTenants : Migration
     /// <summary>The number SQL Server gives back when accounts share an email or a user name.</summary>
     internal const int AccountsDoubled = 50147;
 
+    /// <summary>The number SQL Server gives back when there are accounts and nobody said a copy was taken.</summary>
+    internal const int CopyNeeded = 50148;
+
+    /// <summary>
+    /// The value a connection carries once a person said a copy was taken. One that lost it is refused, never let
+    /// through.
+    /// </summary>
+    internal const string CopyTaken = "AccountsCopyTaken";
+
     /// <summary>
     /// Counts under a lock on both tables, so no account is added or changed between the count and the commit. The
     /// tenants come first, as they do when somebody registers, so neither waits for the other.
     /// </summary>
-    private static readonly string StopAtDoubles =
+    private static readonly string StopBeforeAnyChange =
         $"""
          DECLARE @tenants int = (SELECT COUNT(*) FROM [Tenants] WITH (TABLOCKX, HOLDLOCK));
+         IF SESSION_CONTEXT(N'{CopyTaken}') IS NULL
+             AND EXISTS (SELECT 1 FROM [AspNetUsers] WITH (TABLOCKX, HOLDLOCK))
+             THROW {CopyNeeded}, N'There are accounts, and nobody said a copy of the database was taken.', 1;
          IF EXISTS (SELECT 1 FROM [AspNetUsers] WITH (TABLOCKX, HOLDLOCK)
                     WHERE [NormalizedEmail] IS NOT NULL GROUP BY [NormalizedEmail] HAVING COUNT(*) > 1)
              OR EXISTS (SELECT 1 FROM [AspNetUsers] WITH (TABLOCKX, HOLDLOCK)
@@ -47,7 +59,7 @@ public partial class OneAccountManyTenants : Migration
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
     {
-        migrationBuilder.Sql(StopAtDoubles);
+        migrationBuilder.Sql(StopBeforeAnyChange);
         AddTheNewTables(migrationBuilder);
         migrationBuilder.Sql(MoveEverybody);
         DropTheOldTenant(migrationBuilder);
