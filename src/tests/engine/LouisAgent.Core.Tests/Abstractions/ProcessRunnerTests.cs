@@ -5,8 +5,7 @@ namespace LouisAgent.Core.Tests.Abstractions;
 
 /// <summary>
 /// The process runner hands a child its input and brings back its exit code and output, whether or not the child
-/// read the input, and the child never sees the host's secrets. Platform-neutral: <c>dotnet</c> is where the tests
-/// run, and <c>sort</c> reads its input on Linux and on Windows alike.
+/// read the input, and the child never sees the host's secrets.
 /// </summary>
 public class ProcessRunnerTests
 {
@@ -37,11 +36,13 @@ public class ProcessRunnerTests
     [Test]
     public void AChildThatReadsItsInput_GetsIt()
     {
-        var result = ProcessRunner.Run("sort", [], Path.GetTempPath(), Timeout, ChildAccount.Host, "b\na\n");
+        const string input = "first\nsecond";
+        var (program, arguments) = InputPrinter();
+
+        var result = ProcessRunner.Run(program, arguments, Path.GetTempPath(), Timeout, ChildAccount.Host, input);
 
         Assert.That(result.ExitCode, Is.EqualTo(0), result.Output);
-        Assert.That(result.Output.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.Trim()),
-            Is.EqualTo(new[] { "a", "b" }));
+        Assert.That(result.Output.ReplaceLineEndings("\n"), Is.EqualTo(input + "\n"));
     }
 
     /// <summary>
@@ -146,6 +147,13 @@ public class ProcessRunnerTests
     /// <summary>The start of a program in the temp folder, as the host itself.</summary>
     private static ProcessStartInfo Start(string program, params string[] arguments) =>
         ProcessRunner.CreateStartInfo(program, arguments, Path.GetTempPath(), ChildAccount.Host);
+
+    /// <summary>A program that copies its input to its output until the pipe closes.</summary>
+    private static (string Program, string[] Arguments) InputPrinter() =>
+        OperatingSystem.IsWindows()
+            ? ("powershell.exe",
+                ["-NoProfile", "-NonInteractive", "-Command", "[Console]::Write([Console]::In.ReadToEnd())"])
+            : ("cat", []);
 
     /// <summary>A program that prints its environment, on Windows and elsewhere.</summary>
     private static (string Program, string[] Arguments) EnvironmentPrinter() =>
