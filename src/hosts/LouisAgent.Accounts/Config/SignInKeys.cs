@@ -95,6 +95,8 @@ internal static class SignInKeys
         try
         {
             var keys = services.GetRequiredService<IKeyManager>().GetAllKeys();
+            // From ASP.NET Core's KeyManagement.Internal namespace, which Microsoft may change without notice; after an
+            // update SignInKeysStartTests.AKeyToUse_TakesNoTurn and FirstSignInKeyTests show whether it still holds.
             return services.GetRequiredService<IDefaultKeyResolver>()
                 .ResolveDefaultKeyPolicy(DateTimeOffset.UtcNow, keys).DefaultKey is not null;
         }

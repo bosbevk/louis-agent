@@ -177,10 +177,10 @@ comes before the database is upgraded, since an upgrade has no way back.
 would make one of its own. For two minutes after its start a copy still looks in the folder for a key it doesn't know,
 and after that only about once a day. Until then, somebody who signed in at one copy is a stranger at the other.
 
-So a copy that finds no key waits for its turn (`Store/Locks/FirstKeyLock`). The first makes the key, and the next finds it in the folder before it would make another. What counts is not how many files
-there are but whether ASP.NET Core would protect a cookie with one of them. A key that is expired or revoked, or that
-it can't open, is no key, so copies that were all off for months take turns too. A copy that does find a key waits for
-nobody.
+So a copy that finds no key waits for its turn (`Store/Locks/FirstKeyLock`). The first makes the key, and the next finds
+it in the folder before it would make another. What counts is not how many files there are but whether ASP.NET Core
+would protect a cookie with one of them. A key that is expired or revoked, or that it can't open, is no key, so copies
+that were all off for months take turns too. A copy that does find a key waits for nobody.
 
 The turn is a lock in the accounts' database, the one place every copy surely shares. It belongs to the copy's
 connection, so a copy that dies keeps nobody out. A lock on a file in the folder would do nothing on a network share
