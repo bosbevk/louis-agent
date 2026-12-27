@@ -288,7 +288,7 @@ The sites' deploy script is run the same way for the one verb that lists their i
 site project, puts a stand-in `az` on the `PATH`, `StandInAz`, which answers each question word for word as a made-up
 registry would, refuses any question it has no answer for, and writes down all it was asked. So no test reaches Azure,
 and a test can spoil one answer and see the script stop. Its cases run side by side, since each has a copy of the
-script and a stand-in of its own.
+script and its `images.ps1`, and a stand-in of its own.
 
 The framework as a product installs it is tested from outside the repository. `LouisAgent.Packages.IntegrationTests`,
 in `src/tests/packages/`, packs the framework's packages into a folder at a version of its own, checks that a package names its

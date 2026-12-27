@@ -14,6 +14,10 @@ public class DeployFilesTests
     private static readonly string Script = File.ReadAllText(
         Path.Combine(TestPaths.RepoRoot, "src/site/deploy/azure/deploy.ps1"));
 
+    /// <summary>The functions behind the script's images verb, in a file of their own beside it.</summary>
+    private static readonly string ImagesScript = File.ReadAllText(
+        Path.Combine(TestPaths.RepoRoot, "src/site/deploy/azure/images.ps1"));
+
     /// <summary>louis-agent.dev's yaml, in src/site with the site, with what's its own.</summary>
     private static readonly string[] CodingApp = File.ReadAllLines(
         Path.Combine(TestPaths.RepoRoot, "src/site/deploy/azure/louis-agent-app.yaml"));
@@ -77,7 +81,7 @@ public class DeployFilesTests
     [Test]
     public void EveryAppCommand_GoesToTheAppsGroup()
     {
-        var lines = Script.Split('\n');
+        var lines = Script.Split('\n').Concat(ImagesScript.Split('\n'));
         var appCommands = lines.Where(line => line.Contains("containerapp ", StringComparison.Ordinal) &&
                                               line.Contains(" -g ", StringComparison.Ordinal)).ToList();
 

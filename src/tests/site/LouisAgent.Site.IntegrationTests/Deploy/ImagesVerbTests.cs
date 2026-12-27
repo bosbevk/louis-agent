@@ -17,6 +17,9 @@ public class ImagesVerbTests(string app, string repository)
 {
     private const string Script = "src/site/deploy/azure/deploy.ps1";
 
+    /// <summary>The file beside it that holds the verb's functions, which it loads.</summary>
+    private const string Functions = "src/site/deploy/azure/images.ps1";
+
     /// <summary>The heading over what stays.</summary>
     private const string StaysHeading = "Stays";
 
@@ -35,12 +38,12 @@ public class ImagesVerbTests(string app, string repository)
     /// <summary>This test's made-up registry, empty at first.</summary>
     private readonly WebsiteImages _images = new(app, repository);
 
-    /// <summary>This test's copy of the script, made fresh and removed after.</summary>
+    /// <summary>This test's copy of the two files, made fresh and removed after.</summary>
     private StackClone _clone = null!;
 
-    /// <summary>A fresh copy of the script.</summary>
+    /// <summary>A fresh copy of the script and its functions.</summary>
     [SetUp]
-    public void SetUp() => _clone = StackClone.Create(Script);
+    public void SetUp() => _clone = StackClone.Create(Script, Functions);
 
     /// <summary>Removes the copy.</summary>
     [TearDown]
@@ -341,6 +344,21 @@ public class ImagesVerbTests(string app, string repository)
         _images.Open(versions[5].Index, kind, partKind, versions[5].Parts[..parts]);
 
         AssertStopped(List(_images.ToStandIn()), reason);
+    }
+
+    /// <summary>The file of functions does nothing by itself: run on its own, it asks nothing and says nothing.</summary>
+    [Test]
+    public void TheFunctionsRunAlone_DoNothing()
+    {
+        _clone.FakeAz(_images.ToStandIn());
+
+        var run = _clone.RunScript(Functions);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run, Is.EqualTo(new ScriptRun(0, "", "")));
+            Assert.That(_clone.AzQuestions, Is.Empty);
+        });
     }
 
     /// <summary>Each part of a line that can be missing or cut short, for a tag and for a manifest.</summary>

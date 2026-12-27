@@ -115,7 +115,8 @@ prints which of a site's images would stay if the old ones were cleared away, an
 stays, the ten newest besides it by the registry's own time, and any that is under an hour old or locked, each with
 the parts it is made of. The script only asks Azure and deletes nothing. When an answer fails, comes back empty or
 half, or doesn't fit the others, it stops with an error and prints no list, since a list made from half an answer
-would look right and be wrong. `ImagesVerbTests` runs it against a stand-in for Azure's command line.
+would look right and be wrong. The functions that make the list are in `images.ps1` beside the script, which loads them
+for this verb alone, so no release rests on them. `ImagesVerbTests` runs it against a stand-in for Azure's command line.
 
 ### 5. What the site is made of
 
@@ -601,6 +602,7 @@ The place to look a file up. The site is `src/site/LouisAgent.Site/`, and its ho
 | `docker/Dockerfile`, `docker/docker-compose.yml` | The image, the `site` service, and the `sessions-mongo` service its chats are kept in |
 | `deploy/azure/louis-agent-app.yaml` | The Container App louis-agent.dev runs |
 | `deploy/azure/deploy.ps1` | The script that builds, releases and watches both sites' apps in Azure, and lists their images |
+| `deploy/azure/images.ps1` | What `deploy.ps1 images` loads: which images stay in the registry, which would go, and why |
 
 ## Configuration
 
