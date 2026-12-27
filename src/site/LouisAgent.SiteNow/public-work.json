@@ -58,6 +58,14 @@
     "Detail": "The way a chat keeps the texts attached to a message is mended, so it always goes on to the next message."
   },
   {
+    "Id": "CL106",
+    "Name": "CL106 · Old versions of the websites are cleared away",
+    "Status": "In progress",
+    "Kind": "Cleanup",
+    "Phase": "Now",
+    "Detail": "Each time a website of ours is updated, a packed copy of that version is stored, and nothing ever took an old one away. We are building a tidy-up that keeps the version you see and the ten newest besides it, so we can always go back. For now it can only make a list of what would go, and it deletes nothing."
+  },
+  {
     "Id": "CL107",
     "Name": "CL107 · The sites go out only when something on them can change",
     "Status": "Done",

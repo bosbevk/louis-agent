@@ -110,6 +110,13 @@ at a time. A merge runs it through `.github/workflows/deploy-sites.yml`, unless 
 image, and the workflow's *Run workflow* button releases at any time. The tests in the site's `Deploy/` folder hold
 the script, both apps' yaml and the workflow. The how-to is [Deploy the sites](../guides/deploy-the-sites.md).
 
+Every release leaves its image in the registry, so there is always an older version to go back to. `deploy.ps1 images`
+prints which of a site's images would stay if the old ones were cleared away, and which would go. The version online
+stays, the ten newest besides it by the registry's own time, and any that is under an hour old or locked, each with
+the parts it is made of. The script only asks Azure and deletes nothing. When an answer fails, comes back empty or
+half, or doesn't fit the others, it stops with an error and prints no list, since a list made from half an answer
+would look right and be wrong. `ImagesVerbTests` runs it against a stand-in for Azure's command line.
+
 ### 5. What the site is made of
 
 The whole site is named in one place, `LouisAgentDevAreas.Name`. It turns on the showroom with the site's three
@@ -593,7 +600,7 @@ The place to look a file up. The site is `src/site/LouisAgent.Site/`, and its ho
 | `src/site/recordings/` | `record-showroom.sh`, which records the three demos, and `pages/`, the places each was sent |
 | `docker/Dockerfile`, `docker/docker-compose.yml` | The image, the `site` service, and the `sessions-mongo` service its chats are kept in |
 | `deploy/azure/louis-agent-app.yaml` | The Container App louis-agent.dev runs |
-| `deploy/azure/deploy.ps1` | The script that builds, releases and watches both sites' apps in Azure |
+| `deploy/azure/deploy.ps1` | The script that builds, releases and watches both sites' apps in Azure, and lists their images |
 
 ## Configuration
 

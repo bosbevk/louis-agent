@@ -97,6 +97,17 @@ public sealed class StackClone : IDisposable
         File.WriteAllLines(Path.Combine(StandIns, "docker.ps1"), script);
     }
 
+    /// <summary>Puts a stand-in az first on the PATH, so a script asks it and never Azure.</summary>
+    public void FakeAz(StandInAz az)
+    {
+        Directory.CreateDirectory(StandIns);
+        File.WriteAllLines(Path.Combine(StandIns, "az.ps1"), StandInAz.Script);
+        File.WriteAllText(Path.Combine(StandIns, StandInAz.AnswersFile), az.WriteAnswers());
+    }
+
+    /// <summary>Every question the stand-in az was asked, in order, or none when it wasn't.</summary>
+    public string[] AzQuestions => ReadStandIn(StandInAz.AskedFile);
+
     /// <summary>The arguments the stand-in docker was started with, or none when it wasn't.</summary>
     public string[] DockerArgs => ReadStandIn("docker-args.txt");
 
@@ -156,7 +167,7 @@ public sealed class StackClone : IDisposable
         start.Environment["DOTNET_NOLOGO"] = "1";
         start.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
 
-        // The stand-in docker, when the test made one, comes first on the PATH; then what the test hands on.
+        // The stand-in programs come first on the PATH; then what the test hands on.
         string path = Environment.GetEnvironmentVariable("PATH") ?? "";
         start.Environment["PATH"] = $"{StandIns}{Path.PathSeparator}{path}";
         foreach (var (key, value) in Inherited) start.Environment[key] = value;

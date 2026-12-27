@@ -105,15 +105,18 @@ public class DeployFilesTests
 
     /// <summary>
     /// The script offers only what makes and releases the two sites: the framework's own Bicep file through infra,
-    /// then the verbs that release them. The old Bicep build's vm and sql-access, which would make the VM, Mongo and
-    /// SQL again, are gone with Puls.
+    /// then the verbs that release them and the one that lists their images. The old Bicep build's vm and sql-access,
+    /// which would make the VM, Mongo and SQL again, are gone with Puls.
     /// </summary>
     [Test]
-    public void TheScript_OffersOnlyTheSitesVerbs() =>
-        Assert.That(Script,
-            Does.Contain(
-                    "[ValidateSet('infra', 'build', 'workspace', 'secrets', 'update', 'release', 'domain', 'logs')]")
-                .And.Not.Contain("'vm' {").And.Not.Contain("'sql-access' {"));
+    public void TheScript_OffersOnlyTheSitesVerbs()
+    {
+        const string verbs =
+            "'infra', 'build', 'workspace', 'secrets', 'update', 'release', 'domain', 'logs', 'images'";
+
+        Assert.That(Script, Does.Contain($"[ValidateSet({verbs})]")
+            .And.Not.Contain("'vm' {").And.Not.Contain("'sql-access' {"));
+    }
 
     /// <summary>
     /// infra shows Azure's what-if of the framework's Bicep file and deploys it only on a yes, under the name the
