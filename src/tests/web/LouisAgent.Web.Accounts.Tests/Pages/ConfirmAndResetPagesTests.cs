@@ -64,6 +64,54 @@ public class ConfirmAndResetPagesTests
             Is.EqualTo("""{"email":"ann@x.test","resetCode":"123456","newPassword":"Long-enough-1"}"""));
     }
 
+    /// <summary>An email box that was emptied sends an empty email.</summary>
+    [Test]
+    public async Task Forgot_SendsAnEmptiedBoxAsEmpty()
+    {
+        var (ctx, handler) = AccountTestContext.New(HttpStatusCode.OK);
+        using var _ = ctx;
+        var cut = ctx.Render<ForgotPasswordPage>();
+        cut.Find("input[type=email]").Change("ann@x.test");
+        cut.Find("input[type=email]").Change("");
+
+        await cut.Find("form").SubmitAsync();
+
+        Assert.That(handler.Requests.Select(r => r.Body), Has.One.Contains("\"email\":\"\""));
+    }
+
+    /// <summary>The email box and the code box, emptied, are each sent as empty.</summary>
+    [TestCase("input[type=email]", "\"email\":\"\"")]
+    [TestCase("input[autocomplete=one-time-code]", "\"resetCode\":\"\"")]
+    public async Task Reset_SendsAnEmptiedBoxAsEmpty(string box, string sent)
+    {
+        var (ctx, handler) = AccountTestContext.New(HttpStatusCode.BadRequest, """{"status":400}""");
+        using var _ = ctx;
+        var cut = ctx.Render<ResetPasswordPage>();
+        cut.Find(box).Change("12");
+        cut.Find(box).Change("");
+
+        await cut.Find("form").SubmitAsync();
+
+        Assert.That(handler.Requests.Select(r => r.Body), Has.One.Contains(sent));
+    }
+
+    /// <summary>An emptied email box is filled again by the email a new address carries.</summary>
+    [Test]
+    public void Reset_FillsAnEmptiedEmailBox_FromANewAddress()
+    {
+        var (ctx, _) = AccountTestContext.New(HttpStatusCode.OK);
+        using var __ = ctx;
+        var navigation = ctx.Services.GetRequiredService<NavigationManager>();
+        navigation.NavigateTo(navigation.GetUriWithQueryParameter("email", "ann@x.test"));
+        var cut = ctx.Render<ResetPasswordPage>();
+        cut.Find("input[type=email]").Change("");
+
+        navigation.NavigateTo(navigation.GetUriWithQueryParameter("email", "bob@x.test"));
+
+        cut.WaitForState(() => cut.Find("input[type=email]").GetAttribute("value") == "bob@x.test");
+        Assert.That(cut.Find("input[type=email]").GetAttribute("value"), Is.EqualTo("bob@x.test"));
+    }
+
     [Test]
     public void Reset_RefusesPasswordsThatDiffer_BeforeAnyCall()
     {

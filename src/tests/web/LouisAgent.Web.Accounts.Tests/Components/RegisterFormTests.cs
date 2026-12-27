@@ -43,6 +43,22 @@ public class RegisterFormTests
             Is.EqualTo("""{"email":"ann@x.test","password":"Long-enough-1"}"""));
     }
 
+    /// <summary>An email box that was emptied sends an empty email, for the server to refuse.</summary>
+    [Test]
+    public async Task AnEmptiedEmailBox_IsSentAsEmpty()
+    {
+        var (ctx, handler) = AccountTestContext.New(HttpStatusCode.BadRequest, """{"status":400}""");
+        using var _ = ctx;
+        var cut = ctx.Render<RegisterForm>();
+        cut.Find("input[type=email]").Change("ann@x.test");
+        cut.Find("input[type=email]").Change("");
+        foreach (var password in cut.FindAll("input[type=password]")) password.Input("Long-enough-1");
+
+        await cut.Find("form").SubmitAsync();
+
+        Assert.That(handler.Requests.Select(r => r.Body), Has.One.Contains("\"email\":\"\""));
+    }
+
     [Test]
     public void WhatTheServerRefused_IsListed()
     {

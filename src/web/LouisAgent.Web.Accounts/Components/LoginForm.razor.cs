@@ -15,7 +15,8 @@ namespace LouisAgent.Web.Accounts.Components;
 /// </summary>
 public partial class LoginForm
 {
-    private string _email = "", _password = "", _code = "";
+    private string? _email, _code;
+    private string _password = "";
     private bool _busy, _needsCode;
     private AccountErrorView? _error;
 
@@ -61,7 +62,12 @@ public partial class LoginForm
         }
     }
 
-    private LoginBody Body() => _needsCode
-        ? SecondStep.Of(_email.Trim(), _password, _code)
-        : new LoginBody(_email.Trim(), _password);
+    /// <summary>What the form sends, with the code once it is asked for. An empty box goes as empty.</summary>
+    private LoginBody Body()
+    {
+        string email = _email?.Trim() ?? "";
+        return _needsCode
+            ? SecondStep.Of(email, _password, _code ?? "")
+            : new LoginBody(email, _password);
+    }
 }

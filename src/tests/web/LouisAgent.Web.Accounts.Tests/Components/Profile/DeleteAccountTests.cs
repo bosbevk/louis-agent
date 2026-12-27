@@ -28,6 +28,25 @@ public class DeleteAccountTests
         });
     }
 
+    /// <summary>A box that was emptied leaves the button off.</summary>
+    [Test]
+    public async Task AnEmptiedBox_KeepsTheButtonOff_AndCallsNothing()
+    {
+        var (ctx, handler) = AccountTestContext.New(HttpStatusCode.NoContent);
+        using var _ = ctx;
+        var cut = ctx.Render<DeleteAccount>(p => p.Add(d => d.Me, Ann));
+        cut.Find("input").Change("ann@x.test");
+        cut.Find("input").Change("");
+
+        await cut.Find("form").SubmitAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.Find("button").HasAttribute("disabled"), Is.True);
+            Assert.That(handler.Requests, Is.Empty);
+        });
+    }
+
     [Test]
     public void TheRightEmail_DeletesTheAccount_AndClearsTheState()
     {

@@ -11,8 +11,7 @@ namespace LouisAgent.Web.Accounts.Components.Profile;
 /// </summary>
 public partial class DeleteAccount
 {
-    private string _typed = "";
-    private string? _error;
+    private string? _typed, _error;
     private bool _busy;
 
     [Inject] private AccountApi Api { get; set; } = null!;
@@ -28,8 +27,9 @@ public partial class DeleteAccount
     public EventCallback OnDeleted { get; set; }
 
     /// <summary>Whether what was typed is the account's email, case aside.</summary>
-    private bool Matches => string.Equals(_typed.Trim(), Me.Email, StringComparison.OrdinalIgnoreCase);
+    private bool Matches => string.Equals(_typed?.Trim(), Me.Email, StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>Deletes the account, only while what is typed still matches.</summary>
     private async Task DeleteAsync()
     {
         if (!Matches) return;
