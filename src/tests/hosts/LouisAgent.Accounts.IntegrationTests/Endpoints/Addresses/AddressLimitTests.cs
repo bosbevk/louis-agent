@@ -72,7 +72,10 @@ public class AddressLimitTests
         Assert.That(body, Is.EqualTo(Refusal));
     }
 
-    /// <summary>An address at the limit, and a short one with an accent, get the answer the route always gave.</summary>
+    /// <summary>
+    /// An address within the limit is never refused for its length; one with an accent is no account's to get, so
+    /// registering and changing an address refuse it for that.
+    /// </summary>
     [Test]
     public async Task AnAddressWithinTheLimit_IsTaken(
         [ValueSource(typeof(AddressRoute), nameof(AddressRoute.All))] object route,

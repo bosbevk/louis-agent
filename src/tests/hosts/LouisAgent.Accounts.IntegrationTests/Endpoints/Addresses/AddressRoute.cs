@@ -38,9 +38,9 @@ internal sealed record AddressRoute(
         new("passkeys/request-options", 200, 200, (host, address) =>
             host.PlainClient().PostAsync(
                 $"/account/passkeys/request-options?email={Uri.EscapeDataString(address)}", null)),
-        new("manage/info", 200, 200, (host, address) =>
+        new("manage/info", 200, 400, (host, address) =>
             host.Client.PostAsJsonAsync("/account/manage/info", new InfoBody(address), AccountJson.Web)),
-        new("confirmEmail", 200, 401, async (host, address) =>
+        new("confirmEmail", 200, 400, async (host, address) =>
             await host.PlainClient().GetAsync(await ChangeLinkAsync(host, address)))
     ];
 

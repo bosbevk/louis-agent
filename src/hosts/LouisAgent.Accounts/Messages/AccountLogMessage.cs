@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Accounts.Messages.Holes.Endpoints;
 using LouisAgent.Accounts.Messages.Holes.Mail;
 using LouisAgent.Accounts.Messages.Holes.Store;
 
@@ -49,4 +50,8 @@ public enum AccountLogMessage
                  """)]
     [Holes(typeof(TenantWithoutProductHoles))]
     TenantWithoutProduct,
+
+    [Description("Signing in through {Provider} couldn't start: what it publishes about itself can't be read.")]
+    [Holes(typeof(ProviderUnreachableHoles))]
+    ProviderUnreachable,
 }

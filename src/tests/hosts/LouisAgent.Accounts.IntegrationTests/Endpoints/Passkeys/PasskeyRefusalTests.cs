@@ -104,6 +104,29 @@ public class PasskeyRefusalTests
         Assert.That(await ListAsync(_host.Client), Is.EqualTo(new[] { _anns.CredentialId }));
     }
 
+    /// <summary>
+    /// A passkey's name can be as long as a person's own: one longer is refused before the credential is looked at, so
+    /// the same one is kept under a shorter name.
+    /// </summary>
+    [Test]
+    public async Task APasskeysName_HasALimit()
+    {
+        using var browser = Browser();
+        using var authenticator = new SoftwareAuthenticator();
+        await _host.SignUpAsync(browser, "names@example.com", Password);
+        string credential = authenticator.Create(await AskAsync(browser, ToAdd), Origin);
+
+        using var tooLong = await AddAsync(browser, credential, new string('n', 257));
+        string said = await tooLong.Content.ReadAsStringAsync();
+        string[] kept = await ListAsync(browser);
+        using var atTheLimit = await AddAsync(browser, credential, new string('n', 256));
+
+        Assert.That((int)tooLong.StatusCode, Is.EqualTo(400), said);
+        Assert.That(said, Does.Contain("""{"Name":["A name is at most 256 characters."]}"""));
+        Assert.That(kept, Is.Empty);
+        Assert.That(atTheLimit.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+    }
+
     /// <summary>What the browser asked for answers once: sent again, the same credential signs nobody in.</summary>
     [Test]
     public async Task ACredentialSentTwice_SignsInOnce()
@@ -348,8 +371,8 @@ public class PasskeyRefusalTests
     private static Task<HttpResponseMessage> SignInAsync(HttpClient browser, string credential) =>
         browser.PostAsJsonAsync("/account/passkeys/login", new PasskeyLoginBody(credential), AccountJson.Web);
 
-    private static Task<HttpResponseMessage> AddAsync(HttpClient browser, string credential) =>
-        browser.PostAsJsonAsync("/account/passkeys", new PasskeyBody(credential, "Laptop"), AccountJson.Web);
+    private static Task<HttpResponseMessage> AddAsync(HttpClient browser, string credential, string name = "Laptop") =>
+        browser.PostAsJsonAsync("/account/passkeys", new PasskeyBody(credential, name), AccountJson.Web);
 
     /// <summary>A browser that says where its calls come from, as Identity checks for a passkey.</summary>
     private HttpClient Browser()

@@ -275,13 +275,14 @@ public class ExternalLoginTests
     }
 
     /// <summary>
-    /// A new account whose login can't be kept isn't kept either; this login's id is longer than its column.
+    /// A new account that can't be kept whole isn't kept at all: the login's id is longer than its column, or the
+    /// address has a character no account's can have.
     /// </summary>
-    [Test]
-    public async Task ALoginThatCannotBeKept_LeavesNoAccount()
+    [TestCase("half@example.com", 200)]
+    [TestCase("o'half@example.com", 20)]
+    public async Task ALoginThatCannotBeKept_LeavesNoAccount(string email, int length)
     {
-        const string email = "half@example.com";
-        string key = new('k', 200);
+        string key = new('k', length);
         using var browser = _host.NewBrowser();
 
         using var back = await ComeBackAsync(browser, ScriptedAnswer.Proving("google", key, email));

@@ -17,6 +17,9 @@ public class AccountRequestGuardTests
     /// <summary>What the route behind the guard answers.</summary>
     private const string RoutesAnswer = "the route's own answer";
 
+    /// <summary>The refusal of an address for one of its characters.</summary>
+    private const string NotAllowed = "Email: This email address has a character that can't be used.";
+
     /// <summary>Every request of Identity's that carries an address, with one over the limit in it.</summary>
     private static IEnumerable<TestCaseData> OverTheLimit()
     {
@@ -84,33 +87,61 @@ public class AccountRequestGuardTests
 
     /// <summary>
     /// An address with a character .NET can't normalize is answered without its route running, in a body and in the
-    /// address of the request; a rare letter .NET can is taken.
+    /// address of the request.
     /// </summary>
-    [TestCase("no character at all", false)]
-    [TestCase("the first half of a letter", false)]
-    [TestCase("the second half of a letter", false)]
-    [TestCase("a face", true)]
-    [TestCase("a null character", true)]
-    public async Task AnAddressThatCantBeRead_NeverReachesItsRoute(string character, bool isTaken)
+    [TestCase("no character at all")]
+    [TestCase("the first half of a letter")]
+    [TestCase("the second half of a letter")]
+    public async Task AnAddressThatCantBeRead_NeverReachesItsRoute(string character)
     {
-        // Named, since an attribute can't hold most of them.
+        // Named, since an attribute can't hold them.
         string email = "a@example.com" + character switch
         {
             "no character at all" => "\ufffe",
             "the first half of a letter" => "\ud800",
-            "the second half of a letter" => "\udc00",
-            "a face" => "\U0001F600",
-            _ => "\0"
+            _ => "\udc00"
         };
-        string expected = isTaken ? RoutesAnswer : "Email: This email address has a character that can't be used.";
         var bodies = Bodies(email).Append(new InfoRequest { NewEmail = email });
-        foreach (object body in bodies) Assert.That(MessagesOf(await SendAsync("", body)), Is.EqualTo(expected));
+        foreach (object body in bodies) Assert.That(MessagesOf(await SendAsync("", body)), Is.EqualTo(NotAllowed));
 
-        // Half a letter can't be written in an address, so only the others come that way.
-        if (email.Any(char.IsSurrogate) && !isTaken) return;
+        // Half a letter can't be written in an address, so only the other one comes that way.
+        if (email.Any(char.IsSurrogate)) return;
         string query = Uri.EscapeDataString(email);
-        Assert.That(MessagesOf(await SendAsync($"?changedEmail={query}")), Is.EqualTo(expected));
-        Assert.That(MessagesOf(await SendAsync($"?email={query}")), Is.EqualTo(expected));
+        Assert.That(MessagesOf(await SendAsync($"?changedEmail={query}")), Is.EqualTo(NotAllowed));
+        Assert.That(MessagesOf(await SendAsync($"?email={query}")), Is.EqualTo(NotAllowed));
+    }
+
+    /// <summary>
+    /// An address becomes its account's user name, so one with a character Identity allows in no user name never
+    /// reaches a route that gives an account its address: registering, a change of address, and the link that makes it.
+    /// </summary>
+    [Test]
+    public async Task AnAddressNoAccountCanHave_IsGivenToNone()
+    {
+        const string email = "o'neil@example.com";
+        string link = $"?changedEmail={Uri.EscapeDataString(email)}";
+        var register = new RegisterRequest { Email = email, Password = "p" };
+        var change = new InfoRequest { NewEmail = email };
+
+        Assert.That(MessagesOf(await SendAsync("", register)), Is.EqualTo(NotAllowed));
+        Assert.That(MessagesOf(await SendAsync("", change)), Is.EqualTo(NotAllowed));
+        Assert.That(MessagesOf(await SendAsync(link)), Is.EqualTo(NotAllowed));
+    }
+
+    /// <summary>
+    /// Which characters are allowed is Identity's own setting, and every other route takes such an address, so
+    /// whoever has one can still sign in and ask for a new password.
+    /// </summary>
+    [Test]
+    public async Task AnAddressWithARareCharacter_ReachesEveryOtherRoute()
+    {
+        const string email = "o'neil@example.com";
+        var others = Bodies(email).Where(body => body is not RegisterRequest);
+        foreach (object body in others) Assert.That(await SendAsync("", body), Is.EqualTo(RoutesAnswer));
+
+        var register = new RegisterRequest { Email = email, Password = "p" };
+        Assert.That(await SendAsync("", register, allowed: "o'neil@xamp.c"), Is.EqualTo(RoutesAnswer));
+        Assert.That(await SendAsync("", register, allowed: ""), Is.EqualTo(RoutesAnswer), "none named allows all");
     }
 
     /// <summary>A body that needs an address and has none is answered alike whichever route it is for.</summary>
@@ -190,12 +221,14 @@ public class AccountRequestGuardTests
 
     /// <summary>
     /// One call through the guard, with the route behind it: what the browser is answered. It asks for the lasting
-    /// cookie unless told otherwise, as a sign-in does.
+    /// cookie unless told otherwise, as a sign-in does, and a user name has the characters Identity allows by itself.
     /// </summary>
     private static async Task<object?> SendAsync(string query, object? body = null, bool? lasting = true,
-        bool? session = null)
+        bool? session = null, string? allowed = null)
     {
         await using var services = new ServiceCollection()
+            .Configure<IdentityOptions>(identity => identity.User.AllowedUserNameCharacters =
+                allowed ?? identity.User.AllowedUserNameCharacters)
             .AddSingleton<ILookupNormalizer, UpperInvariantLookupNormalizer>().BuildServiceProvider();
         var http = new DefaultHttpContext { RequestServices = services, Request = { QueryString = new(query) } };
         var call = new DefaultEndpointFilterInvocationContext(http, body, lasting, session);

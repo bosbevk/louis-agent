@@ -33,9 +33,25 @@ internal static class AddressLimit
         catch (ArgumentException)
         {
             // .NET normalizes no text with half a letter in it, or with the code that Unicode gives to no character.
-            return AccountProblems.Of(nameof(RegisterRequest.Email), AccountUserText.EmailUnreadable);
+            return CharacterNotAllowed();
         }
     }
+
+    /// <summary>
+    /// The refusal of an address an account is about to get, when it has a character Identity allows in no user name;
+    /// none for any other. The address becomes the user name too, in a save of its own when it changes.
+    /// </summary>
+    public static ValidationProblem? RefusalOfNew(string address, IdentityOptions identity)
+    {
+        // Identity's own list, where none named allows every character.
+        string? allowed = identity.User.AllowedUserNameCharacters;
+        if (string.IsNullOrEmpty(allowed)) return null;
+        return address.All(letter => allowed.Contains(letter)) ? null : CharacterNotAllowed();
+    }
+
+    /// <summary>The refusal of one of its characters.</summary>
+    private static ValidationProblem CharacterNotAllowed() =>
+        AccountProblems.Of(nameof(RegisterRequest.Email), AccountUserText.EmailCharacterNotAllowed);
 
     /// <summary>The refusal of a longer one.</summary>
     private static ValidationProblem TooLong()

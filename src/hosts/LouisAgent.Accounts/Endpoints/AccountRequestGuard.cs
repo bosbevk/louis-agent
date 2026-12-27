@@ -4,6 +4,7 @@ using LouisAgent.Accounts.Messages;
 using LouisAgent.Accounts.Messages.Holes.Endpoints;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.Data;
+using Microsoft.Extensions.Options;
 
 namespace LouisAgent.Accounts.Endpoints;
 
@@ -45,8 +46,11 @@ internal static class AccountRequestGuard
         if (IsSignInWithoutCookie(context.Arguments))
             return AccountProblems.Of(UseCookies, AccountUserText.CookieNotAskedFor);
 
-        var normalizer = context.HttpContext.RequestServices.GetRequiredService<ILookupNormalizer>();
+        var services = context.HttpContext.RequestServices;
+        var normalizer = services.GetRequiredService<ILookupNormalizer>();
+        var identity = services.GetRequiredService<IOptions<IdentityOptions>>().Value;
         var refusal = FindAddresses(context).Select(address => AddressLimit.RefusalOf(address, normalizer))
+            .Concat(FindNewAddresses(context).Select(address => AddressLimit.RefusalOfNew(address, identity)))
             .FirstOrDefault(refused => refused is not null);
         return refusal ?? await next(context);
     }
@@ -89,6 +93,16 @@ internal static class AccountRequestGuard
         var query = context.HttpContext.Request.Query;
         string?[] inQuery = [query[ChangedEmail], query[PasskeyEmail]];
         return context.Arguments.Select(FindInBody).Concat(inQuery).OfType<string>();
+    }
+
+    /// <summary>
+    /// The addresses an account is to get by this request: registering, asking to change it, and the link that does.
+    /// </summary>
+    private static IEnumerable<string> FindNewAddresses(EndpointFilterInvocationContext context)
+    {
+        string? inQuery = context.HttpContext.Request.Query[ChangedEmail];
+        return context.Arguments.Where(body => body is RegisterRequest or InfoRequest).Select(FindInBody)
+            .Append(inQuery).OfType<string>();
     }
 
     /// <summary>The address in one of Identity's own requests; none in anything else.</summary>

@@ -1,8 +1,12 @@
 using System.Security.Claims;
+using LouisAgent.Abstractions.Logging;
 using LouisAgent.Accounts.Contracts;
 using LouisAgent.Accounts.Endpoints.Addresses;
 using LouisAgent.Accounts.External;
+using LouisAgent.Accounts.Messages;
+using LouisAgent.Accounts.Messages.Holes.Endpoints;
 using LouisAgent.Accounts.Store;
+using LouisAgent.Accounts.Store.Faults;
 using LouisAgent.Accounts.Users;
 using LouisAgent.Choices;
 using Microsoft.AspNetCore.Authentication;
@@ -24,10 +28,10 @@ public static class ExternalLoginHandlers
 
     /// <summary>
     /// Sends the browser to the provider. With <c>link=true</c> a signed-in person is linking the provider to their
-    /// account, and the callback checks it's still them.
+    /// account, and the callback checks it's still them. When the provider can't be reached, nobody is sent off.
     /// </summary>
-    public static Results<ChallengeHttpResult, NotFound, UnauthorizedHttpResult> Challenge(string provider,
-        ClaimsPrincipal principal, SignInManager<AccountUser> signIn, UserManager<AccountUser> users,
+    public static async Task<Results<EmptyHttpResult, RedirectHttpResult, NotFound, UnauthorizedHttpResult>> Challenge(
+        string provider, ClaimsPrincipal principal, SignInManager<AccountUser> signIn, UserManager<AccountUser> users,
         IReadOnlyList<IExternalProvider> providers, string? returnUrl = null, bool link = false)
     {
         if (!providers.Any(p => p.IsConfigured && p.Name.Wire() == provider)) return TypedResults.NotFound();
@@ -36,7 +40,19 @@ public static class ExternalLoginHandlers
 
         string back = $"{CallbackPath}?returnUrl={Uri.EscapeDataString(LocalPath.Of(returnUrl))}&link={link}";
         var properties = signIn.ConfigureExternalAuthenticationProperties(provider, back, userId);
-        return TypedResults.Challenge(properties, [provider]);
+        if (link) ProviderFailure.MarkAsLink(properties);
+        try
+        {
+            // Sent off here and not by a result, so what the provider's handler throws first is still ours to answer.
+            await signIn.Context.ChallengeAsync(provider, properties);
+            return TypedResults.Empty;
+        }
+        catch (Exception error) when (ProviderFailure.IsUnreachable(error))
+        {
+            var unreachable = new ProviderUnreachableHoles(provider);
+            signIn.Logger.Log(LogLevel.Error, AccountLogMessage.ProviderUnreachable, unreachable, error, "ACCOUNTS");
+            return TypedResults.Redirect(link ? ProviderFailure.ProfilePage : SignInPage.Failed);
+        }
     }
 
     /// <summary>
@@ -66,8 +82,9 @@ public static class ExternalLoginHandlers
         string? email = providers.FirstOrDefault(provider => provider.Name.Wire() == info.LoginProvider)
             ?.FindProvedEmail(info.Principal);
         if (email is null) return TypedResults.Redirect(SignInPage.Unproved(info.LoginProvider));
-        if (AddressLimit.RefusalOf(email, users.KeyNormalizer) is not null)
-            return TypedResults.Redirect(SignInPage.Failed);
+        var refusal = AddressLimit.RefusalOf(email, users.KeyNormalizer)
+            ?? AddressLimit.RefusalOfNew(email, users.Options);
+        if (refusal is not null) return TypedResults.Redirect(SignInPage.Failed);
 
         // An account that has the email is its person's to add the provider to, once they are signed in.
         if (await users.FindByEmailAsync(email) is not null)
@@ -172,8 +189,7 @@ public static class ExternalLoginHandlers
     {
         var user = await users.GetUserAsync(principal);
         if (user is null) return TypedResults.Redirect(SignInPage.Failed);
-        if (!await TryAddLoginAsync(user, info, users))
-            return TypedResults.Redirect($"/{AccountPages.Profile}?failed=link");
+        if (!await TryAddLoginAsync(user, info, users)) return TypedResults.Redirect(ProviderFailure.ProfilePage);
         await signIn.RefreshSignInAsync(user);
         return TypedResults.Redirect($"/{AccountPages.Profile}");
     }
@@ -186,9 +202,10 @@ public static class ExternalLoginHandlers
         {
             return (await users.AddLoginAsync(user, info)).Succeeded;
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException error) when (DatabaseFault.IsTooLong(error) || DatabaseFault.IsOwnerGone(error))
         {
-            // The database refused the row: the provider's key is longer than its column, or was linked just before.
+            // The provider's key is longer than its column, or the account was deleted meanwhile; a key linked just
+            // before is a failed result already.
             return false;
         }
     }
@@ -218,9 +235,9 @@ public static class ExternalLoginHandlers
             var made = await users.CreateAsync(user);
             return made.Succeeded ? user : null;
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException error) when (DatabaseFault.IsTooLong(error))
         {
-            // The database refused a row, as when the same person's other request was saved first.
+            // The provider's key or name is longer than its column; an account made just before is a failed result.
             return null;
         }
     }

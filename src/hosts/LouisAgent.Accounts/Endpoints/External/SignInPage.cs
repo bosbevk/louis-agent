@@ -10,7 +10,7 @@ namespace LouisAgent.Accounts.Endpoints.External;
 internal static class SignInPage
 {
     /// <summary>The provider's answer named no person or no email, or the account can't sign in now.</summary>
-    public static string Failed => ProviderFailure.Page;
+    public static string Failed => ProviderFailure.SignInPage;
 
     /// <summary>The provider doesn't vouch for the email it gave.</summary>
     public static string Unproved(string provider) => For(LoginQuery.FailedUnproved, provider);

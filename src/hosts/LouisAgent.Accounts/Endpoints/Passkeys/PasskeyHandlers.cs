@@ -55,6 +55,12 @@ public static class PasskeyHandlers
         var user = await users.GetUserAsync(principal);
         if (user is null) return TypedResults.Unauthorized();
 
+        // Asked before the credential, which answers its options only once: the person can send it with another name.
+        string? name = string.IsNullOrWhiteSpace(body.Name) ? null : body.Name.Trim();
+        if (name?.Length > AccountHandlers.MaxDisplayName)
+            return AccountProblems.Of(nameof(body.Name), AccountUserText.DisplayNameTooLong,
+                new DisplayNameTooLongHoles(AccountHandlers.MaxDisplayName));
+
         // A credential that answers no options of ours (none were asked for, or the state is gone) is Identity's
         // exception, not a failed result; it's the same refusal to the person.
         PasskeyAttestationResult attestation;
@@ -74,7 +80,7 @@ public static class PasskeyHandlers
             return AccountProblems.Of(nameof(body.CredentialJson), AccountUserText.PasskeyRefused,
                 new { Reason = attestation.Failure.Message });
 
-        attestation.Passkey.Name = string.IsNullOrWhiteSpace(body.Name) ? null : body.Name.Trim();
+        attestation.Passkey.Name = name;
         // One add at a time for an account, so each is counted after the one before it was kept.
         return await AccountQueue.RunAsync(db, user.Id,
             () => KeepAsync(user.Id, attestation.Passkey, users, db, settings.PasskeysAllowed));

@@ -36,7 +36,7 @@ namespace LouisAgent.Accounts.Endpoints;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0051-flat-conditionals-and-named-endpoints.md">ADR 0051: flat conditionals and named endpoints</seealso>
 public static class AccountHandlers
 {
-    /// <summary>The longest name a person may go by, as the column allows.</summary>
+    /// <summary>The longest name a person may go by, as the column allows; the longest of a passkey too.</summary>
     public const int MaxDisplayName = 256;
 
     /// <summary>Who the cookie says, with what the profile page shows.</summary>

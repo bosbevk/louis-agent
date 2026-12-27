@@ -2,10 +2,12 @@ using System.Net.Http.Json;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Accounts.Config;
 using LouisAgent.Accounts.Contracts;
+using LouisAgent.Accounts.External;
 using LouisAgent.Accounts.Store;
 using LouisAgent.Accounts.Users;
 using LouisAgent.Testing.Folders;
 using LouisAgent.Testing.Logging;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
@@ -51,13 +53,14 @@ internal sealed class AccountsTestHost : IAsyncDisposable
     /// <summary>
     /// Starts the host on the fixture's database, with one product whose new accounts join this open tenant. A test
     /// about a host that doesn't start gives the log it reads, one about an upgrade the word that a copy was taken,
-    /// one about several products the settings of the others, one about passkeys the most an account may have, and
-    /// one about two requests at once what stands between the host and its database.
+    /// one about several products the settings of the others, one about passkeys the most an account may have,
+    /// one about two requests at once what stands between the host and its database, and one about Google's and
+    /// LinkedIn's own handlers what answers in LinkedIn's place.
     /// </summary>
     public static async Task<AccountsTestHost> StartAsync(string database, string? openTenant = "home",
         Action<WebApplication>? map = null, KeptLog? log = null, string? copyTakenBefore = null,
         IReadOnlyDictionary<string, string?>? otherProducts = null, int? maxPasskeys = null,
-        IInterceptor? between = null)
+        IInterceptor? between = null, HttpMessageHandler? providers = null)
     {
         var address = new SqlConnectionStringBuilder(TestDatabase.Url) { InitialCatalog = database };
         var mail = new CapturingEmailSender();
@@ -80,6 +83,12 @@ internal sealed class AccountsTestHost : IAsyncDisposable
             SignInKeysDirectory = KeysFolder,
             MaxPasskeys = maxPasskeys
         };
+        if (providers is not null)
+        {
+            accounts.Google = accounts.LinkedIn = new ProviderKeys { ClientId = "id", ClientSecret = "secret" };
+            builder.Services.ConfigureAll<OpenIdConnectOptions>(options => options.BackchannelHttpHandler = providers);
+        }
+
         builder.AddLouisAgentAccounts(accounts);
         if (between is not null)
             builder.Services.ConfigureDbContext<AccountsDbContext>(db => db.AddInterceptors(between));

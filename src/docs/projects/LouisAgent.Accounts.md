@@ -91,6 +91,12 @@ fit. An address that has no such form, because of a character .NET can't normali
 comes from the provider and not with the request. A browser that follows a link with such an address in it lands on the
 web's page, failed (part 6), and one that comes from a provider goes back to the sign-in page (part 7).
 
+Where an account is to get an address, the characters in it matter too: on registering, on asking to change it, on the
+link that makes the change, and in the provider's callback. The address becomes the account's user name as well, and
+Identity allows only some characters in one, by its own setting `AllowedUserNameCharacters`. A change is two saves, the
+address first and the user name after, so an address the second would refuse is refused before the first. The other
+routes take such an address, so whoever has one can still ask for a new password.
+
 Two people can ask for one address at the same moment. Identity looks whether it is free and saves after, so the
 database's own unique index has the last word, and `Store/AccountUserStore` turns its refusal into the answer somebody
 gets who came later: the address is taken.
@@ -266,7 +272,12 @@ what it said, from Identity's external cookie, and clears that cookie: what a pr
 
 The browser first comes back to the provider's own address, such as `/signin-google`, where Microsoft's handler reads
 the answer. When there is no sign-in in it, because the person said no at the provider or the answer can't be read,
-`External/ProviderFailure` sends the browser to the sign-in page, and the handler has logged why.
+`External/ProviderFailure` sends the browser to the sign-in page, and the handler has logged why. Somebody who was
+linking the provider goes back to their profile instead: the challenge marks that in the state, which the provider sends
+back unread.
+
+LinkedIn's handler first reads what LinkedIn publishes about itself, so a sign-in can't start while that can't be read.
+The person then lands on the same page, without having left, and the host logs an error with the provider's name.
 
 A login we know signs its person in, and asks for the second step first when their account has one (*Two-factor*,
 below). If that account can't sign in now, because it's locked for example, it ends there.
@@ -278,9 +289,10 @@ leave that out. Microsoft says the email it gives isn't guaranteed, so a sign-in
 
 With a proved email that has no account yet, the person gets one, confirmed, with the name the provider gives them, in
 the product's open tenant when it names one. The account, its membership and its login are written in one save, so
-there's never one without the other. When the database refuses that save, nothing is kept and the person goes back to
-the sign-in page. That happens when the same new person's sign-in arrives twice at once: the first makes the account,
-and the next try finds it.
+there's never one without the other. When the database refuses what is in that save, nothing is kept and the person goes
+back to the sign-in page. That happens when the same new person's sign-in arrives twice at once: the first makes the
+account, and the next try finds it. A database that fails is the host's error instead, here and when a provider is
+linked.
 
 With a proved email that has an account, nothing is joined: they sign in the way they did before, and then add the
 provider on their profile. With an email the provider doesn't prove, the person signs in or registers with their email
@@ -288,15 +300,15 @@ first, and then adds the provider.
 
 Adding `?link=true` attaches the provider to the account that's already signed in, whatever email it carries, and the
 person is back on their profile. When it can't be attached, they land on `/profile?failed=link` and nothing is kept: the
-login is someone else's already, or the database can't hold it, as with a provider's id for a person that is longer than
-the 128 characters its column takes.
+person said no at the provider, the login is someone else's already, or the database can't hold it, as with a provider's
+id for a person that is longer than the 128 characters its column takes.
 
 The sign-in page learns which of these it was from its own address. It names the provider at most, never the email or
 the account. The words are `LoginQuery` in the contracts, and `SignInPage` writes the address:
 
 | The page's address | It means |
 |---|---|
-| `/login?failed=external` | The browser came back without a sign-in, the provider's answer named no person or no email, the account can't sign in now, or a new one couldn't be kept |
+| `/login?failed=external` | The provider couldn't be reached, the browser came back without a sign-in, the provider's answer named no person or no email, the account can't sign in now, or a new one couldn't be kept |
 | `/login?failed=unproved&provider={name}` | The provider doesn't prove the email |
 | `/login?failed=sign-in-first&provider={name}` | The email has an account: sign in to it, then add the provider |
 | `/login?step=code&returnUrl={path}` | The second step is left |
@@ -314,8 +326,8 @@ public half, and never sees a secret.
 
 Identity does the WebAuthn part; schema version 3 adds its table. Our routes under `/account/passkeys`
 (`Endpoints/Passkeys/PasskeyHandlers`) hand the browser Identity's creation or request options as JSON, take back the
-credential the browser made, and keep it under the name the person gave it. There's also the list, a delete, and
-`POST /account/passkeys/login` to sign in with one.
+credential the browser made, and keep it under the name the person gave it, at most 256 characters as a person's own
+name. There's also the list, a delete, and `POST /account/passkeys/login` to sign in with one.
 
 Identity checks the browser's `Origin` against the request, so a credential made for another site is refused. An
 attestation sent when no options are under way is a 400, with Identity's reason.
@@ -512,8 +524,9 @@ letters and in accented ones. `MissingFieldTests` sends them none, and leaves ou
 address with an account and for one without. `CookieOnlyTests` signs in with and without asking for a cookie, with a
 second step and with none, and asks for the route that isn't offered. `OddRequestTests` sends every route that reads a
 body or an address odd texts and odd shapes, and each gets an answer. `SameMomentTests` lets two people take one address
-at once. `LinkedKeyTests` links a provider whose id just fits its column, and longer ones. CI runs it all against a SQL
-Server service container.
+at once. `LinkedKeyTests` links a provider whose id just fits its column, and longer ones. `ProviderFaultTests` starts a
+sign-in while LinkedIn can't be read, says no while linking, and lets the database fail as a login is saved. CI runs it
+all against a SQL Server service container.
 
 The move to memberships is proved there on databases the earlier version made and used. `Store/Upgrade/Earlier` keeps
 that version's table as it was, with Identity's own routes on it, so a test can add people the old way, start the new

@@ -17,7 +17,7 @@ public enum AccountUserText
     EmailTooLong,
 
     [Description("This email address has a character that can't be used.")]
-    EmailUnreadable,
+    EmailCharacterNotAllowed,
 
     [Description("{Field} must be given.")]
     [Holes(typeof(FieldMissingHoles))]
