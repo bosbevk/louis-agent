@@ -107,6 +107,10 @@ site that sells released. Each release builds the app's image with the runner's 
 updates the app as its next revision. Each name points at its app by DNS-only records in Cloudflare, with a managed
 certificate.
 
+Old images are cleared away by a workflow of their own, `.github/workflows/clean-up-images.yml`, after a merge's
+release has succeeded, once it is switched on. It keeps the version online and the ten newest besides it, as
+[Deploy the sites](../guides/deploy-the-sites.md#clearing-old-images-away) says.
+
 | Where | What runs | Reaches |
 |---|---|---|
 | `rg-louis-agent-za`, `louis-agent-env` | `louis-agent-app`: louis-agent.dev's host on the image `src/site/docker/Dockerfile` builds, the public Orbi on the docs, leads and site packs | the vault with `louis-agent-app-identity`; its logs in `logs/` and its saved CV in `data/` on `louis-agent-workspace`; its chats in `louis-agent-chats`, a free DocumentDB cluster, once the vault holds its address; the model; `puls-insights` through the environment's OpenTelemetry agent |

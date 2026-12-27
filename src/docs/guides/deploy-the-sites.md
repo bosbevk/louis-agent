@@ -7,7 +7,7 @@
 > in [LouisAgent.Site](../projects/LouisAgent.Site.md) and
 > [LouisAgent.SiteFramework](../projects/LouisAgent.SiteFramework.md).
 
-![Deploy the sites: a merge releases both unless it changed only .claude, the same verbs from the PC, an app's secrets, its first release, its domain, rolling back](diagrams/deploy-the-sites.svg)
+![Deploy the sites: a merge releases both unless it changed only .claude, the same verbs from the PC, an app's secrets, clearing old images away, its first release, its domain, rolling back](diagrams/deploy-the-sites.svg)
 
 Two websites run in Azure, and both are built on the framework. louis-agent.dev sells websites with agents, and its
 agent is the public Orbi. framework.louis-agent.dev teaches the framework, and its agent is the framework Orbi. Each
@@ -17,9 +17,9 @@ seconds for it to wake.
 One script, `src/site/deploy/azure/deploy.ps1`, beside the two apps' yaml, does every job, and one GitHub
 workflow runs it on a merge. So in practice you merge a pull request and both sites go out, unless it changed only
 files under `.claude`. Beside the script, one Bicep file, `main.bicep`, describes everything the two apps stand on in
-Azure, so that can be made again from code too. This guide first says what is in Azure, then how a release works, then
-the jobs you do by hand: the first time an app goes live, its domain, its secrets, rebuilding everything from nothing,
-and rolling back.
+Azure, so that can be made again from code too. This guide first says what is in Azure, then how a release works and
+how old images are cleared away after it, then the jobs you do by hand: the first time an app goes live, its domain,
+its secrets, rebuilding everything from nothing, and rolling back.
 
 ## What is in Azure
 
@@ -78,7 +78,7 @@ of references to them, and adds an environment line for a key the app can run wi
 a missing key never stops a revision (FX86, FX87). It also passes this checkout's commit to the build, so commit
 before you build. An app is up when `/health` answers 200.
 
-## Every merge releases both sites
+## A merge releases both sites
 
 A merge to `main` runs `.github/workflows/deploy-sites.yml`, unless it changed only files under `.claude`, Claude Code's
 skills and rules. *Actions → Deploy the apps → Run workflow* runs it any time from `main`. The workflow releases
@@ -119,6 +119,78 @@ az role assignment create --assignee $appId --role 'Key Vault Reader' --scope (a
 The three printed values are repository **variables** in GitHub, under *Settings → Secrets and variables → Actions →
 Variables*, since they are ids, not secrets. Until they are set, a run stops at its first step and says which are
 missing.
+
+## Clearing old images away
+
+Every release leaves two new images in the registry, one for each site, and a release takes none away. A second
+workflow, *Clean up the images* (`.github/workflows/clean-up-images.yml`), does that. It starts by itself once a
+merge's release has succeeded, and from *Run workflow* on `main`. What a release from the button or from your PC
+leaves, the next merge's clean-up takes.
+
+The workflow is off until you switch it on. It is no part of the release, so whatever happens to it, the release stays
+as it was. It signs in as the release does, so it needs nothing new in Azure.
+
+![Clearing old images away: after a merge's release the workflow reads IMAGES_CLEAN_UP, lists what stays and what would go, and on delete looks again and deletes exactly that list](diagrams/deploy-the-sites-clean-up.svg)
+
+It works on the two sites' repositories, `louis-agent-site` and `louis-agent-site-framework`, and touches nothing
+else in the registry. In each one, this is what stays:
+
+| Stays | What counts |
+|---|---|
+| The version online | What Azure says the app runs now, two versions while a release goes out |
+| The ten newest besides it | Newest by the registry's own time, never by the tag's name, so normally eleven stay |
+| Anything under an hour old | Made or last changed in the past hour, such as a version still being pushed |
+| Anything locked | Deleting or writing is switched off, on its tag or on its manifest |
+| Every part of those | A version is an index, a manifest that points at parts of its own |
+
+Every other version goes. A part without a tag goes only when it is older than the oldest of the ten newest versions,
+as the parts of a leaving version are. Otherwise it stays, since it may belong to a version the lists left out. **A deleted image can't be brought back.** You can build that version again from its
+commit, as *Rolling back* says.
+
+So the script is careful. An unclear answer deletes nothing: Azure fails, answers nothing or half a list, or the lists
+it gives don't agree with each other. Just before deleting, it works the list out once more, and stops if anything on
+it should stay by now. Then it deletes exactly what it listed, the versions first and their parts after. If Azure
+refuses one, it stops there, and the next run takes the rest.
+
+### By hand
+
+The same list comes from your PC, after `az login`, from `src\site`:
+
+```powershell
+deploy\azure\deploy.ps1 images                                  # louis-agent.dev: what stays and what would go
+deploy\azure\deploy.ps1 images -App louis-agent-framework-app   # framework.louis-agent.dev
+deploy\azure\deploy.ps1 images -Delete -WhatIf                  # deletes nothing
+deploy\azure\deploy.ps1 images -Delete                          # deletes, and asks you nothing first
+```
+
+Plain `images` only asks Azure. It prints each version that stays with why, then what would go, each with its digest,
+the fingerprint the registry knows it by. Times are UTC.
+
+### Switching it on
+
+The workflow obeys one repository variable, `IMAGES_CLEAN_UP`, under *Settings → Secrets and variables → Actions →
+Variables*. Take it in this order, and read the list before anything is deleted:
+
+1. Leave it empty, or not there at all, and the workflow asks Azure nothing.
+2. Set it to `list`, then press *Actions → Clean up the images → Run workflow*. Nothing is deleted.
+3. Read the list in the run's summary. Check the version online and the ones you would go back to, and lock any you
+   want to keep for good.
+4. Set it to `delete`. From then on each merge's release is followed by a clean-up that deletes.
+
+Type the value exactly, in small letters. Anything else, `Delete` or a stray space too, does nothing, and the run's
+summary says so. The run's page is public, like the repository, so anyone can read the list there.
+
+To switch it off, empty the variable.
+
+### When a run is red
+
+A red *Clean up the images* run means a site's images weren't listed, or weren't all deleted. Your release is already
+out and isn't harmed by it. Open the run and read the log of the step that failed. If the sign-in failed, or there was
+no list, or the second look found a change, nothing of that site was deleted. If Azure refused a deletion, the message
+says how many went before it.
+
+Each site has its own step, so one may be done when the other stops. The next merge's release tries again, and so does
+*Run workflow*. If it stays red, run `images` by hand and fix what the message names.
 
 ## Releasing from the PC
 
@@ -229,13 +301,47 @@ keeps its name for 90 days, so a rebuild beside the old group needs a parameters
 
 ## Rolling back
 
-Activate the revision before, by its name from the list, or re-run an older *Deploy the apps* run, which deploys
-the commit it ran:
+How you go back depends on how old the version is, because the clean-up may have deleted its image.
+
+**One of the kept ten** needs no build. Run these from `src\site`, after `az login`. The first prints the versions you
+still have, each by its tag. The second lists every revision the app has had, so you can take the next `vNNN`. The
+third puts the old image online:
 
 ```powershell
-az containerapp revision list -n louis-agent-app -g rg-louis-agent-za -o table
+deploy\azure\deploy.ps1 images -App louis-agent-app
+az containerapp revision list -n louis-agent-app -g rg-louis-agent-za --all --query "[].name" -o tsv
+deploy\azure\deploy.ps1 update -App louis-agent-app -Tag <that tag> -Revision <the next vNNN>
+```
+
+While that image is still in the registry, you can also activate the revision that ran it, by its name:
+
+```powershell
+az containerapp revision list -n louis-agent-app -g rg-louis-agent-za --all -o table
 az containerapp revision activate -n louis-agent-app -g rg-louis-agent-za --revision louis-agent-app--v051
 ```
+
+Azure goes on listing old revisions, and one whose image is gone can no longer start.
+
+**An older one, up to 30 days back,** is built again on GitHub. Run that day's *Deploy the apps* run again, which
+builds the commit it ran and releases both sites. GitHub lets you
+[re-run a run for 30 days](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs).
+
+**Older than that,** check the commit out on your PC and run `deploy\azure\deploy.ps1 release -App <app>`.
+
+A version built again has the same code, but the system packages under it may be newer. And a rollback lasts until the
+next release: the next merge that releases puts the newest code online again.
+
+**To keep a version for good, lock it.** The clean-up leaves it and its parts alone, and never takes a lock off:
+
+```powershell
+az acr repository update -n acrpulsza --image louis-agent-site:<tag> --delete-enabled false --write-enabled false
+```
+
+The same command with `true` twice
+[unlocks it](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-lock). Lock a
+version with those two switches and never with `--list-enabled false`, which
+[takes it out of list results](https://learn.microsoft.com/en-us/cli/azure/acr/repository#az-acr-repository-update),
+so the clean-up wouldn't see it.
 
 A rollback across a change to how a chat is stored needs the same drop as the release did, as the next section says.
 

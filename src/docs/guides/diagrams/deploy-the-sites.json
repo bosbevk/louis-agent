@@ -14,7 +14,9 @@
         { "id": "pc", "icon": "terminal", "title": "From the PC",
           "text": "The same verbs after az login, from src\\site: release, build, update and logs." },
         { "id": "secrets", "icon": "file", "title": "An app's secrets",
-          "text": "From its git-ignored file into the vault; the app holds only references." }
+          "text": "From its git-ignored file into the vault; the app holds only references." },
+        { "id": "images", "icon": "stack", "title": "Old images",
+          "text": "Cleared away after a release, once IMAGES_CLEAN_UP switches it on." }
       ] },
       { "cards": [
         { "id": "first", "icon": "checks", "title": "The first time",
@@ -24,13 +26,14 @@
         { "id": "rebuild", "icon": "code", "title": "From nothing",
           "text": "main.bicep through infra, on a person's yes, then secrets, release and domain." },
         { "id": "back", "icon": "folder", "title": "Rolling back",
-          "text": "Activate the revision before by its name, or re-run an older Deploy the apps run." }
+          "text": "Put a kept image back with update, or run an older Deploy the apps run again." }
       ] }
     ],
     "links": [
       { "from": "guide", "to": "merge" },
       { "from": "guide", "to": "pc" },
-      { "from": "guide", "to": "secrets" }
+      { "from": "guide", "to": "secrets" },
+      { "from": "guide", "to": "images" }
     ]
   }
 }

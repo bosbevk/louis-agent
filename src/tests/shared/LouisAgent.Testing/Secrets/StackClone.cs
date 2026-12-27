@@ -97,6 +97,21 @@ public sealed class StackClone : IDisposable
         File.WriteAllLines(Path.Combine(StandIns, "docker.ps1"), script);
     }
 
+    /// <summary>
+    /// Puts a stand-in az first on the PATH, so a script asks it and never Azure. It takes the place of an earlier
+    /// one, and has been asked nothing yet.
+    /// </summary>
+    public void FakeAz(StandInAz az)
+    {
+        Directory.CreateDirectory(StandIns);
+        File.Delete(Path.Combine(StandIns, StandInAz.AskedFile));
+        File.WriteAllLines(Path.Combine(StandIns, "az.ps1"), StandInAz.Script);
+        File.WriteAllText(Path.Combine(StandIns, StandInAz.AnswersFile), az.WriteAnswers());
+    }
+
+    /// <summary>Everything the stand-in az was asked or told to do, in order, or none when it wasn't.</summary>
+    public string[] AzQuestions => ReadStandIn(StandInAz.AskedFile);
+
     /// <summary>The arguments the stand-in docker was started with, or none when it wasn't.</summary>
     public string[] DockerArgs => ReadStandIn("docker-args.txt");
 
@@ -136,7 +151,7 @@ public sealed class StackClone : IDisposable
     public ScriptRun RunScript(string path, params string[] args) =>
         Run("pwsh", ["-NoProfile", "-NonInteractive", "-File", InClone(path), .. args]);
 
-    /// <summary>Runs a program in the test's root, with its home and stores pointed at this clone's.</summary>
+    /// <summary>Runs a program in the test's root, with its home, stores and az's settings in this clone.</summary>
     public ScriptRun Run(string program, IEnumerable<string> args)
     {
         var start = new ProcessStartInfo(program)
@@ -152,11 +167,13 @@ public sealed class StackClone : IDisposable
         start.Environment["APPDATA"] = Home;
         start.Environment["HOME"] = Home;
         start.Environment["USERPROFILE"] = Home;
+        // The developer may keep az's sign-in elsewhere, so a real az that a script reached is told to find none.
+        start.Environment["AZURE_CONFIG_DIR"] = Path.Combine(Home, ".azure");
         start.Environment["NO_COLOR"] = "1";
         start.Environment["DOTNET_NOLOGO"] = "1";
         start.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
 
-        // The stand-in docker, when the test made one, comes first on the PATH; then what the test hands on.
+        // The stand-in programs come first on the PATH; then what the test hands on.
         string path = Environment.GetEnvironmentVariable("PATH") ?? "";
         start.Environment["PATH"] = $"{StandIns}{Path.PathSeparator}{path}";
         foreach (var (key, value) in Inherited) start.Environment[key] = value;

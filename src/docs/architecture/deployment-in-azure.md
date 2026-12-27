@@ -47,6 +47,11 @@ with the runner's Docker and pushes it to the registry, and updates the app as i
 
 ![A merge signs in by OpenID Connect and releases louis-agent.dev, then the framework's site: its folders, its image, its next revision](diagrams/deployment-in-azure-a-release.svg)
 
+A release never takes an image away. That is the work of a second workflow, `clean-up-images.yml`, which starts once
+a merge's release has succeeded and signs in as the same identity. It keeps the version online and the ten newest besides it,
+and it stands apart so that its failure can't fail a release. It does nothing until the repository variable
+`IMAGES_CLEAN_UP` switches it on, as [the deploy guide](../guides/deploy-the-sites.md#clearing-old-images-away) says.
+
 ## A secret's path
 
 No value is ever in a file under git or on an app. It goes from a git-ignored file on the PC into the vault, and the

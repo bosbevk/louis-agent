@@ -50,7 +50,7 @@ public static class RunIt
     /// <summary>The commands that start them, one to a line.</summary>
     public static string Commands => $"{Stacks[LocalStack.Coding].Command}\n{Stacks[LocalStack.Sites].Command}";
 
-    /// <summary>The files a release runs: the workflow every merge starts, and the script it runs.</summary>
+    /// <summary>The files a release runs: the workflow a merge starts, and the script it runs.</summary>
     public static readonly IReadOnlyList<string> ReleaseFiles =
         [".github/workflows/deploy-sites.yml", "src/site/deploy/azure/deploy.ps1"];
 
@@ -58,7 +58,9 @@ public static class RunIt
     public static readonly PartWords<AzurePart, Term> InAzure = PartWords<AzurePart, Term>.Of(part => part switch
     {
         AzurePart.Workflow => new Term(["deploy-sites.yml"],
-            "Every merge to `main` releases both sites from GitHub, so nobody's machine needs to be on."),
+            """
+            A merge to `main` releases both sites from GitHub, so nobody's machine needs to be on. A change to only the instructions our AI helpers work by releases nothing.
+            """),
         AzurePart.Script => new Term(["deploy.ps1"],
             "The one script that does every job. The workflow runs it, and you can run the same verbs from your own PC."),
         AzurePart.ContainerApps => new Term(["Container Apps"],

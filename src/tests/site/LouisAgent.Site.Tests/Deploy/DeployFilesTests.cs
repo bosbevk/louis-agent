@@ -14,6 +14,10 @@ public class DeployFilesTests
     private static readonly string Script = File.ReadAllText(
         Path.Combine(TestPaths.RepoRoot, "src/site/deploy/azure/deploy.ps1"));
 
+    /// <summary>The functions behind the script's images verb, in a file of their own beside it.</summary>
+    private static readonly string ImagesScript = File.ReadAllText(
+        Path.Combine(TestPaths.RepoRoot, "src/site/deploy/azure/images.ps1"));
+
     /// <summary>louis-agent.dev's yaml, in src/site with the site, with what's its own.</summary>
     private static readonly string[] CodingApp = File.ReadAllLines(
         Path.Combine(TestPaths.RepoRoot, "src/site/deploy/azure/louis-agent-app.yaml"));
@@ -77,7 +81,7 @@ public class DeployFilesTests
     [Test]
     public void EveryAppCommand_GoesToTheAppsGroup()
     {
-        var lines = Script.Split('\n');
+        var lines = Script.Split('\n').Concat(ImagesScript.Split('\n'));
         var appCommands = lines.Where(line => line.Contains("containerapp ", StringComparison.Ordinal) &&
                                               line.Contains(" -g ", StringComparison.Ordinal)).ToList();
 
@@ -87,6 +91,30 @@ public class DeployFilesTests
                 .And.Contain("$Environment = 'louis-agent-env'"));
             Assert.That(appCommands, Is.Not.Empty);
             Assert.That(appCommands, Is.All.Contains("-g $AppsGroup"));
+        });
+    }
+
+    /// <summary>
+    /// What takes an image out of the registry stands once in the two files, in the function that checks it first, and
+    /// can take one manifest alone. No line uses a command that could take a whole repository or a tag.
+    /// </summary>
+    [Test]
+    public void TheCommandThatDeletesAnImage_StandsOnce()
+    {
+        const string deletes = "Invoke-Az acr manifest delete -r $Registry -n \"${Repository}@$Digest\" --yes";
+        string[] never = ["acr repository delete", "acr repository untag", "acr purge", "acr run", "acr rest"];
+        var lines = Script.Split('\n').Concat(ImagesScript.Split('\n')).Select(line => line.Trim()).ToList();
+        int function = ImagesScript.IndexOf("function Remove-Manifest(", StringComparison.Ordinal);
+
+        Assert.That(function, Is.GreaterThanOrEqualTo(0), "the function that deletes");
+        string body = ImagesScript[function..ImagesScript.IndexOf("\n}", function, StringComparison.Ordinal)];
+        Assert.Multiple(() =>
+        {
+            Assert.That(lines.Where(line => line.Contains("manifest delete", StringComparison.OrdinalIgnoreCase)),
+                Is.EqualTo(new[] { deletes }));
+            Assert.That(body, Does.Contain(deletes));
+            foreach (string command in never)
+                Assert.That(lines, Has.None.Contains(command).IgnoreCase, command);
         });
     }
 
@@ -105,15 +133,18 @@ public class DeployFilesTests
 
     /// <summary>
     /// The script offers only what makes and releases the two sites: the framework's own Bicep file through infra,
-    /// then the verbs that release them. The old Bicep build's vm and sql-access, which would make the VM, Mongo and
-    /// SQL again, are gone with Puls.
+    /// then the verbs that release them and the one that lists their images. The old Bicep build's vm and sql-access,
+    /// which would make the VM, Mongo and SQL again, are gone with Puls.
     /// </summary>
     [Test]
-    public void TheScript_OffersOnlyTheSitesVerbs() =>
-        Assert.That(Script,
-            Does.Contain(
-                    "[ValidateSet('infra', 'build', 'workspace', 'secrets', 'update', 'release', 'domain', 'logs')]")
-                .And.Not.Contain("'vm' {").And.Not.Contain("'sql-access' {"));
+    public void TheScript_OffersOnlyTheSitesVerbs()
+    {
+        const string verbs =
+            "'infra', 'build', 'workspace', 'secrets', 'update', 'release', 'domain', 'logs', 'images'";
+
+        Assert.That(Script, Does.Contain($"[ValidateSet({verbs})]")
+            .And.Not.Contain("'vm' {").And.Not.Contain("'sql-access' {"));
+    }
 
     /// <summary>
     /// infra shows Azure's what-if of the framework's Bicep file and deploys it only on a yes, under the name the

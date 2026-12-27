@@ -108,7 +108,41 @@ The script that releases it, `deploy.ps1`, sits beside that yaml and releases th
 at a time. A merge runs it through `.github/workflows/deploy-sites.yml`, unless all the merge changed is under
 `.claude/`, which no image holds. A change to the docs does release, since the guide answers from the copy in the
 image, and the workflow's *Run workflow* button releases at any time. The tests in the site's `Deploy/` folder hold
-the script, both apps' yaml and the workflow. The how-to is [Deploy the sites](../guides/deploy-the-sites.md).
+the script, both apps' yaml and the workflows. The how-to is [Deploy the sites](../guides/deploy-the-sites.md).
+
+Every release leaves its image in the registry, so there is always an older version to go back to. `deploy.ps1 images`
+prints which of a site's images would stay if the old ones were cleared away, and which would go. The version online
+stays, the ten newest besides it by the registry's own time, and any that is under an hour old or locked, each with
+the parts it is made of. On its own it only asks Azure and deletes nothing. When an answer fails, comes back empty or
+half, or doesn't fit the others, it stops with an error and prints no list, since a list made from half an answer
+would look right and be wrong.
+
+Some of what the registry holds has no tag and is no part of a version that stays. It may be left over from a deletion
+that was cut off, or it may be all that shows of a newer version that both lists leave out. So it goes only when it was
+made, and last changed, before the tenth newest version besides the one online was made, and while there are fewer than
+ten such versions none of it goes. The list says of one that stays that it may be a hidden version's. Two cases are
+left open, both for a hidden version. One older than those ten is not protected, and a newer one made of the same image
+as an older version can still lose that image.
+
+`deploy.ps1 images -Delete` prints the same list and then deletes what would go, for good. Time passes between a list
+and a deletion, so just before the first one the script looks once more. If something on the list should stay by now,
+because somebody put it back online or locked it, or if it is gone already, the run stops with nothing deleted. What
+became old since the list is left for the next run, so nothing goes that wasn't printed first. Then they go one at a
+time, the versions before the parts they are made of, and each is named as it goes. The first one Azure refuses ends
+the run with an error that says which it was and how many went before it, and the next run takes the rest. Nobody is
+asked for a yes, since a workflow has nobody to ask; `-Delete -WhatIf` says how many would go and deletes nothing.
+
+The registry holds the images of other products too, so one small function, `Remove-Manifest`, does all the deleting
+and trusts nobody. Just before each deletion it checks that the repository is one of the two in the script's own table
+and that the digest, the fingerprint that names one image, is a whole one. The command it uses can take one image and
+never a whole repository. It is in `images.ps1` beside the script, with the functions that make the list, and the
+script loads that file for this verb alone, so no release rests on it. `ImagesVerbTests` holds the list and
+`ImagesDeletionTests` the deleting, both against a stand-in for Azure's command line.
+
+After a merge's release has succeeded, and from its own *Run workflow* button on `main`,
+`.github/workflows/clean-up-images.yml` runs that verb for both sites, in a run of its own so that a release never
+waits for it or fails with it. It is off until the repository variable `IMAGES_CLEAN_UP` says `list`, which prints the
+lists into the run's summary, or `delete`, which deletes them too.
 
 ### 5. What the site is made of
 
@@ -593,7 +627,8 @@ The place to look a file up. The site is `src/site/LouisAgent.Site/`, and its ho
 | `src/site/recordings/` | `record-showroom.sh`, which records the three demos, and `pages/`, the places each was sent |
 | `docker/Dockerfile`, `docker/docker-compose.yml` | The image, the `site` service, and the `sessions-mongo` service its chats are kept in |
 | `deploy/azure/louis-agent-app.yaml` | The Container App louis-agent.dev runs |
-| `deploy/azure/deploy.ps1` | The script that builds, releases and watches both sites' apps in Azure |
+| `deploy/azure/deploy.ps1` | The script that builds, releases and watches both sites' apps in Azure, and lists their images and deletes the old ones |
+| `deploy/azure/images.ps1` | What `deploy.ps1 images` loads: which images stay in the registry, which go and why, and the one function that deletes |
 
 ## Configuration
 

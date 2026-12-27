@@ -79,6 +79,22 @@ public class RunItPageTests
         });
     }
 
+    /// <summary>A merge releases both sites, and the one change that releases nothing is named once.</summary>
+    [Test]
+    public void InAzure_SaysAMergeReleases_AndTheExceptionIsSaidOnce()
+    {
+        using var ctx = Context();
+
+        var cut = ctx.Render<RunItPage>();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.Markup, Does.Contain("Shipped by a merge."));
+            Assert.That(cut.Markup, Does.Not.Contain("every merge").IgnoreCase);
+            Assert.That(cut.Markup.Split("releases nothing").Length - 1, Is.EqualTo(1));
+        });
+    }
+
     /// <summary>The Azure section names the workflow that releases both sites, and the script it runs.</summary>
     [Test]
     public void InAzure_NamesTheWorkflowAndTheScript()

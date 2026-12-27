@@ -26,6 +26,11 @@ builds in the registry, the app's secrets are already Key Vault references, and 
    value. `infra`, `vm`, `secrets` and `domain` stay on the PC.
 5. **The rules hold it:** `DeployWorkflowTests` (no password, release only, after green CI on main, never cancelled).
 
+**After a release, a second workflow clears old images away.** It signs in as the same identity and touches the two
+websites' repositories and nothing else in the registry. What stays is the version online, the ten newest besides it,
+and any under an hour old or locked. The rest goes. It is no part of the release, so its failure never fails one, and
+it deletes nothing until the repository variable `IMAGES_CLEAN_UP` says `delete`.
+
 ## Changed, 2026-11-08 (FX93)
 
 The deploy no longer waits for a CI run on `main`: it runs on the push that a merge is, and CI runs on pull requests
@@ -45,7 +50,7 @@ bought a quarter of an hour's delay and nothing else. The deploy checks out the 
 
 ## Links
 
-- [Deploying from GitHub](../guides/deploy-the-sites.md#every-merge-releases-both-sites) (the setup and the
+- [Deploying from GitHub](../guides/deploy-the-sites.md#a-merge-releases-both-sites) (the setup and the
   roll-back), [ADR 0095](0095-puls-runs-from-azure-and-nothing-points-at-the-pc.md), [ADR 0030](0030-build-or-adopt.md)
 - [azure/login](https://github.com/Azure/login),
   [OpenID Connect in Azure](https://docs.github.com/actions/deployment/security-hardening-your-deployments/configuring-openid-connect-in-azure)
