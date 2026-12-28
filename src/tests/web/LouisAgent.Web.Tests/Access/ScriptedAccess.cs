@@ -22,16 +22,15 @@ internal sealed class ScriptedAccess(bool isGone = false, string? arrival = null
 
     public Task<bool> MaySeeHostAsync() => Task.FromResult(false);
 
-    public AdminDoor AdminDoor { get; init; }
+    public AdminDoor AdminDoor { get; set; }
 
     /// <summary>How often who runs the host was asked anew.</summary>
     public int AskedAnew { get; private set; }
 
-    public event Action? AdminDoorChanged
-    {
-        add { }
-        remove { }
-    }
+    public event Action? AdminDoorChanged;
+
+    /// <summary>Says the door changed, as the accounts do once they have their answer.</summary>
+    public void TellOfTheDoor() => AdminDoorChanged?.Invoke();
 
     public Task<AdminDoor> ReadAdminDoorAsync() => Task.FromResult(AdminDoor);
 

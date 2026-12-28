@@ -314,10 +314,10 @@ public sealed record ChatText
         "This chat's session no longer exists on the server (the API was restarted). Start a new chat to continue.";
 
     /// <summary>
-    /// A refused turn: on a site with accounts a person signs in; anywhere, a key in the sidebar works.
+    /// A refused turn: on a site with accounts a person signs in; on one without, a key in the sidebar works.
     /// </summary>
     public string NeedsKey { get; init; } =
-        "The API said no: sign in, or enter the host's Api:ApiKey under API key in the sidebar.";
+        "The API said no. Sign in, or, on a site without accounts, enter the host's Api:ApiKey under API key in the sidebar.";
 
     public string StillAnswering { get; init; } = "This chat is still answering; wait for it or press Stop.";
 

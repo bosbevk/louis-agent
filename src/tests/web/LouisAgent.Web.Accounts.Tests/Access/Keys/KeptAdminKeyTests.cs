@@ -2,6 +2,7 @@ using System.Net;
 using LouisAgent.Web.Access;
 using LouisAgent.Web.Accounts.Client;
 using LouisAgent.Web.Accounts.Pages;
+using LouisAgent.Web.Accounts.Tests.Components;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Components.Arrival;
 using LouisAgent.Web.Storage;
@@ -11,15 +12,18 @@ using Microsoft.AspNetCore.Components;
 namespace LouisAgent.Web.Accounts.Tests.Access.Keys;
 
 /// <summary>
-/// An admin key this browser kept from before the host had accounts: whichever page opens first, it is out of the
-/// browser as soon as there are known to be accounts, and until then it is sent nowhere.
+/// The keys this browser kept from before the host had accounts, the admin's and the chat's: whichever page opens
+/// first, they are out of the browser as soon as there are known to be accounts, and until then they are sent nowhere.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0147-one-account-many-tenants-the-host-names-the-product.md">ADR 0147: one account, many tenants</seealso>
 public class KeptAdminKeyTests
 {
-    private const string Kept = "kept-key";
+    /// <summary>What <see cref="KeysLeft"/> says while both are kept, and once neither is.</summary>
+    private const string BothKept = "admin-key chat-key, admin-key chat-key", NoneLeft = "- -, - -";
 
     private const string Landing = "the landing page", ChatsMenu = "the chat's menu", AdminsDoor = "the admin's door";
+
+    private const string FirstCall = "a page that only calls the API";
 
     /// <summary>Every page this library routes to, found by its route, so a new one can't be left out.</summary>
     private static Type[] Pages =>
@@ -33,7 +37,7 @@ public class KeptAdminKeyTests
     private static IEnumerable<string> WaysIn => [.. Pages.Select(page => page.Name), Landing, ChatsMenu, AdminsDoor];
 
     /// <summary>
-    /// With accounts it goes, from the browser and from this page. A host without them keeps it, and so does one that
+    /// With accounts both go, from the browser and from this page. A host without them keeps them, and so does one that
     /// gave no answer, since nothing is known then.
     /// </summary>
     [Test]
@@ -52,9 +56,53 @@ public class KeptAdminKeyTests
         Assert.That(() => page.Asked, Does.Contain("account/providers").After(2000, 10), "the accounts are asked");
         if (!isStoreReadFirst) await page.Store.LoadAsync();
 
-        string? left = accounts == HttpStatusCode.OK ? null : Kept;
-        Assert.That(() => (InTheBrowser(browser), page.Settings.AdminKey), Is.EqualTo((left, left)).After(500, 10));
-        Assert.That(page.Keys, Is.All.Null, "no call carries it");
+        string left = accounts == HttpStatusCode.OK ? NoneLeft : BothKept;
+        Assert.That(() => KeysLeft(browser, page), Is.EqualTo(left).After(500, 10));
+        Assert.That(page.Keys, Is.All.Null, "no call carries one");
+    }
+
+    /// <summary>
+    /// Where only the chat's key is kept it goes the same way: on a landing page, on a page of the accounts, and with
+    /// a page's first call, which doesn't carry it.
+    /// </summary>
+    [TestCase(Landing)]
+    [TestCase(nameof(ForgotPasswordPage))]
+    [TestCase(FirstCall)]
+    public async Task TheChatsKeyAlone_GoesToo(string first)
+    {
+        var browser = new TabStorage { Kept = { [ChatStore.ApiKeyKey] = "chat-key" } };
+        using var page = new TenantsHost(browser);
+        await page.Store.LoadAsync();
+
+        await OpenAsync(page, first);
+
+        Assert.That(KeysLeft(browser, page), Is.EqualTo(NoneLeft));
+        Assert.That(page.Keys, Is.Not.Empty.And.All.Null);
+    }
+
+    /// <summary>
+    /// At an address of none of the host's products there are accounts all the same: nothing of the admin is drawn, no
+    /// call carries a key, and both are gone from the browser.
+    /// </summary>
+    [Test]
+    public async Task WhereNoProductIs_NothingOfTheAdminIsDrawn_AndTheKeysGo()
+    {
+        var browser = BrowserWithAKey();
+        using var page = new TenantsHost(browser);
+        page.Instead = request => request.RequestUri!.AbsolutePath.StartsWith("/account/", StringComparison.Ordinal)
+            ? AccountTestContext.Reply(HttpStatusCode.NotFound, """{"status":404,"detail":"NoProductHere"}""")
+            : null;
+        await page.Store.LoadAsync();
+
+        await page.Menu.LoadAsync();
+        await CallEverywhereAsync(page);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That((page.Access.AdminDoor, page.Menu.ShowsAdmin), Is.EqualTo((AdminDoor.NotThere, false)));
+            Assert.That(KeysLeft(browser, page), Is.EqualTo(NoneLeft));
+            Assert.That(page.Keys, Is.All.Null);
+        });
     }
 
     /// <summary>The frame's question holds no page back: with no answer yet, the form is there to fill in.</summary>
@@ -81,7 +129,7 @@ public class KeptAdminKeyTests
 
         await page.Api.GetTextAsync("v1/model");
 
-        Assert.That((InTheBrowser(browser), page.Settings.AdminKey), Is.EqualTo(((string?)null, (string?)null)));
+        Assert.That(KeysLeft(browser, page), Is.EqualTo(NoneLeft));
     }
 
     /// <summary>A visitor who kept no key is asked nothing more for it, on a landing page or by a call.</summary>
@@ -111,7 +159,7 @@ public class KeptAdminKeyTests
 
         page.State.Set(new("ann", "own", "ann@x.test", "Ann", true, [], true));
 
-        Assert.That((InTheBrowser(browser), page.Settings.AdminKey), Is.EqualTo(((string?)null, (string?)null)));
+        Assert.That(KeysLeft(browser, page), Is.EqualTo(NoneLeft));
     }
 
     /// <summary>That there are accounts is enough: the key goes also when who is signed in can't be read.</summary>
@@ -125,7 +173,7 @@ public class KeptAdminKeyTests
         await page.State.LoadAsync();
 
         Assert.That(page.State.Loaded, Is.False);
-        Assert.That((InTheBrowser(browser), page.Settings.AdminKey), Is.EqualTo(((string?)null, (string?)null)));
+        Assert.That(KeysLeft(browser, page), Is.EqualTo(NoneLeft));
     }
 
     /// <summary>
@@ -149,7 +197,7 @@ public class KeptAdminKeyTests
         Assert.Multiple(() =>
         {
             Assert.That((before, page.Access.AdminDoor), Is.EqualTo((AdminDoor.Key, AdminDoor.NotThere)));
-            Assert.That((InTheBrowser(browser), page.Settings.AdminKey), Is.EqualTo(((string?)null, (string?)null)));
+            Assert.That(KeysLeft(browser, page), Is.EqualTo(NoneLeft));
             Assert.That(page.Keys, Is.Not.Empty.And.All.Null);
         });
     }
@@ -174,7 +222,7 @@ public class KeptAdminKeyTests
 
         Assert.ThrowsAsync<AgentApiException>(() => page.Api.GetTextAsync("v1/admin/overview"));
 
-        Assert.That((InTheBrowser(browser), page.Settings.AdminKey, told), Is.EqualTo((Kept, Kept, 0)));
+        Assert.That((KeysLeft(browser, page), told), Is.EqualTo((BothKept, 0)));
         Assert.That(page.Asked.Count(route => route == "account/providers"), Is.EqualTo(2));
     }
 
@@ -185,17 +233,18 @@ public class KeptAdminKeyTests
     [Test]
     public async Task AKeptKey_IsSentNowhere()
     {
-        using var page = new TenantsHost(BrowserWithAKey()) { Accounts = HttpStatusCode.InternalServerError };
+        var browser = BrowserWithAKey();
+        using var page = new TenantsHost(browser) { Accounts = HttpStatusCode.InternalServerError };
         await page.Store.LoadAsync();
 
         await CallEverywhereAsync(page);
-        string? whileUnknown = page.Settings.AdminKey;
+        string whileUnknown = KeysLeft(browser, page);
         page.Accounts = HttpStatusCode.OK;
         await CallEverywhereAsync(page);
 
         Assert.Multiple(() =>
         {
-            Assert.That(whileUnknown, Is.EqualTo(Kept), "it was still there to send");
+            Assert.That(whileUnknown, Is.EqualTo(BothKept), "they were still there to send");
             Assert.That(page.Asked, Does.Contain("v1/admin/overview").And.Contain("v1/sessions"));
             Assert.That(page.Keys, Is.All.Null);
         });
@@ -213,6 +262,7 @@ public class KeptAdminKeyTests
             case Landing: page.Draw<ArrivalNotice>(); break;
             case ChatsMenu: await page.Menu.LoadAsync(); break;
             case AdminsDoor: await page.Access.ReadAdminDoorAsync(); break;
+            case FirstCall: await page.Api.GetTextAsync("v1/model"); break;
             default: page.Open(Pages.Single(routed => routed.Name == first)); break;
         }
     }
@@ -232,9 +282,17 @@ public class KeptAdminKeyTests
         await page.Api.CreateSessionAsync([]);
     }
 
-    /// <summary>A browser that kept an admin key.</summary>
-    private static TabStorage BrowserWithAKey() => new() { Kept = { [ChatStore.AdminKeyKey] = Kept } };
+    /// <summary>A browser that kept an admin key, and the chat's.</summary>
+    private static TabStorage BrowserWithAKey() => new()
+    {
+        Kept = { [ChatStore.AdminKeyKey] = "admin-key", [ChatStore.ApiKeyKey] = "chat-key" }
+    };
 
-    /// <summary>The admin key this browser still keeps.</summary>
-    private static string? InTheBrowser(TabStorage browser) => browser.Kept.GetValueOrDefault(ChatStore.AdminKeyKey);
+    /// <summary>The two keys this browser still keeps, then the two this page would send.</summary>
+    private static string KeysLeft(TabStorage browser, TenantsHost page)
+    {
+        var (admins, chats) = (browser.Kept.GetValueOrDefault(ChatStore.AdminKeyKey),
+            browser.Kept.GetValueOrDefault(ChatStore.ApiKeyKey));
+        return $"{admins ?? "-"} {chats ?? "-"}, {page.Settings.AdminKey ?? "-"} {page.Settings.ApiKey ?? "-"}";
+    }
 }

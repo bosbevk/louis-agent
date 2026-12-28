@@ -11,7 +11,7 @@ namespace LouisAgent.Web.Accounts.Client;
 /// <remarks>
 /// A scoped state with a <c>Changed</c> event, the way the chat's states work (the Razor rule: change travels through
 /// a state's event, and a page never keeps its own copy). As every way to learn of accounts ends here, this is also
-/// where an admin key kept from before them leaves the browser.
+/// where the keys kept from before them leave the browser.
 /// </remarks>
 public sealed class AccountState(AccountApi api, ChatStore store)
 {
@@ -71,7 +71,7 @@ public sealed class AccountState(AccountApi api, ChatStore store)
     public void Set(AccountInfo? me)
     {
         Enabled |= me is not null;
-        if (Enabled) ForgetAdminKey();
+        if (Enabled) ForgetKeys();
         // Nobody signed in says nothing of whether there are accounts, so what wasn't known stays so.
         Keep(++_begun, me, isKnown: Loaded || Enabled);
     }
@@ -88,7 +88,7 @@ public sealed class AccountState(AccountApi api, ChatStore store)
         try
         {
             bool enabled = isWhole ? await api.EnabledAsync() : Enabled;
-            if (enabled) ForgetAdminKey();
+            if (enabled) ForgetKeys();
             var me = enabled ? await api.MeAsync() : null;
             // An older answer is let go, and one that there are still no accounts changes nothing.
             if (number < _kept || (!enabled && this is { Loaded: true, Enabled: false })) return Loaded;
@@ -106,12 +106,13 @@ public sealed class AccountState(AccountApi api, ChatStore store)
     }
 
     /// <summary>
-    /// There are accounts, and a sign-in opens the admin with them, so a key kept from before has no more use here.
+    /// There are accounts, and a sign-in opens the chat and the admin with them, so the keys kept from before have no
+    /// more use here.
     /// </summary>
-    private void ForgetAdminKey()
+    private void ForgetKeys()
     {
-        // This page lets go of it at once, and nothing here waits for the browser to take it out of its storage.
-        _ = store.ForgetAdminKeyAsync();
+        // This page lets go of them at once, and nothing here waits for the browser to take them out of its storage.
+        _ = store.ForgetKeysAsync();
     }
 
     /// <summary>Keeps this person, as what was read or set under this number, and tells everybody.</summary>

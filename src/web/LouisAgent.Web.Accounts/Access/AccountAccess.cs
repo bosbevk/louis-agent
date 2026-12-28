@@ -87,8 +87,8 @@ public sealed class AccountAccess : IAccountAccess
     /// <inheritdoc />
     public async Task<string?> TakeArrivalNoticeAsync()
     {
-        // A landing page asks nothing else of the accounts, and an admin key kept from before goes once they are read.
-        if (await _store.KeepsAdminKeyAsync()) await ReadAdminDoorAsync();
+        // A landing page asks nothing else of the accounts, and a key kept from before goes once they are read.
+        if (await _store.KeepsKeyAsync()) await ReadAdminDoorAsync();
         if (await _note.TakeAsync() is not { } change) return null;
 
         await _tenants.ReadAsync();

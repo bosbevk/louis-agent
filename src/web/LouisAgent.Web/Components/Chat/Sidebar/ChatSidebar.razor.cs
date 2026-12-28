@@ -1,3 +1,4 @@
+using LouisAgent.Web.Access;
 using LouisAgent.Web.Components.Chat.Header.Menu;
 using LouisAgent.Web.Components.Chat.Shell;
 using LouisAgent.Web.Text;
@@ -19,6 +20,10 @@ public partial class ChatSidebar : IAsyncDisposable
     private JsModule? _shell;
 
     private IAccountMenu _menu = NoAccounts.Instance;
+    private IAccountAccess _access = NoAccountAccess.Instance;
+
+    /// <summary>Whether the API takes a key here: only where it is known that there are no accounts.</summary>
+    private bool TakesAKey => _access.AdminDoor == AdminDoor.Key;
 
     [Inject] private IJSRuntime JS { get; set; } = null!;
     [Inject] private IServiceProvider Services { get; set; } = null!;
@@ -100,8 +105,11 @@ public partial class ChatSidebar : IAsyncDisposable
     protected override async Task OnInitializedAsync()
     {
         _menu = Services.GetService<IAccountMenu>() ?? NoAccounts.Instance;
+        _access = Services.GetService<IAccountAccess>() ?? NoAccountAccess.Instance;
         _menu.Changed += Redraw;
+        _access.AdminDoorChanged += Redraw;
         await _menu.LoadAsync();
+        await _access.ReadAdminDoorAsync();
     }
 
     private void Redraw() => InvokeAsync(StateHasChanged);
@@ -113,6 +121,7 @@ public partial class ChatSidebar : IAsyncDisposable
     public ValueTask DisposeAsync()
     {
         _menu.Changed -= Redraw;
+        _access.AdminDoorChanged -= Redraw;
         return _shell?.DisposeAsync() ?? ValueTask.CompletedTask;
     }
 }

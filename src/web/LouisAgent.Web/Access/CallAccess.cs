@@ -5,7 +5,7 @@ namespace LouisAgent.Web.Access;
 
 /// <summary>
 /// What accounts have to do with a call to the API: which key goes along, and what a refusal says of the person. Where
-/// there are accounts a sign-in opens the admin and no key does, so none is sent there.
+/// there are accounts a sign-in opens what is the person's and no key does, so none is sent.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0147-one-account-many-tenants-the-host-names-the-product.md">ADR 0147: one account, many tenants</seealso>
 internal sealed class CallAccess(ChatSettings settings, IAccountAccess access)
@@ -14,16 +14,13 @@ internal sealed class CallAccess(ChatSettings settings, IAccountAccess access)
     public bool IsChoiceGone => access.IsChoiceGone;
 
     /// <summary>
-    /// The key a call to this address carries; none on an admin route where a sign-in opens it. A browser that still
-    /// keeps an admin key finds out about the accounts with whichever call comes first, since it has to go with them.
+    /// The key a call to this address carries; none where there are accounts, or while that isn't known. A browser that
+    /// still keeps a key finds out with whichever call comes first, and one that keeps none is never asked about.
     /// </summary>
     public async Task<string?> FindKeyAsync(Uri? address)
     {
-        bool isAdmins = ChatSettings.IsAdmins(address);
-        if (!isAdmins && string.IsNullOrWhiteSpace(settings.AdminKey)) return settings.KeyFor(address);
-
-        bool isOpenedByAKey = await access.ReadAdminDoorAsync() is AdminDoor.Key;
-        return isAdmins && !isOpenedByAKey ? null : settings.KeyFor(address);
+        if (!settings.HasKey) return null;
+        return await access.ReadAdminDoorAsync() is AdminDoor.Key ? settings.KeyFor(address) : null;
     }
 
     /// <summary>

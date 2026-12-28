@@ -12,10 +12,13 @@ public sealed class ChatSettings
     /// <summary>The admin portal's key, kept apart so saving it never replaces the chat's.</summary>
     public string? AdminKey { get; set; }
 
+    /// <summary>Whether there is any key to send.</summary>
+    internal bool HasKey => !string.IsNullOrWhiteSpace(AdminKey) || !string.IsNullOrWhiteSpace(ApiKey);
+
     /// <summary>
-    /// Whether the admin's key was taken out of this browser on this page, so no later read brings it back.
+    /// Whether the keys were taken out of this browser on this page, so no later read brings them back.
     /// </summary>
-    internal bool IsAdminKeyForgotten { get; set; }
+    internal bool AreKeysForgotten { get; set; }
 
     /// <summary>
     /// Whether a message that answers a card or a form the turn before drew is a bubble too. Off by default,

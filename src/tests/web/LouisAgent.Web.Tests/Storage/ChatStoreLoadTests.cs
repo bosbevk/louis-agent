@@ -21,13 +21,18 @@ public class ChatStoreLoadTests
         /// <summary>How many times the admin key was read.</summary>
         public int AdminKeyReads { get; private set; }
 
-        /// <summary>Waits to be let, then answers the admin key with the key and anything else with nothing.</summary>
+        /// <summary>Waits to be let, then answers either key with that key and anything else with nothing.</summary>
         public async ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
         {
-            bool adminKey = identifier == "localStorage.getItem" && args is [ChatStore.AdminKeyKey];
-            if (adminKey) AdminKeyReads++;
+            object? kept = (identifier, args) switch
+            {
+                ("localStorage.getItem", [ChatStore.AdminKeyKey]) => AdminKey,
+                ("localStorage.getItem", [ChatStore.ApiKeyKey]) => "a-chat-key",
+                _ => null
+            };
+            if (kept is AdminKey) AdminKeyReads++;
             await answering;
-            return adminKey ? (TValue)(object)AdminKey : default!;
+            return (TValue)kept!;
         }
 
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken,
@@ -66,8 +71,8 @@ public class ChatStoreLoadTests
     }
 
     /// <summary>
-    /// An admin key taken away while the browser is being read doesn't come back with that read, nor with another
-    /// store's on the page. One typed after that is kept as ever.
+    /// Keys taken away while the browser is being read, the admin's and the chat's, don't come back with that read, nor
+    /// with another store's on the page. One typed after that is kept as ever.
     /// </summary>
     [Test]
     public async Task AKeyTakenAwayDuringARead_StaysAway_UntilOneIsTyped()
@@ -79,17 +84,17 @@ public class ChatStoreLoadTests
         var widgets = new ChatStore(browser, settings, "widget.chats");
 
         var reading = store.LoadAsync();
-        var forgetting = store.ForgetAdminKeyAsync();
+        var forgetting = store.ForgetKeysAsync();
         answer.SetResult();
         await Task.WhenAll(reading, forgetting);
-        string? afterTheRead = settings.AdminKey;
+        var afterTheRead = (settings.AdminKey, settings.ApiKey);
         await widgets.LoadAsync();
-        string? afterTheWidgets = settings.AdminKey;
+        var afterTheWidgets = (settings.AdminKey, settings.ApiKey);
         await store.SaveAdminKeyAsync(AdminKey);
         await store.LoadAsync();
 
-        Assert.That((afterTheRead, afterTheWidgets, settings.AdminKey),
-            Is.EqualTo(((string?)null, (string?)null, AdminKey)));
+        (string?, string?) none = (null, null);
+        Assert.That((afterTheRead, afterTheWidgets, settings.AdminKey), Is.EqualTo((none, none, AdminKey)));
     }
 
     /// <summary>A load asked for after the keys were read reads them again, as a reset of the browser does.</summary>

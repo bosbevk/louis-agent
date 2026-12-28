@@ -8,8 +8,8 @@ using LouisAgent.Web.Storage;
 namespace LouisAgent.Web.Tests.Access;
 
 /// <summary>
-/// Which key a call carries, by what stands between the person and the admin: a key opens the admin only where there
-/// are no accounts, and where there are, no admin call carries one, also one this browser kept from before.
+/// Which key a call carries, by what stands between the person and the admin: a key is for a host without accounts, and
+/// with them no call carries one, the admin's nor the chat's, also one this browser kept from before.
 /// </summary>
 public class AdminCallsTests
 {
@@ -48,7 +48,7 @@ public class AdminCallsTests
         await api.GetTextAsync("v1/admin/overview");
         await api.GetTextAsync("v1/model");
 
-        Assert.That(keys, Is.EqualTo(new[] { carried, "chat-key" }));
+        Assert.That(keys, Is.EqualTo(new[] { carried, door == AdminDoor.Key ? "chat-key" : null }));
     }
 
     /// <summary>

@@ -8,7 +8,7 @@ namespace LouisAgent.Web.Accounts.Layout;
 
 /// <summary>
 /// The layout a framework's account page names, which hands over to the one the site set. It also has the accounts
-/// read where an admin key is still kept, so the key goes whichever of these pages opens first.
+/// read where a key is still kept, the admin's or the chat's, so the keys go whichever of these pages opens first.
 /// </summary>
 /// <remarks>
 /// Bridge (Gang of Four), as <see cref="AdminFrame"/>: a page's layout is fixed when it's compiled, and a page in the
@@ -29,6 +29,6 @@ public partial class AccountFrame
     /// <summary>Not every page here asks about accounts; the page is drawn while this one question is out.</summary>
     protected override async Task OnInitializedAsync()
     {
-        if (await Store.KeepsAdminKeyAsync()) await Access.ReadAdminDoorAsync();
+        if (await Store.KeepsKeyAsync()) await Access.ReadAdminDoorAsync();
     }
 }

@@ -83,8 +83,11 @@
                 <LocationPicker Location="@Location" Locating="Locating" OnSave="OnSaveLocation" OnLocate="OnLocate"/>
             }
             <MotionToggle Motion="Motion" ReducedMotion="ReducedMotion" OnChange="OnSaveMotion"/>
-            <TextField Label="@Text.ApiKey" Kind="TextKind.Password" Value="@ApiKeyDraft" OnLeft="OnSaveApiKey"
-                       Placeholder="@Text.ApiKeyHint"/>
+            @if (TakesAKey)
+            {
+                <TextField Label="@Text.ApiKey" Kind="TextKind.Password" Value="@ApiKeyDraft" OnLeft="OnSaveApiKey"
+                           Placeholder="@Text.ApiKeyHint"/>
+            }
         </Disclosure>
     </Footer>
 </Sidebar>
