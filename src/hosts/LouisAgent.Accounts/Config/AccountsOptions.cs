@@ -103,6 +103,19 @@ public sealed class AccountsOptions
     /// <summary>The same time as the operator's check uses it, always there.</summary>
     internal TimeSpan LongestSecondStep { get; private set; } = SecondStepAge.Default;
 
+    /// <summary>
+    /// How long after signing in with a recovery code an operator may set up a new second step: 1 hour, and from 5
+    /// minutes to 24 hours. Empty is the default. After it that sign-in changes none any more.
+    /// </summary>
+    public TimeSpan? RecoveryMaxAge
+    {
+        get => LongestRecovery;
+        set => LongestRecovery = value ?? SecondStepAge.RecoveryDefault;
+    }
+
+    /// <summary>The same time as the way back's check uses it, always there.</summary>
+    internal TimeSpan LongestRecovery { get; private set; } = SecondStepAge.RecoveryDefault;
+
     /// <summary>Google's keys.</summary>
     public ProviderKeys Google { get; set; } = new();
 
@@ -125,7 +138,8 @@ public sealed class AccountsOptions
         // Asked before the binder, whose own refusal names no range.
         string? refused = SignInKeysCheckTime.RefusalOf(section[nameof(SignInKeysCheckTimeout)]) ??
                           PasskeyLimit.RefusalOf(section[nameof(MaxPasskeys)]) ??
-                          SecondStepAge.RefusalOf(section[nameof(SecondStepMaxAge)]);
+                          SecondStepAge.RefusalOf(section[nameof(SecondStepMaxAge)]) ??
+                          SecondStepAge.RecoveryRefusalOf(section[nameof(RecoveryMaxAge)]);
         if (refused is not null) throw new InvalidOperationException(refused);
 
         var options = new AccountsOptions();

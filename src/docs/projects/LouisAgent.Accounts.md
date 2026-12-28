@@ -401,7 +401,8 @@ gives ten new recovery codes, and nothing of the old set signs in. The host hold
 `AccountUserStore` takes both off the account in the save that turns the code off, so there is never one without the
 other. Turning it on or off also ends the person's other sign-ins. The operator's doors close to those at once, and the
 sign-ins themselves end when Identity next looks at the account, at most half an hour later. Identity's route doesn't
-write this browser's sign-in anew, so the person signs in again here too by then.
+write this browser's sign-in anew, so the person signs in again here too by then. An operator's account is the
+exception, and it has rules of its own for all of this ([who may change it](#who-may-change-an-operators-second-step)).
 
 After that, the password alone answers 401 `RequiresTwoFactor`, and `login` takes `twoFactorCode` or
 `twoFactorRecoveryCode` beside it. A recovery code works once. The key goes to the person as text and as an
@@ -422,7 +423,8 @@ One request at a time works on an account's second step, across every instance o
 database (`Store/AccountQueue`): a request locks the account's row, reads it as it is now, does its work, and lets go.
 
 `login` with `useCookies=true` remembers the browser once a code from the app has signed in there, and then neither the
-password nor a provider is asked for a code in that browser again. Our code route doesn't remember the browser.
+password nor a provider is asked for a code in that browser again. Our code route doesn't remember the browser. For an
+operator no browser is remembered, at any address.
 
 *Decided in:* F61.5.
 
@@ -497,7 +499,8 @@ operator's too, and so is every route that doesn't say who may call it
 Three things have to hold, and `Operators/OperatorAccess` asks for all of them anew on every request.
 
 1. **The address is an operator's.** The product it names has `Audience` `operator`. At a customers' address the operator
-   is a person like any other.
+   uses the product as any other person does, though how they sign in and change their second step stays the stricter
+   way everywhere.
 2. **The settings name the person.** `Accounts:Operators` lists the ids of their accounts. Nothing in the database makes
    an operator: a membership of the operator's tenant doesn't, and neither does being its owner.
 3. **They did a second step, not too long ago.** That is the code from their app after a password or a provider, or a
@@ -514,15 +517,67 @@ guidance has the same two numbers, a day at most where two steps are asked for a
 After that the person signs in again.
 
 The step is also held against the account as it is now. Once the code is turned off, the password is changed, or that
-very passkey is taken off the account, the doors are closed at the next request. And at an operator's product no browser
-is remembered, so a sign-in there always asks for the code. At a customers' product the choice to be remembered stays.
+very passkey is taken off the account, the doors are closed at the next request.
+
+**No browser is remembered for an operator**, whatever the address, so each of their sign-ins with a password or a
+provider asks for the code, where the account has one. That holds from the start on that names them, also in a browser
+that was remembered before. At an operator's product it holds for everybody. Anybody else is still remembered at a
+customers' product.
 
 A passkey counts because Identity asks each one to have checked the person, by a finger, a face or a PIN, and refuses
 one that didn't. That is its own default (`IdentityPasskeyOptions.UserVerificationRequirement`). A host that changes it
 can still let people sign in with a passkey, but there no passkey counts as a second step.
 
-**Becoming the operator takes two starts on a new database.** Register at the host and confirm the email, put the
-account's id in `Accounts:Operators`, and start again. The start then makes the person an owner in the tenant of every
+#### Who may change an operator's second step
+
+The second step is what the admin routes rest on, so changing it asks for as much as using it. On the account of
+somebody `Accounts:Operators` names, only a sign-in that did a second step may change one: with the app's code, or with
+a passkey, not longer ago than `Accounts:SecondStepMaxAge`. It is the same at every address. That covers the code
+(reading its key, turning it on or off, new recovery codes) and the passkeys (adding one, removing one). The list of
+passkeys can still be read, and everybody else changes their own second step as ever.
+
+`Endpoints/SecondStepGuard` holds this. It is a filter on the whole `/account` group, and acts on the routes that carry
+the mark `SecondStepChange`, Identity's `manage/2fa` among them. This is step-up authentication: a sign-in is enough
+for most things, and one thing asks for a stronger, recent one. NIST asks the same of adding a way to sign in, that the
+person first signs in as strongly as the account can. The refusal is a 400 whose words say what to do, and the profile
+page shows them as they are.
+
+When a change succeeds, the sign-in that made it goes on, also where the change ends the account's others, as turning
+the code on or off does. So an operator can turn the code off and set up a new app without signing in between.
+
+**The first second step comes before the settings.** Somebody the settings name can't set up their first one, since no
+sign-in of theirs could have done it. So a new operator sets it up while their account is still like any other:
+
+1. Register at the host, confirm the email, and set up the app's code or a passkey on the profile.
+2. Put the account's id in `Accounts:Operators`, and start again.
+3. Sign in at the operator's address with that second step.
+
+Named too early, the way out is the same path. Take the id out, start, set up the second step, put the id back, and
+start once more. It always takes somebody who can change the host's settings. The start helps: one warning says how many
+of the people the settings name have no second step, and what to do. It gives no name and no id, and stops nothing. A
+passkey counts there only on a host where it counts as a second step.
+
+**An operator who lost their second step** signs in with another passkey, which is a second step like any, or with a
+recovery code. A recovery code opens no admin route. What it does give is time to set up a new second step: turn the
+code off, set the app up again, or add a passkey. `Accounts:RecoveryMaxAge` says how long: an hour, and anything from
+five minutes to a day. It works in that same browser with no other sign-in between, and once the new step is there it is
+over. Then sign out and sign in with the new code. When the recovery code was used is a note of its own in the sealed
+cookie (`SignInNotes.Recovery`), beside the one of the second step and never read as one.
+
+If the way back stops halfway, with the code off and no new step yet, the path through the settings above finishes it. It
+is also the one for somebody who only had a passkey and lost it: they have no recovery codes, since those come with the
+app's code. Where the code is still on, and neither the app nor a recovery code is left, nobody can sign in to that
+account with its password. Then they register another account, set up its second step, put its id in the old one's place,
+and start again.
+
+**The log tells of it.** Each of these leaves a warning with the account's id and what was done: a recovery code used,
+the code turned on or off, new recovery codes, a passkey added or removed (`Operators/SecondStepNotice`). No code, no key
+and no address is in it. It is written only for an account the settings name.
+
+#### Becoming the operator
+
+**It takes two starts on a new database.** The account and its second step come first, as above, and then the start that
+finds its id in `Accounts:Operators`. That start makes the person an owner in the tenant of every
 operator's product (`Operators/OperatorMemberships`), if they aren't in it yet, and changes no row that is there. Two
 hosts that start together make each row once, in the way the products' tenants are made (part 4). An entry no account
 has makes nothing and stops nothing: the log warns, and names the entry by its place, such as `Accounts:Operators:2`,
@@ -537,14 +592,9 @@ database that fails while somebody asks fails that request alone, lets nobody in
 `Endpoints/AccountInfoReader` makes both answers. For everybody else, and for the operator at a customers' address, the
 field isn't there at all.
 
-**An operator who lost their second step** still has their recovery codes, or another passkey. Another passkey opens
-the doors by itself. A recovery code signs them in but opens nothing yet, so from the profile they turn the code off, set
-the app up again, sign out, and sign in with the new code. With neither left, they register another account, put its id
-in `Accounts:Operators` in the old one's place, and start the host again. That takes a hand on the host's settings,
-which is what makes somebody the operator in the first place.
-
 *Decided in:* [ADR 0147](../adr/0147-one-account-many-tenants-the-host-names-the-product.md).
-*Read on:* [NIST on when to sign in again](https://pages.nist.gov/800-63-4/sp800-63b.html), and
+*Read on:* [NIST on when to sign in again, and on adding a way to sign in](https://pages.nist.gov/800-63-4/sp800-63b.html),
+and
 [what a passkey says about the person](https://www.w3.org/TR/webauthn-3/#user-verification).
 
 ## Structure
@@ -557,14 +607,14 @@ src/hosts/LouisAgent.Accounts/
 │                        # SignInKeysCheckTime (how long each of its checks may take, and the range);
 │                        # Folders/ (FolderOnTheWay: each folder a path is looked up in, through every link)
 ├── Endpoints/           # AccountHandlers (named static methods), AccountInfoReader (who is signed in, as the browser is told), AccountRoutes (the map), AccountProblems (a refusal in Identity's shape),
-│                        # AccountRequestGuard (what a request must carry, asked before its route); Addresses/ (AddressLimit: what an email address can be),
+│                        # AccountRequestGuard (what a request must carry, asked before its route), SecondStepGuard (who may change an operator's second step); Addresses/ (AddressLimit: what an email address can be),
 │                        # Confirmation/ (the link's landing), External/ (ExternalLoginHandlers: the challenge, the callback, the second step's code, unlink, a first password; SignInPage; LocalPath),
 │                        # Passkeys/ (the options, add, list, remove, sign in), Tenants/ (TenantHandlers: a person's own tenants, and the choice)
 ├── External/            # IExternalProvider, ExternalProvider (the wire names), ProviderKeys, ExternalProviders, ProviderFailure (back without a sign-in), SaidEmail (the email a provider named, and its mark); Providers/ (Google, Microsoft, LinkedIn)
 ├── Mail/                # LogEmailSender behind Identity's IEmailSender
 ├── Messages/            # AccountErrorMessage, AccountLogMessage, AccountUserText (ADR 0009)
 ├── Migrations/          # what `dotnet ef migrations add` wrote, not sized by the file rule; OneAccountManyTenants also counts and moves people, by hand
-├── Operators/           # OperatorAccess (whether a person runs this host now), OperatorMemberships (their rows, made as the host starts), SecondStepMark (the step, in the sign-in's notes), SecondStepAge (how long it counts, and the setting's range)
+├── Operators/           # OperatorAccess (whether a person runs this host now, and may change their second step), OperatorMemberships (their rows, made as the host starts, and its warnings), SecondStepMark (the step, in the sign-in's notes), SecondStepAge (how long it counts, how long a recovery code's way back stays open, and the two settings' range), SecondStepChange (what was done to one, and a route's mark), SecondStepNotice (its line in the log)
 ├── Passkeys/            # PasskeyLimit (the most an account may have, and the setting's range)
 ├── Products/            # CurrentProduct (the product this request reached), CurrentProductMiddleware
 ├── Store/               # AccountsDbContext, AccountUserStore, AccountQueue (one request at a time for an account), AccountsMigrator, WireNameConverter, the design-time factory (names Identity's schema version 3); Faults/ (DatabaseFault: which errors are the database's), Locks/ (FirstKeyLock: one copy at a time makes the first sign-in key)
@@ -600,8 +650,9 @@ its own.
 | `Accounts:SignInKeysDirectory` | the program's `appsettings.Docker.json`, as `/sign-in-keys`; empty in its `appsettings.json` | The folder the keys behind every sign-in are kept in. Empty, only Development starts, with a warning; a folder the agent's runner can reach or put another in place of, one inside `Agent:WorkspaceRoot`, or one that can't be used, stops the start (part 3) |
 | `Accounts:SignInKeysCheckTimeout` | the program's `appsettings.json`, as `00:00:10` | How long the start waits for each check that the keys' folder, and the way to it, is the app's alone, from `00:00:01` to `00:01:00`. A later answer stops the start, as does a value outside the range; empty is ten seconds |
 | `Accounts:MaxPasskeys` | the program's `appsettings.json`, as `10` | The most passkeys an account may have, from 1 to 50. A value outside the range, or one that is no whole number, stops the start; empty is ten. Who has more already keeps them (part 8) |
-| `Accounts:Operators` | where the host runs, or the program's `appsettings.json`, which has `[]` | The ids of the accounts whose people run this host. Empty, nobody does, and the start says so. An id no account has makes nothing, with a warning (part 12) |
+| `Accounts:Operators` | where the host runs, or the program's `appsettings.json`, which has `[]` | The ids of the accounts whose people run this host. Empty, nobody does, and the start says so. An id no account has makes nothing, with a warning. Put an id here once its account has a second step (part 12) |
 | `Accounts:SecondStepMaxAge` | the program's `appsettings.json`, as `12:00:00` | How long a second step opens the operator's doors, from `00:05:00` to `1.00:00:00`, a day. A value outside the range, or one that is no time, stops the start; empty is twelve hours (part 12) |
+| `Accounts:RecoveryMaxAge` | the program's `appsettings.json`, as `01:00:00` | How long after signing in with a recovery code an operator may set up a new second step, from `00:05:00` to `1.00:00:00`, a day. A value outside the range, or one that is no time, stops the start; empty is an hour (part 12) |
 | `Products` | the program's `appsettings.json` | The products and their addresses; at least one when accounts are on |
 | `Products:{product}:OpenTenant` | the program's `appsettings.json` | The tenant whoever registers there joins, as a member; unset, they join none (the starter's is `site`). Never an operator's product's tenant |
 | `Products:{product}:Tenant` | the program's `appsettings.json` | The tenant an operator's product has of its own (the coding demo's is `operator`, and so is the starter's) |
@@ -664,8 +715,11 @@ demo and `StarterStackTests` for the starter.
 The operator is proved there too, in `Tenancy/Operators/`, on a third product that is theirs. `OperatorTests` asks an
 admin route as everybody who might: the operator at each address, a member who isn't named, nobody, and each key alone or
 beside a sign-in. `SecondStepTests` moves the clock and the account: a step that got old, one done in another browser, a
-recovery code, the code turned off and set up anew, a new password, a passkey taken away. `OperatorStartTests` starts
-hosts on one database with odd ids, with somebody taken off the list, and three at once.
+recovery code, the code turned off and set up anew, a new password, a passkey taken away. `ChangingTheSecondStepTests`
+asks for every change after every kind of sign-in: the password alone, a password just reset, a provider, the code, a
+passkey, a recovery code, and a step that got old. It walks the way back to its end, and reads what the log said.
+`OperatorStartTests` starts hosts on one database with odd ids, with somebody taken off the list, and three at once, and
+follows a first operator from registering to the admin routes, named in time and named too early.
 
 `Tenancy/Routes/RunningRoutesTests` walks every route of that host, these accounts' among them: each has its mark, nobody
 is told to sign in, and a customer, the operator at the customers' address and somebody else in the operator's tenant

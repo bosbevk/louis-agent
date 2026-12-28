@@ -23,14 +23,13 @@ public class SecondStepTests
     private TenancyHost _host = null!;
     private int _people;
 
-    /// <summary>Starts the host with as many operators as there are tests, so none changes another's account.</summary>
+    /// <summary>Starts the host with no operator yet: each test names its own, and changes nobody else's.</summary>
     [OneTimeSetUp]
     public async Task Start()
     {
         Needed();
         await DropAsync(Database);
-        string[] operators = [.. Enumerable.Range(1, 30).Select(number => $"operator-{number}")];
-        _host = await StartAsync(Database, operators: operators, between: _fault);
+        _host = await StartAsync(Database, operators: [], between: _fault);
     }
 
     /// <summary>Stops the host and drops the database.</summary>
@@ -55,7 +54,6 @@ public class SecondStepTests
         string recovered = await browser.AskAdminAsync();
         string? said = OperatorIn(await browser.ReadMeAsync());
         await browser.ChangeCodeAsync(new TwoFactorBody(ResetSharedKey: true));
-        await browser.SignInAsync(person);
         var anew = await browser.TurnCodeOnAsync();
         await browser.SignInAsync(person, Totp.Now(anew.SharedKey));
 
@@ -76,6 +74,7 @@ public class SecondStepTests
         using var there = _host.OpenBrowser(WorkshopAddress);
         await there.SignInAsync(person);
         string handle = await there.AddPasskeyAsync(authenticator, WorkshopAddress);
+        _host.NameOperators(person);
         await there.SignInWithPasskeyAsync(authenticator, handle, WorkshopAddress);
 
         using var here = _host.OpenBrowser(WorkshopAddress);
@@ -86,13 +85,16 @@ public class SecondStepTests
     }
 
     /// <summary>
-    /// At the operator's address every sign-in asks for the code, so whoever signs in again there is never left
-    /// without a second step. At a customers' address a browser is still remembered.
+    /// At the operator's address every sign-in asks for the code, whoever it is. At a customers' address a browser is
+    /// still remembered, for everybody the settings don't name.
     /// </summary>
     [Test]
     public async Task AtTheOperatorsAddress_NoBrowserIsRemembered()
     {
-        var (person, codes) = await AddOperatorAsync();
+        string person = await AddPersonAsync();
+        using var setUp = _host.OpenBrowser();
+        await setUp.SignInAsync(person);
+        var codes = await setUp.TurnCodeOnAsync();
         using var workshop = _host.OpenBrowser(WorkshopAddress);
         await workshop.SignInAsync(person, Totp.Now(codes.SharedKey));
         using var site = _host.OpenBrowser();
@@ -239,11 +241,13 @@ public class SecondStepTests
         using var lost = _host.OpenBrowser(WorkshopAddress);
         await lost.SignInAsync(person);
         string handle = await lost.AddPasskeyAsync(authenticator, WorkshopAddress);
+        string key = (await lost.TurnCodeOnAsync()).SharedKey;
+        _host.NameOperators(person);
         await lost.SignInWithPasskeyAsync(authenticator, handle, WorkshopAddress);
         string before = await lost.AskAdminAsync();
 
         using var here = _host.OpenBrowser(WorkshopAddress);
-        await here.SignInAsync(person);
+        await here.SignInAsync(person, Totp.Now(key));
         using var removed = await here.SendAsync(HttpMethod.Delete, $"/account/passkeys/{authenticator.CredentialId}");
 
         Assert.That(removed.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
@@ -262,6 +266,7 @@ public class SecondStepTests
         using var browser = _host.OpenBrowser(WorkshopAddress);
         await browser.SignInAsync(person);
         string handle = await browser.AddPasskeyAsync(authenticator, WorkshopAddress);
+        _host.NameOperators(person);
         var identity = _host.Services.GetRequiredService<IOptions<IdentityPasskeyOptions>>().Value;
         string? asked = identity.UserVerificationRequirement;
 
@@ -304,20 +309,22 @@ public class SecondStepTests
     public async Task AProvidersSignIn_CountsOnlyWithTheCode()
     {
         string person = await AddPersonAsync();
-        using var browser = _host.OpenBrowser(WorkshopAddress);
-        await browser.SignInAsync(person);
-        var google = new ScriptedAnswer("google", $"key-of-{person}", EmailOf(person), Xsrf: person);
-        await ComeBackAsync(browser, google, "&link=true");
-        await ComeBackAsync(browser, google with { Xsrf = null });
-        string alone = await browser.AskAdminAsync();
+        using var one = _host.OpenBrowser(WorkshopAddress);
+        await one.SignInAsync(person);
+        var google = await LinkGoogleAsync(one, person);
+        _host.NameOperators(person);
+        await one.ComeBackAsync(google);
 
-        var codes = await browser.TurnCodeOnAsync();
-        await ComeBackAsync(browser, google with { Xsrf = null });
-        using var entered = await browser.SendAsync(HttpMethod.Post, "/account/external/code",
+        var (other, codes) = await AddOperatorAsync();
+        using var two = _host.OpenBrowser(WorkshopAddress);
+        await two.SignInAsync(other, Totp.Now(codes.SharedKey));
+        google = await LinkGoogleAsync(two, other);
+        await two.ComeBackAsync(google);
+        using var entered = await two.SendAsync(HttpMethod.Post, "/account/external/code",
             new ExternalCodeBody(TwoFactorCode: Totp.Now(codes.SharedKey)));
 
         Assert.That(entered.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-        Assert.That((alone, await browser.AskAdminAsync()), Is.EqualTo((NotThere, LetIn)));
+        Assert.That((await one.AskAdminAsync(), await two.AskAdminAsync()), Is.EqualTo((NotThere, LetIn)));
     }
 
     /// <summary>A sign-in made at a customers' address, second step and all, is none at the operator's.</summary>
@@ -359,7 +366,10 @@ public class SecondStepTests
         Assert.That(await browser.AskAdminAsync(), Is.EqualTo(LetIn));
     }
 
-    /// <summary>Adds one more person the settings name, with a password alone.</summary>
+    /// <summary>
+    /// Adds one more person to the operator's tenant, with a password alone. The settings name them once their test has
+    /// set up what it needs, since from then on a password alone changes no second step.
+    /// </summary>
     private async Task<string> AddPersonAsync()
     {
         string person = $"operator-{++_people}";
@@ -373,14 +383,16 @@ public class SecondStepTests
         string person = await AddPersonAsync();
         using var browser = _host.OpenBrowser();
         await browser.SignInAsync(person);
-        return (person, await browser.TurnCodeOnAsync());
+        var codes = await browser.TurnCodeOnAsync();
+        _host.NameOperators(person);
+        return (person, codes);
     }
 
-    /// <summary>The provider says this in the person's browser, and the accounts take it from there.</summary>
-    private static async Task ComeBackAsync(TenancyBrowser browser, ScriptedAnswer answer, string asked = "")
+    /// <summary>What Google says of a person who linked it to their account from this browser.</summary>
+    private static async Task<ScriptedAnswer> LinkGoogleAsync(TenancyBrowser browser, string person)
     {
-        using var said = await browser.SendAsync(HttpMethod.Get, "/test/external" + answer.ToQuery());
-        said.EnsureSuccessStatusCode();
-        using var back = await browser.SendAsync(HttpMethod.Get, $"/account/external/callback?returnUrl=%2F{asked}");
+        var google = new ScriptedAnswer("google", $"key-of-{person}", EmailOf(person));
+        await browser.ComeBackAsync(google with { Xsrf = person }, "&link=true");
+        return google;
     }
 }

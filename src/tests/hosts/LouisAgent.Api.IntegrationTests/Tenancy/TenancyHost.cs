@@ -177,6 +177,15 @@ internal sealed class TenancyHost : IAsyncDisposable
         return Task.CompletedTask;
     });
 
+    /// <summary>
+    /// Names these people as operators from now on, beside the ones there are, as the settings do from a start on.
+    /// </summary>
+    public void NameOperators(params string[] people)
+    {
+        var accounts = Services.GetRequiredService<AccountsOptions>();
+        accounts.Operators = [.. accounts.Operators, .. people];
+    }
+
     /// <summary>Changes the accounts' rows behind the host's back, as an operator's change would, and saves.</summary>
     public async Task ChangeAsync(Func<AccountsDbContext, Task> change)
     {

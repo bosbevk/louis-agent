@@ -121,6 +121,12 @@ public enum AccountErrorMessage
     SecondStepMaxAgeOutOfRange,
 
     [Description("""
+                 Accounts:RecoveryMaxAge is '{Given}', and must be a time from {Shortest} to {Longest}: how long after signing in with a recovery code an operator may set up a new second step.
+                 """)]
+    [Holes(typeof(SecondStepMaxAgeHoles))]
+    RecoveryMaxAgeOutOfRange,
+
+    [Description("""
                  Accounts and the visitors' door can't be on together: leave Api:Door:Identities empty, or Accounts:SqlUrl.
                  """)]
     AccountsWithTheDoor,

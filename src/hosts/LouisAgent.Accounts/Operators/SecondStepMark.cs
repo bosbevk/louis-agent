@@ -1,5 +1,6 @@
 using System.Text.Json;
 using LouisAgent.Accounts.Contracts;
+using Microsoft.AspNetCore.Identity;
 
 namespace LouisAgent.Accounts.Operators;
 
@@ -12,6 +13,17 @@ namespace LouisAgent.Accounts.Operators;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0147-one-account-many-tenants-the-host-names-the-product.md">ADR 0147: one account, many tenants</seealso>
 internal sealed record SecondStepMark(DateTimeOffset At, byte[]? Passkey)
 {
+    /// <summary>What Identity's options say when a passkey that didn't check the person is none.</summary>
+    /// <seealso href="https://www.w3.org/TR/webauthn-3/#enumdef-userverificationrequirement">W3C: user verification</seealso>
+    private const string PersonMustBeChecked = "required";
+
+    /// <summary>
+    /// Whether a passkey is a second step on this host. Identity fails one that didn't check the person only where its
+    /// options require that, as they do unless a host changes them, and doesn't say otherwise whether it did.
+    /// </summary>
+    public static bool CountsPasskeys(IdentityPasskeyOptions options) =>
+        options.UserVerificationRequirement == PersonMustBeChecked;
+
     /// <summary>How far one copy of the program's clock may run ahead of another's.</summary>
     private static readonly TimeSpan ClocksApart = TimeSpan.FromMinutes(5);
 

@@ -1,6 +1,7 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tenancy;
 using LouisAgent.Api.Contracts;
+using LouisAgent.Api.Endpoints.Admin;
 using LouisAgent.Api.Endpoints.Routing.Doors;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Routes;
@@ -28,9 +29,14 @@ internal static class AgentKeyGate
         var products = app.Services.GetService<ProductHosts>();
         var doors = RouteDoors.Of(app.Services);
         if (doors is not null) UnmarkedRoutes.LogOnceStarted(app);
-        app.Use((context, next) => IsAtNoProduct(context, apiKey, products)
-            ? AnswerNothingAsync(context)
-            : GuardAsync(context, next, apiKey, door, doors));
+        app.Use((context, next) =>
+        {
+            // Without accounts nothing else would ask who calls an admin route that stands behind no door.
+            bool isNobodys = doors is null && AdminDoor.IsMissing(context.GetEndpoint());
+            return isNobodys || IsAtNoProduct(context, apiKey, products)
+                ? AnswerNothingAsync(context)
+                : GuardAsync(context, next, apiKey, door, doors);
+        });
         return app;
     }
 
@@ -121,6 +127,12 @@ internal static class AgentKeyGate
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
             await context.Response.WriteAsJsonAsync(ApiErrors.Body(ApiErrorKind.Permission,
                 MessageText.Format(ApiUserText.OnlyThisMachine)));
+            return;
+        }
+
+        if (AdminDoor.IsMissing(context.GetEndpoint()))
+        {
+            await AnswerNothingAsync(context);
             return;
         }
 

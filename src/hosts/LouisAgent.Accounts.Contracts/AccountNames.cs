@@ -28,6 +28,11 @@ public static class SignInNotes
     /// asks them if it still counts.
     /// </summary>
     public const string SecondStep = "louis-agent.second-step";
+
+    /// <summary>
+    /// When an operator signed in with a recovery code: for setting up a new second step, and for nothing else.
+    /// </summary>
+    public const string Recovery = "louis-agent.recovery";
 }
 
 /// <summary>

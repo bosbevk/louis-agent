@@ -19,6 +19,7 @@ using LouisAgent.Accounts.Users;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 
 namespace LouisAgent.Accounts;
 
@@ -128,7 +129,8 @@ public static class AccountsStartup
 
         // Asked here too, for a host put together by hand, which runs none of the settings' checks.
         string? outOfRange = PasskeyLimit.RefusalOf(options.PasskeysAllowed) ??
-                             SecondStepAge.RefusalOf(options.LongestSecondStep);
+                             SecondStepAge.RefusalOf(options.LongestSecondStep) ??
+                             SecondStepAge.RecoveryRefusalOf(options.LongestRecovery);
         if (outOfRange is not null) throw new InvalidOperationException(outOfRange);
 
         // Asked before the database is touched: accounts belong to products, so a host that names none doesn't start.
@@ -163,6 +165,8 @@ public static class AccountsStartup
         var products = services.GetRequiredService<ProductHosts>();
         await ProductTenants.AddMissingAsync(db, products, now);
         await OperatorMemberships.AddMissingAsync(db, options, products, log);
+        var passkeys = services.GetRequiredService<IOptions<IdentityPasskeyOptions>>().Value;
+        await OperatorMemberships.LogWithoutSecondStepAsync(db, options, SecondStepMark.CountsPasskeys(passkeys), log);
         ProductTenants.LogWithoutProduct(await ProductTenants.FindWithoutProductAsync(db, now), log);
     }
 
@@ -203,7 +207,7 @@ public static class AccountsStartup
             throw new InvalidOperationException(MessageText.Format(AccountErrorMessage.UseBeforeMap));
 
         // The redirect is the outer of the two, so a browser's link the guard refuses lands on the page too.
-        var account = app.MapGroup(Prefix).WithConfirmationRedirect().WithRequestGuard();
+        var account = app.MapGroup(Prefix).WithConfirmationRedirect().WithRequestGuard().WithSecondStepGuard();
         account.MapIdentityRoutes();
         account.MapAccountRoutes();
         return app;

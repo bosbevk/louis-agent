@@ -1,5 +1,4 @@
 using LouisAgent.Abstractions.Messages;
-using LouisAgent.Abstractions.Tenancy.Operators;
 using LouisAgent.Api.Admin;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Endpoints.Routing;
@@ -20,11 +19,18 @@ namespace LouisAgent.Api.Endpoints.Admin;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0147-one-account-many-tenants-the-host-names-the-product.md">ADR 0147: one account, many tenants</seealso>
 internal sealed class AdminDoor(string? adminKey)
 {
+    /// <summary>
+    /// Whether a route carries the admin's mark and doesn't stand behind this door, which only the admin group puts
+    /// around one. The mark alone lets nobody in.
+    /// </summary>
+    public static bool IsMissing(Endpoint? route) =>
+        RouteAccessExtensions.AccessOf(route) == RouteAccess.AdminKey &&
+        route?.Metadata.GetMetadata<AdminDoor>() is null;
+
     /// <summary>Lets the call through to its route, or answers it with why not.</summary>
     public async Task GuardAsync(HttpContext context, RequestDelegate route)
     {
-        bool knowsTheOperator = context.RequestServices.GetService<IOperatorAccess>() is not null;
-        var refusal = knowsTheOperator
+        var refusal = RouteDoors.HasAccounts(context.RequestServices)
             ? await FindRefusalOfPersonAsync(context)
             : FindRefusalOfKey(context.Request);
         if (refusal is null) await route(context);
