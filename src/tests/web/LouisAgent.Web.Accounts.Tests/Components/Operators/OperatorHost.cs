@@ -20,8 +20,7 @@ internal sealed class OperatorHost : IDisposable
     private const string Key =
         """{"sharedKey":"ABCDEFGHIJKLMNOP","recoveryCodesLeft":9,"recoveryCodes":null,"isTwoFactorEnabled":true,"isMachineRemembered":false}""";
 
-    private const string NewKey =
-        """{"sharedKey":"QRSTUVWXYZ234567","recoveryCodesLeft":9,"recoveryCodes":null,"isTwoFactorEnabled":false,"isMachineRemembered":false}""";
+    private const string NewApp = """{"sharedKey":"QRSTUVWXYZ234567","proposal":"sealed"}""";
 
     private const string NewCodes =
         """{"sharedKey":"QRSTUVWXYZ234567","recoveryCodesLeft":10,"recoveryCodes":["aaaaa-bbbbb","ccccc-ddddd"],"isTwoFactorEnabled":true,"isMachineRemembered":false}""";
@@ -93,30 +92,22 @@ internal sealed class OperatorHost : IDisposable
             case "/account/login":
                 if (Login.Status == HttpStatusCode.OK) Me = After;
                 return AccountTestContext.Reply(Login.Status, Login.Json);
-            case "/account/manage/2fa": return TwoFactor(request);
-            case "/account/passkeys/options":
-                return MayChange
-                    ? AccountTestContext.Reply(HttpStatusCode.OK, "{}")
-                    : AccountTestContext.Reply(HttpStatusCode.BadRequest, Refused);
+            case "/account/manage/2fa": return ToWhoMayChange(Key);
+            case "/account/authenticator": return ToWhoMayChange(NewApp);
+            case "/account/authenticator/confirm" when MayChange && IsCodeWrong:
+                return AccountTestContext.Reply(HttpStatusCode.BadRequest,
+                    """{"errors":{"AuthenticatorCodeWrong":["Not the new app's code."]}}""");
+            case "/account/authenticator/confirm": return ToWhoMayChange(NewCodes);
+            case "/account/passkeys/options": return ToWhoMayChange("{}");
             case "/account/passkeys": return AccountTestContext.Reply(HttpStatusCode.OK, """{"passkeys":[]}""");
             default: return AccountTestContext.Reply(HttpStatusCode.NoContent);
         }
     }
 
-    private HttpResponseMessage TwoFactor(HttpRequestMessage request)
-    {
-        if (!MayChange) return AccountTestContext.Reply(HttpStatusCode.BadRequest, Refused);
-
-        string body = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult() ?? "";
-        if (body.Contains("\"enable\":true", StringComparison.Ordinal))
-            return IsCodeWrong
-                ? AccountTestContext.Reply(HttpStatusCode.BadRequest,
-                    """{"errors":{"InvalidTwoFactorCode":["Invalid authenticator code."]}}""")
-                : AccountTestContext.Reply(HttpStatusCode.OK, NewCodes);
-
-        return AccountTestContext.Reply(HttpStatusCode.OK,
-            body.Contains("\"resetSharedKey\":true", StringComparison.Ordinal) ? NewKey : Key);
-    }
+    /// <summary>This answer to a sign-in that may change the second step, and the refusal to another.</summary>
+    private HttpResponseMessage ToWhoMayChange(string answer) => MayChange
+        ? AccountTestContext.Reply(HttpStatusCode.OK, answer)
+        : AccountTestContext.Reply(HttpStatusCode.BadRequest, Refused);
 
     public void Dispose() => Context.Dispose();
 

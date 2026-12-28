@@ -1,4 +1,5 @@
 using LouisAgent.Accounts.Contracts;
+using LouisAgent.Accounts.Contracts.TwoFactor;
 using LouisAgent.Accounts.Endpoints.Addresses;
 using LouisAgent.Accounts.Messages;
 using LouisAgent.Accounts.Messages.Holes.Endpoints;
@@ -69,6 +70,8 @@ internal static class AccountRequestGuard
             ResetPasswordRequest { ResetCode: null } => nameof(ResetPasswordRequest.ResetCode),
             PasskeyBody { CredentialJson: null or "" } => nameof(PasskeyBody.CredentialJson),
             PasskeyLoginBody { CredentialJson: null or "" } => nameof(PasskeyLoginBody.CredentialJson),
+            ConfirmAuthenticatorBody { Proposal: null or "" } => nameof(ConfirmAuthenticatorBody.Proposal),
+            ConfirmAuthenticatorBody { Code: null or "" } => nameof(ConfirmAuthenticatorBody.Code),
             _ => null
         };
     }

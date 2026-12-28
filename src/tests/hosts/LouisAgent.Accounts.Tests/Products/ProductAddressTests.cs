@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Accounts.Tests.Products;
 
-/// <summary>Under <c>/account</c> an address on no product's list answers nothing, whoever calls.</summary>
+/// <summary>Under <c>/account</c> an address on no product's list opens nothing, whoever calls.</summary>
 public class ProductAddressTests
 {
     /// <summary>An address no product lists.</summary>
@@ -29,6 +29,25 @@ public class ProductAddressTests
         app.UseProductAddresses(ProductHosts.Of(products));
 
         Assert.That(await StatusAsync(app, host, path), Is.EqualTo(expected));
+    }
+
+    /// <summary>
+    /// The refusal says that there are accounts and no product here, for the web to go by, the same at every such
+    /// address and on every route, and it names neither the address nor the ones that are listed.
+    /// </summary>
+    [TestCase(Elsewhere, AccountPath)]
+    [TestCase("another.example:8080", "/account/providers")]
+    public async Task AnUnlistedAddress_IsToldOnlyThatNoProductIsHere(string host, string path)
+    {
+        var products = new Dictionary<string, ProductOptions> { ["one"] = new() { Hosts = ["one.example"] } };
+        await using var app = Build();
+        app.UseProductAddresses(ProductHosts.Of(products));
+
+        using var answer = await AskAsync(app, host, path);
+
+        Assert.That(answer.Content.Headers.ContentType?.MediaType, Is.EqualTo("application/problem+json"));
+        Assert.That(await answer.Content.ReadAsStringAsync(), Is.EqualTo(
+            """{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Not Found","status":404,"detail":"NoProductHere"}"""));
     }
 
     /// <summary>
@@ -57,15 +76,21 @@ public class ProductAddressTests
         return builder.Build();
     }
 
-    /// <summary>What the host answers a call at this address, with one account route and the health check.</summary>
+    /// <summary>The status the host answers a call at this address with.</summary>
     private static async Task<HttpStatusCode> StatusAsync(WebApplication app, string host, string path)
+    {
+        using var answer = await AskAsync(app, host, path);
+        return answer.StatusCode;
+    }
+
+    /// <summary>What the host answers a call at this address, with one account route and the health check.</summary>
+    private static async Task<HttpResponseMessage> AskAsync(WebApplication app, string host, string path)
     {
         app.MapGet(AccountPath, () => "me");
         app.MapGet("/health", () => "ok");
         await app.StartAsync();
         using var request = new HttpRequestMessage(HttpMethod.Get, path);
         request.Headers.Host = host;
-        using var answer = await app.GetTestClient().SendAsync(request);
-        return answer.StatusCode;
+        return await app.GetTestClient().SendAsync(request);
     }
 }

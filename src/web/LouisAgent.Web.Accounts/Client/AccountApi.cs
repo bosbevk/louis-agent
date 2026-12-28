@@ -2,7 +2,9 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using LouisAgent.Accounts.Contracts;
+using LouisAgent.Accounts.Contracts.Refusals;
 using LouisAgent.Accounts.Contracts.Tenants;
+using LouisAgent.Accounts.Contracts.TwoFactor;
 using LouisAgent.Api.Contracts;
 
 namespace LouisAgent.Web.Accounts.Client;
@@ -35,12 +37,14 @@ public sealed class AccountApi(HttpClient http)
 
     /// <summary>
     /// Whether this instance has accounts at all: the providers' list answers, or there's no such route (a 404, or the
-    /// host's own page). Any other refusal says neither, and is thrown.
+    /// host's own page). One with accounts and no product at this address says so in its 404; any other refusal says
+    /// neither, and is thrown.
     /// </summary>
     public async Task<bool> EnabledAsync()
     {
         using var response = await SendAsync(HttpMethod.Get, "account/providers", refuse: false);
-        if (response.StatusCode is HttpStatusCode.NotFound) return false;
+        if (response.StatusCode is HttpStatusCode.NotFound)
+            return AccountProblem.Read(await response.Content.ReadAsStringAsync()).Is(AccountRefusal.NoProductHere);
         await ThrowIfRefusedAsync(response);
         return IsFromTheAccountRoutes(response);
     }
@@ -98,14 +102,14 @@ public sealed class AccountApi(HttpClient http)
     public async Task<AccountInfo> UpdateProfileAsync(ProfileBody body)
     {
         using var response = await SendAsync(HttpMethod.Put, "account/profile", body);
-        return (await response.Content.ReadFromJsonAsync<AccountInfo>(AccountJson.Web))!;
+        return await ReadAsync<AccountInfo>(response);
     }
 
     /// <summary>The person's own tenants at this product, by name, and which one they are in.</summary>
     public async Task<TenantChoicesReply> ReadTenantsAsync()
     {
         using var response = await SendAsync(HttpMethod.Get, "account/tenants");
-        return (await response.Content.ReadFromJsonAsync<TenantChoicesReply>(AccountJson.Web))!;
+        return await ReadAsync<TenantChoicesReply>(response);
     }
 
     /// <summary>
@@ -170,7 +174,24 @@ public sealed class AccountApi(HttpClient http)
     public async Task<TwoFactorReply> TwoFactorAsync(TwoFactorBody body)
     {
         using var response = await SendAsync(HttpMethod.Post, "account/manage/2fa", body);
-        return (await response.Content.ReadFromJsonAsync<TwoFactorReply>(AccountJson.Web))!;
+        return await ReadAsync<TwoFactorReply>(response);
+    }
+
+    /// <summary>
+    /// The key for a new authenticator app, and the proposal to send back with its first code. The old app stays until
+    /// then.
+    /// </summary>
+    public async Task<AuthenticatorProposalReply> ProposeAuthenticatorAsync()
+    {
+        using var response = await SendAsync(HttpMethod.Post, "account/authenticator");
+        return await ReadAsync<AuthenticatorProposalReply>(response);
+    }
+
+    /// <summary>Puts the proposed app in the old one's place, and hands back the new recovery codes.</summary>
+    public async Task<TwoFactorReply> ConfirmAuthenticatorAsync(ConfirmAuthenticatorBody body)
+    {
+        using var response = await SendAsync(HttpMethod.Post, "account/authenticator/confirm", body);
+        return await ReadAsync<TwoFactorReply>(response);
     }
 
     /// <summary>The sign-in providers this instance offers; one with no accounts offers none.</summary>
@@ -178,8 +199,12 @@ public sealed class AccountApi(HttpClient http)
     {
         using var response = await SendAsync(HttpMethod.Get, "account/providers");
         if (!IsFromTheAccountRoutes(response)) return new ProvidersReply([]);
-        return (await response.Content.ReadFromJsonAsync<ProvidersReply>(AccountJson.Web))!;
+        return await ReadAsync<ProvidersReply>(response);
     }
+
+    /// <summary>What an answer holds; one that holds nothing can't be read, as one that is no JSON can't.</summary>
+    private static async Task<T> ReadAsync<T>(HttpResponseMessage response) where T : class =>
+        await response.Content.ReadFromJsonAsync<T>(AccountJson.Web) ?? throw new JsonException();
 
     /// <summary>One post whose reply nobody needs to read.</summary>
     private async Task PostAsync(string url, object? body)

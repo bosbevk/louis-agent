@@ -2,6 +2,7 @@ using System.Net;
 using LouisAgent.Web.Accounts.Components.Operators;
 using LouisAgent.Web.Accounts.Tests.Access;
 using LouisAgent.Web.Accounts.Tests.Components;
+using LouisAgent.Web.Accounts.Text;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 
@@ -43,6 +44,9 @@ internal sealed record Press(string Name, Type Part, string Call, params Step[] 
 
     /// <summary>Whether what the API says when it refuses is what the person reads.</summary>
     public bool SaysRefusal { get; init; } = true;
+
+    /// <summary>What the person reads when the call got no answer.</summary>
+    public string Says { get; init; } = new AccountText().SomethingWentWrong;
 
     public override string ToString() => Name;
 
@@ -122,6 +126,8 @@ internal sealed record Press(string Name, Type Part, string Call, params Step[] 
             AccountTestContext.Reply(HttpStatusCode.BadRequest, """{"errors":{"SecondStepNeeded":["First."]}}"""),
         "/account/manage/2fa" => AccountTestContext.Reply(HttpStatusCode.OK,
             $$"""{"sharedKey":"ABCDEFGHIJKLMNOP","recoveryCodesLeft":3,"recoveryCodes":null,"isTwoFactorEnabled":{{(IsTwoFactorOn ? "true" : "false")}},"isMachineRemembered":false}"""),
+        "/account/authenticator" => AccountTestContext.Reply(HttpStatusCode.OK,
+            """{"sharedKey":"QRSTUVWXYZ234567","proposal":"sealed"}"""),
         _ => null
     };
 }

@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using LouisAgent.Accounts.Contracts;
+using LouisAgent.Accounts.Contracts.Refusals;
 using LouisAgent.Accounts.IntegrationTests;
 using LouisAgent.Accounts.IntegrationTests.Endpoints.TwoFactor;
 
@@ -75,10 +76,14 @@ internal static class SecondSteps
     private const string SignInWithItFirst =
         "sign in again with your passkey, the code from your app or a recovery code";
 
-    /// <summary>Whether an answer refuses the call, and says to sign in with the second step first.</summary>
+    /// <summary>
+    /// Whether an answer refuses the call, and says to sign in with the second step first, under the name the web tells
+    /// it by.
+    /// </summary>
     public static async Task<bool> AsksForTheStepAsync(this HttpResponseMessage answer) =>
         answer.StatusCode == HttpStatusCode.BadRequest &&
-        (await answer.Content.ReadAsStringAsync()).Contains(SignInWithItFirst);
+        await answer.Content.ReadAsStringAsync() is var said && said.Contains(SignInWithItFirst) &&
+        said.Contains($"\"{AccountRefusal.SecondStepNeeded}\":");
 
     /// <summary>The provider says this in the person's browser, and the accounts take it from there.</summary>
     public static async Task ComeBackAsync(this TenancyBrowser browser, ScriptedAnswer answer, string asked = "")

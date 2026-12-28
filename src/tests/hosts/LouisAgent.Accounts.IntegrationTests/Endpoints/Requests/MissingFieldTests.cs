@@ -102,6 +102,14 @@ public class MissingFieldTests
     public Task APasskeyWithoutItsCredential_IsRefused(string route, string credential) =>
         AssertRefusedAsync(_host.Client, route, $$"""{"credentialJson":{{credential}}}""", "CredentialJson");
 
+    /// <summary>A new app without its proposal, or without its first code, is refused.</summary>
+    [TestCase("""{"proposal":null,"code":"123456"}""", "Proposal")]
+    [TestCase("""{"proposal":"","code":"123456"}""", "Proposal")]
+    [TestCase("""{"proposal":"a","code":null}""", "Code")]
+    [TestCase("""{"proposal":"a","code":""}""", "Code")]
+    public Task ANewAppWithoutItsProposalOrCode_IsRefused(string body, string field) =>
+        AssertRefusedAsync(_host.Client, "authenticator/confirm", body, field);
+
     /// <summary>
     /// A new password that is missing gets Identity's own rules as its answer, where the route reaches them: with a
     /// code that was sent, and for an account that has no password yet.

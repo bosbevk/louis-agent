@@ -40,6 +40,12 @@ public enum AccountUserText
     [Holes(typeof(PasskeysAtLimitHoles))]
     PasskeysAtLimit,
 
+    [Description("This isn't the new app's code. Type the one it shows now.")]
+    AuthenticatorCodeWrong,
+
+    [Description("This key can't be used any more, and nothing has changed. Press Set up an authenticator app again for a new one.")]
+    AuthenticatorProposalGone,
+
     [Description("""
                  This account runs the site, so its second step can only be changed soon after signing in with it. Sign out, then sign in again with your passkey, the code from your app or a recovery code. If you have none of these, take the account out of Accounts:Operators in the site's settings and start the site again. Then set up the second step here, put the account back, and start it once more.
                  """)]

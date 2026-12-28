@@ -46,7 +46,7 @@ public class NoAnswerTests
     private static IEnumerable<TestCaseData> PressesThatFail =>
         from press in Presses.All
         from failure in press.ReadsBack
-            ? [.. FailureReplies.OfAnyCall, Failure.APage]
+            ? [.. FailureReplies.OfAnyCall, .. FailureReplies.OfWhatIsReadBack]
             : FailureReplies.OfAnyCall
         select new TestCaseData(press, failure);
 
@@ -76,9 +76,9 @@ public class NoAnswerTests
         if (page.IsDefined(typeof(AuthorizeAttribute), inherit: true))
             host.Me = TenantsHost.Person("ann", page == typeof(NoAccessPage) ? null : "home");
         if (isWhoKnown) await host.State.LoadAsync();
-        // A page in place of who is there reads as a host without accounts, which the words here aren't about.
+        // Either in place of who is there reads as nobody signed in, which the words here aren't about.
         host.Instead = request =>
-            failure == Failure.APage && saysSo && IsAboutWho(request) ? null : failure.Meet();
+            FailureReplies.OfWhatIsReadBack.Contains(failure) && saysSo && IsAboutWho(request) ? null : failure.Meet();
         int asked = host.Asked.Count;
 
         var cut = host.Open(page);
@@ -115,7 +115,7 @@ public class NoAnswerTests
         Assert.Multiple(() =>
         {
             Assert.That(host.Broke.IsCompleted, Is.False);
-            Assert.That(Notices(cut), Does.Contain(Text.SomethingWentWrong));
+            Assert.That(Notices(cut), Does.Contain(((Press)pressed).Says));
             Assert.That(Press.ButtonOf(cut, step).HasAttribute("disabled"), Is.False);
             Assert.That((host.State.SignedIn, host.Went.Count), Is.EqualTo(before), "nobody signed out or sent on");
         });
@@ -165,7 +165,7 @@ public class NoAnswerTests
 
         var cut = host.Open(typeof(ProfilePage));
 
-        Assert.That(cut.Find(".form-notice").TextContent.Trim(), Is.EqualTo(Text.SomethingWentWrong));
+        Assert.That(cut.Find(".form-notice").TextContent.Trim(), Is.EqualTo(Text.SignOutFailed));
         Assert.That(Press.ButtonOf(cut, new Step(Text.SignOut)).HasAttribute("disabled"), Is.False);
     }
 

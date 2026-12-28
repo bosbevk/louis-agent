@@ -50,7 +50,7 @@ public partial class ProfilePage
         }
         catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
-            _notSignedOut = Text.SomethingWentWrong;
+            _notSignedOut = Text.SignOutFailed;
             return;
         }
 

@@ -39,6 +39,8 @@ public class OddRequestTests
         """ANN POST passkeys {"credentialJson":ODD}""",
         """ANN POST passkeys {"credentialJson":"{}","name":ODD}""",
         """ANN POST manage/2fa {"enable":true,"twoFactorCode":ODD}""",
+        """ANN POST authenticator/confirm {"proposal":ODD,"code":"123456"}""",
+        """ANN POST authenticator/confirm {"proposal":"a","code":ODD}""",
         """ANN POST manage/info {"newEmail":ODD}""",
         """ANN POST manage/info {"newPassword":ODD,"oldPassword":"Not-this-1"}""",
         """ANN POST manage/info {"newPassword":"Long-enough-2","oldPassword":ODD}""",

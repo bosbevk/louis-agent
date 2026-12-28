@@ -1,3 +1,4 @@
+using LouisAgent.Accounts.Contracts;
 using LouisAgent.Web.Access;
 using LouisAgent.Web.Accounts.Client.Navigation;
 using LouisAgent.Web.Accounts.Client.Tenants;
@@ -21,6 +22,9 @@ public sealed class AccountMenu(
     AccountText text,
     NavigationManager navigation) : IAccountMenu
 {
+    /// <summary>The profile, told that signing out didn't work.</summary>
+    private const string NotSignedOut = AccountPages.Profile + "?failed=signout";
+
     public bool Enabled => state.Enabled;
 
     public bool SignedIn => state.SignedIn;
@@ -64,11 +68,21 @@ public sealed class AccountMenu(
     public Task LoadAsync() => tenants.ReadAsync();
 
     /// <summary>
-    /// Signs out at the API, forgets the person, and reloads the home page so nothing of theirs stays drawn.
+    /// Signs out at the API, forgets the person, and reloads the home page so nothing of theirs stays drawn. Without an
+    /// answer they are still signed in, and since the menu has no place to say so the profile does.
     /// </summary>
     public async Task SignOutAsync()
     {
-        await api.LogoutAsync();
+        try
+        {
+            await api.LogoutAsync();
+        }
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
+        {
+            navigation.NavigateTo(NotSignedOut);
+            return;
+        }
+
         await note.ForgetAsync();
         state.Clear();
         navigation.NavigateTo(SafeReturn.Home, forceLoad: true);

@@ -14,7 +14,7 @@
 @if (State.Me is { } me)
 {
     <PageTop Title="@Text.Profile" Lead="@Text.ProfileIntro"/>
-    <FormNotice Message="@(Failed == "signout" ? Text.SomethingWentWrong : null)" IsError="true"/>
+    <FormNotice Message="@(Failed == "signout" ? Text.SignOutFailed : null)" IsError="true"/>
     @* Which home or company they are in, and the way to another, for somebody with more than one. *@
     @if (Tenants is { HasSeveral: true, CurrentName: { } tenant })
     {

@@ -1,4 +1,6 @@
 using System.Text.Json;
+using LouisAgent.Accounts.Contracts.Refusals;
+using LouisAgent.Choices;
 
 namespace LouisAgent.Web.Accounts.Client;
 
@@ -12,6 +14,15 @@ public sealed record AccountProblem(string? Detail, IReadOnlyList<string> Errors
     /// <summary>Nothing readable: an empty body, or not JSON.</summary>
     public static readonly AccountProblem None = new(null, []);
 
+    /// <summary>The names the messages came under; Identity's own rules have theirs there too.</summary>
+    private IReadOnlyList<string> Names { get; init; } = [];
+
+    /// <summary>
+    /// Whether the route refused for this reason. A failure of the host's own names none, so it is never taken for a
+    /// refusal.
+    /// </summary>
+    public bool Is(AccountRefusal refusal) => Detail == refusal.Wire() || Names.Contains(refusal.Wire());
+
     /// <summary>Reads the body; anything that isn't a problem document reads as <see cref="None"/>.</summary>
     public static AccountProblem Read(string? body)
     {
@@ -20,7 +31,11 @@ public sealed record AccountProblem(string? Detail, IReadOnlyList<string> Errors
         {
             using var json = JsonDocument.Parse(body);
             if (json.RootElement.ValueKind != JsonValueKind.Object) return None;
-            return new AccountProblem(DetailOf(json.RootElement), ErrorsOf(json.RootElement));
+            var problem = new AccountProblem(DetailOf(json.RootElement), []);
+            var errors = ErrorsOf(json.RootElement);
+            return errors.Count == 0
+                ? problem
+                : problem with { Errors = MessagesOf(errors), Names = [.. errors.Select(error => error.Name)] };
         }
         catch (JsonException)
         {
@@ -34,14 +49,16 @@ public sealed record AccountProblem(string? Detail, IReadOnlyList<string> Errors
             ? detail.GetString()
             : null;
 
-    /// <summary>Every message under <c>errors</c>, in order; Identity keys them by its own error codes.</summary>
-    private static IReadOnlyList<string> ErrorsOf(JsonElement root)
-    {
-        if (!root.TryGetProperty("errors", out var errors) || errors.ValueKind != JsonValueKind.Object) return [];
-        return errors.EnumerateObject()
-            .SelectMany(field => field.Value.ValueKind == JsonValueKind.Array
-                ? field.Value.EnumerateArray().Select(e => e.GetString()).OfType<string>()
-                : [])
-            .ToList();
-    }
+    /// <summary>What is under <c>errors</c>, in order; Identity keys its messages by its own error codes.</summary>
+    private static IReadOnlyList<JsonProperty> ErrorsOf(JsonElement root) =>
+        root.TryGetProperty("errors", out var errors) && errors.ValueKind == JsonValueKind.Object
+            ? [.. errors.EnumerateObject()]
+            : [];
+
+    /// <summary>Every message of these, in order.</summary>
+    private static IReadOnlyList<string> MessagesOf(IReadOnlyList<JsonProperty> errors) =>
+    [
+        .. errors.Where(error => error.Value.ValueKind == JsonValueKind.Array)
+            .SelectMany(error => error.Value.EnumerateArray().Select(message => message.GetString()).OfType<string>())
+    ];
 }

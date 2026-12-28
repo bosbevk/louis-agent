@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text;
 using LouisAgent.Accounts.Config;
 using LouisAgent.Accounts.Contracts;
+using LouisAgent.Accounts.Contracts.TwoFactor;
 using LouisAgent.Accounts.IntegrationTests;
 using LouisAgent.Accounts.IntegrationTests.Endpoints.TwoFactor;
 using LouisAgent.Accounts.Users;
@@ -345,6 +346,9 @@ public class ChangingTheSecondStepTests
             ("codes renewed", HttpMethod.Post, "/account/manage/2fa", new TwoFactorBody(ResetRecoveryCodes: true)),
             ("code on", HttpMethod.Post, "/account/manage/2fa", new TwoFactorBody(Enable: true, TwoFactorCode: code)),
             ("code off", HttpMethod.Post, "/account/manage/2fa", new TwoFactorBody(Enable: false)),
+            ("new app asked for", HttpMethod.Post, "/account/authenticator", null),
+            ("new app confirmed", HttpMethod.Post, "/account/authenticator/confirm",
+                new ConfirmAuthenticatorBody("a", code)),
             ("passkey asked for", HttpMethod.Post, "/account/passkeys/options", null),
             ("passkey added", HttpMethod.Post, "/account/passkeys", new PasskeyBody("{}", "Laptop")),
             ("passkey removed", HttpMethod.Delete, $"/account/passkeys/{passkey}", null)

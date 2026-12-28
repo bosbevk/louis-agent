@@ -4,6 +4,7 @@ using LouisAgent.Abstractions.Tenancy;
 using LouisAgent.Abstractions.Tenancy.Operators;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Accounts.Config;
+using LouisAgent.Accounts.Contracts.Refusals;
 using LouisAgent.Accounts.Endpoints;
 using LouisAgent.Accounts.Endpoints.Confirmation;
 using LouisAgent.Accounts.External;
@@ -16,6 +17,7 @@ using LouisAgent.Accounts.Store;
 using LouisAgent.Accounts.Store.Locks;
 using LouisAgent.Accounts.Tenants;
 using LouisAgent.Accounts.Users;
+using LouisAgent.Choices;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -182,15 +184,18 @@ public static class AccountsStartup
         app.UseAuthorization();
     }
 
-    /// <summary>A bare 404 under <c>/account</c> at an address no product lists.</summary>
+    /// <summary>
+    /// A 404 under <c>/account</c> at an address no product lists. It says that there are accounts and no product
+    /// here, so the web knows a key opens nothing, and nothing of which addresses there are.
+    /// </summary>
     internal static IApplicationBuilder UseProductAddresses(this IApplicationBuilder app, ProductHosts products) =>
         app.Use((context, next) =>
         {
             var request = context.Request;
             if (!request.Path.StartsWithSegments(Prefix) || !products.Refuses(request.Host.Value))
                 return next(context);
-            context.Response.StatusCode = StatusCodes.Status404NotFound;
-            return Task.CompletedTask;
+            return TypedResults.Problem(AccountRefusal.NoProductHere.Wire(),
+                statusCode: StatusCodes.Status404NotFound).ExecuteAsync(context);
         });
 
     /// <summary>

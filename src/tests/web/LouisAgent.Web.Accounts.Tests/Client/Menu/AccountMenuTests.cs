@@ -2,6 +2,7 @@ using System.Net;
 using LouisAgent.Web.Accounts.Client.Menu;
 using LouisAgent.Web.Accounts.Tests.Access;
 using LouisAgent.Web.Accounts.Tests.Components;
+using LouisAgent.Web.Accounts.Tests.Failures;
 using LouisAgent.Web.Components.Chat.Header.Menu;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -42,6 +43,22 @@ public class AccountMenuTests
             Assert.That(handler.Requests.Select(r => r.Url), Does.Contain("http://localhost/account/logout"));
             Assert.That(menu.SignedIn, Is.False);
         });
+    }
+
+    /// <summary>
+    /// A sign-out that got no answer signed nobody out: the menu lets nothing through, and the profile says it.
+    /// </summary>
+    [Test]
+    public async Task ASignOutWithoutAnAnswer_StaysSignedIn_AndGoesToTheProfile(
+        [ValueSource(typeof(FailureReplies), nameof(FailureReplies.OfAnyCall))] Failure failure)
+    {
+        using var page = new TenantsHost { Me = TenantsHost.Person("ann", "own") };
+        page.Instead = request => request.RequestUri!.AbsolutePath == "/account/logout" ? failure.Meet() : null;
+        await page.State.LoadAsync();
+
+        Assert.DoesNotThrowAsync(() => page.Menu.SignOutAsync());
+
+        Assert.That((page.State.SignedIn, page.Went.Single().Uri), Is.EqualTo((true, "profile?failed=signout")));
     }
 
     [Test]

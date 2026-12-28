@@ -72,7 +72,10 @@ internal static class Presses
         {
             SaysRefusal = false
         },
-        Profile("sign out of the profile", "/account/logout", new Step(Text.SignOut)) with { SaysRefusal = false }
+        Profile("sign out of the profile", "/account/logout", new Step(Text.SignOut)) with
+        {
+            SaysRefusal = false, Says = Text.SignOutFailed
+        }
     ];
 
     private static IEnumerable<Press> ForTenants =>
@@ -98,7 +101,12 @@ internal static class Presses
         {
             Who = Who.Operator
         },
-        new("set an app up", typeof(OperatorSetUp), "/account/manage/2fa", new Step(Text.SetUpAnApp), TurnOn)
+        new("ask for a new app", typeof(OperatorSetUp), "/account/authenticator", new Step(Text.SetUpAnApp))
+        {
+            Who = Who.Operator, MayChange = true, ReadsBack = true
+        },
+        new("set an app up", typeof(OperatorSetUp), "/account/authenticator/confirm", new Step(Text.SetUpAnApp),
+            TurnOn)
         {
             Who = Who.Operator, MayChange = true, ReadsBack = true
         },

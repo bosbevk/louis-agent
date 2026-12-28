@@ -63,6 +63,10 @@ public sealed record AccountText
 
     public string SomethingWentWrong { get; init; } = "Something went wrong. Try again in a moment.";
 
+    /// <summary>Said on the profile, where somebody is taken when signing out got no answer.</summary>
+    public string SignOutFailed { get; init; } =
+        "We couldn't sign you out, so you're still signed in. Try again in a moment.";
+
     // The profile.
     public string Profile { get; init; } = "Your profile";
     public string ProfileIntro { get; init; } = "What we call you, and how you sign in.";
@@ -202,7 +206,9 @@ public sealed record AccountText
     public string SetUpSecondStep { get; init; } =
         "Set up a new second step, then sign in with it. You have a limited time from your recovery code.";
 
-    public string OldAppStopsWorking { get; init; } = "The old app's codes stop working as soon as you start.";
+    public string OldAppUntilThen { get; init; } =
+        "With a new app, your old app and recovery codes work until the new app's first code is right. With a passkey, the old app stays until you turn it off in your profile.";
+
     public string SetUpAnApp { get; init; } = "Set up an authenticator app";
     public string UseAPasskey { get; init; } = "Use a passkey";
     public string SignInWithIt { get; init; } = "Sign in with it";

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using AngleSharp.Dom;
 using LouisAgent.Accounts.Contracts;
+using LouisAgent.Accounts.Contracts.TwoFactor;
 using LouisAgent.Web.Accounts.Components.Operators;
 using LouisAgent.Web.Accounts.Scripts;
 
@@ -57,6 +58,10 @@ public class OperatorSetUpTests
         Assert.That(Buttons(cut), Is.EqualTo(new[] { UseApp, "Use a passkey" }));
     }
 
+    /// <summary>
+    /// The new key is only a proposal: Identity's own route, which would end the old app at once, is only ever asked
+    /// how things stand.
+    /// </summary>
     [Test]
     public async Task TheApp_GetsANewKey_ShowsNewRecoveryCodesOnce_ThenAsksToSignInWithIt()
     {
@@ -64,15 +69,19 @@ public class OperatorSetUpTests
         var cut = await Open(host);
 
         await Button(cut, UseApp).ClickAsync();
-        Assert.That(JsonSerializer.Deserialize<TwoFactorBody>(host.Sent("/account/manage/2fa"), AccountJson.Web),
-            Is.EqualTo(new TwoFactorBody(ResetSharedKey: true)));
+        string shown = cut.Find(".code-lines li").TextContent;
         cut.Find("input[autocomplete=one-time-code]").Change("123456");
         await cut.Find("form").SubmitAsync();
 
         Assert.Multiple(() =>
         {
-            Assert.That(JsonSerializer.Deserialize<TwoFactorBody>(host.Sent("/account/manage/2fa"), AccountJson.Web),
-                Is.EqualTo(new TwoFactorBody(Enable: true, TwoFactorCode: "123456", ResetRecoveryCodes: true)));
+            Assert.That(shown, Is.EqualTo("qrst uvwx yz23 4567"));
+            Assert.That(host.Handler.Requests.Where(call => call.Url.EndsWith("/2fa", StringComparison.Ordinal))
+                    .Select(call => JsonSerializer.Deserialize<TwoFactorBody>(call.Body!, AccountJson.Web)),
+                Is.All.EqualTo(new TwoFactorBody()));
+            Assert.That(JsonSerializer.Deserialize<ConfirmAuthenticatorBody>(
+                    host.Sent("/account/authenticator/confirm"), AccountJson.Web),
+                Is.EqualTo(new ConfirmAuthenticatorBody("sealed", "123456")));
             Assert.That(cut.FindAll(".code-lines li").Select(code => code.TextContent),
                 Is.EqualTo(new[] { "aaaaa-bbbbb", "ccccc-ddddd" }));
             Assert.That(Buttons(cut), Is.EqualTo(new[] { "Sign in with it" }));
@@ -112,7 +121,7 @@ public class OperatorSetUpTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(cut.Markup, Does.Contain("Invalid authenticator code."));
+            Assert.That(cut.Find(".form-notice").TextContent, Does.Contain("Not the new app's code."));
             Assert.That(Buttons(cut), Does.Contain(UseApp).And.Contain("Turn on"));
         });
     }

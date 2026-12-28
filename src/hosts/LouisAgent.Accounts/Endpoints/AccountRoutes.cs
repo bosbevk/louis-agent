@@ -2,6 +2,7 @@ using LouisAgent.Abstractions.Tenancy.Routes;
 using LouisAgent.Accounts.Endpoints.External;
 using LouisAgent.Accounts.Endpoints.Passkeys;
 using LouisAgent.Accounts.Endpoints.Tenants;
+using LouisAgent.Accounts.Endpoints.TwoFactor;
 using LouisAgent.Accounts.Operators;
 using LouisAgent.Accounts.Users;
 using Microsoft.AspNetCore.Authorization;
@@ -67,6 +68,13 @@ public static class AccountRoutes
         account.MapPost("/external/code", ExternalLoginHandlers.SignInWithCode).ForAnyone();
         account.MapDelete("/external/{provider}", ExternalLoginHandlers.Unlink).ForTheirOwn();
         account.MapPost("/password", ExternalLoginHandlers.SetPassword).ForTheirOwn();
+
+        // A new authenticator app: a proposal changes nothing, and its first code puts it in the old one's place.
+        var authenticator = account.MapGroup("/authenticator");
+        authenticator.MapPost("", AuthenticatorHandlers.Propose).ChangesTheSecondStep(SecondStepChange.None)
+            .ForTheirOwn();
+        authenticator.MapPost("/confirm", AuthenticatorHandlers.Confirm)
+            .ChangesTheSecondStep(SecondStepChange.CodeTurnedOn).ForTheirOwn();
 
         // Passkeys: making and keeping one is the person's own; the options to sign in, and the sign-in, are
         // open, since the person has no cookie of ours yet.

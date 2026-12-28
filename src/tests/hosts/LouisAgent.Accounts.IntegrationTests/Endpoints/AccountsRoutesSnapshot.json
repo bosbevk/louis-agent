@@ -10,6 +10,8 @@
   "GET /account/passkeys/ (cookie)",
   "GET /account/providers (open)",
   "GET /account/tenants (cookie)",
+  "POST /account/authenticator/ (cookie)",
+  "POST /account/authenticator/confirm (cookie)",
   "POST /account/external/code (open)",
   "POST /account/forgotPassword (open)",
   "POST /account/login (open)",

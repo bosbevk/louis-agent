@@ -5,7 +5,7 @@
 
 @if (!_isDone)
 {
-    <QuietLine Text="@Text.OldAppStopsWorking"/>
+    <QuietLine Text="@Text.OldAppUntilThen"/>
     <ButtonRow>
         <ActionButton Text="@Text.SetUpAnApp" OnClick="UseApp"/>
         <ActionButton Text="@Text.UseAPasskey" OnClick="UsePasskey"/>
@@ -14,7 +14,7 @@
 
 @if (_way == SecondStepWay.App)
 {
-    <TwoFactorSection Me="Me" IsStartingOver="true" OnTurnedOn="Done" OnFailed="CheckTimeAsync"/>
+    <TwoFactorSection @key="_appTries" Me="Me" IsStartingOver="true" OnTurnedOn="Done" OnFailed="CheckTimeAsync"/>
 }
 else if (_way == SecondStepWay.Passkey && !_isDone)
 {

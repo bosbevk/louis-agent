@@ -1,8 +1,10 @@
 using LouisAgent.Accounts.Config;
 using LouisAgent.Accounts.Contracts;
+using LouisAgent.Accounts.Contracts.Refusals;
 using LouisAgent.Accounts.Messages;
 using LouisAgent.Accounts.Operators;
 using LouisAgent.Accounts.Users;
+using LouisAgent.Choices;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.Data;
@@ -43,7 +45,7 @@ internal static class SecondStepGuard
         var notes = (await http.AuthenticateAsync(IdentityConstants.ApplicationScheme)).Properties;
         var access = http.RequestServices.GetRequiredService<OperatorAccess>();
         if (await access.FindWhoMayChangeAsync(http.User, notes) is not { } person)
-            return AccountProblems.Of(nameof(AccountUserText.SecondStepNeeded), AccountUserText.SecondStepNeeded);
+            return AccountProblems.Of(AccountRefusal.SecondStepNeeded.Wire(), AccountUserText.SecondStepNeeded);
 
         string? stamp = person.SecurityStamp;
         object? answer = await next(context);
@@ -53,8 +55,10 @@ internal static class SecondStepGuard
         // The way back ends where a second step is there again.
         bool isBack = change is SecondStepChange.CodeTurnedOn or SecondStepChange.PasskeyAdded &&
                       notes!.Items.Remove(SignInNotes.Recovery);
-        // A new key or code ends every sign-in of the account; this one carries on, to finish what it began.
-        if (isBack || person.SecurityStamp != stamp) await signIn.RefreshSignInAsync(person);
+        // A new key or code ends every sign-in of the account; this one carries on, to finish what it began. A route
+        // that waited for the account's turn read the account anew, so it is asked for again.
+        var now = await signIn.UserManager.FindByIdAsync(person.Id);
+        if (now is not null && (isBack || now.SecurityStamp != stamp)) await signIn.RefreshSignInAsync(now);
         return answer;
     }
 
@@ -82,6 +86,7 @@ internal static class SecondStepGuard
     private static bool IsDone(object? answer)
     {
         object? result = answer is INestedHttpResult nested ? nested.Result : answer;
-        return result is IStatusCodeHttpResult { StatusCode: >= 200 and < 300 };
+        // An answer that names no status goes out as 200.
+        return result is IStatusCodeHttpResult { StatusCode: null or (>= 200 and < 300) };
     }
 }
