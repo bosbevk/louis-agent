@@ -1,7 +1,8 @@
 # 9 · Sessions and state: a chat that survives a restart
 
 > **Skill:** #9 in the [goal](../GOAL.md)'s map · **Stage:** F43.1 Durable sessions (2026-11-25), the first child of
-> F43 · **Next:** accounts and tenants, F43's later children; FX4, append-only history
+> F43 · **Since then:** [one account, several homes](#one-account-several-homes-f2091-2026-12-28) (F209.1) ·
+> **Next:** chats kept apart by tenant (F209.2)
 
 Until this feature, a chat with louis-agent.dev lived in the API's memory. A restart, a release or the site falling
 asleep ended every conversation, and the visitor's next message was told the chat was gone. In an outside comparison
@@ -75,8 +76,8 @@ search the whole site for every sentence about storing.
 
 A sub-session whose parent was dropped is still looked up in memory only. The plan gave only louis-agent.dev the
 store; FX250 gave the framework's site the same database the same day, since a session's id is a GUID neither site can
-repeat. The free cluster has no backup, and pauses after 60 days with no use. Accounts and tenants come next in F43,
-on a relational database of their own.
+repeat. The free cluster has no backup, and pauses after 60 days with no use. Accounts and tenants came later, on a
+relational database of their own.
 
 ## FX4: a chat owns what it was sent (2026-11-25)
 
@@ -157,6 +158,36 @@ has no model key; the starter was looked at with a placeholder key that can't an
 
 Concept: *9 Sessions and state* in the [goal](../GOAL.md): one agent, several surfaces, the same session drawn in two
 places with one of them in charge at a time.
+
+## One account, several homes (F209.1, 2026-12-28)
+
+Think of one person who looks after their own house and also helps at a company. They want one account, with one
+password and one passkey, and they want to choose which of the two they're working in. That is all *tenancy* means
+here: a tenant is one home or company, and a person can belong to several.
+
+The first thing to get right is who says what. Two different things are being asked, and each has its own answer. Which
+product is this? The address says, because the person reached the program at one of the addresses the host's settings
+list for that product. Whose is this person, and may they use it? The database says, from the rows that hold their
+memberships and each tenant's products. Nothing the caller writes counts for either, so a tenant id in a header or a
+body changes nothing. A sign-in made at one product doesn't work at another.
+
+The second thing is where the choice lives. When somebody picks a home, we keep the pick in the sign-in itself, the
+encrypted cookie, beside the product it was made for. It stays there when the cookie is renewed. We didn't make it a
+claim the program trusts until the sign-in runs out. The database is asked again on every request, so taking somebody
+out of a company counts at their very next call. That costs a small query each time. We pay it, because a stale yes is
+worse than a slower one.
+
+The same idea shows up on the page. A switch changes the cookie, which every tab shares, and the next page is loaded
+fresh so nothing of the other home stays drawn. If the one somebody is in is taken away, the refused call does nothing,
+and what they had typed isn't sent to the home that comes next. They're told where they are now.
+
+Chats aren't kept apart by tenant yet. A person sees their own chats, whichever home they're in, and keeping the chats,
+tools and skills apart is the next piece of work.
+
+Concept: *9 Sessions and state* in the [goal](../GOAL.md): a choice that outlives a request is state, so decide where
+it lives, and check it where it's used. It touches *15 Safety and security* too, since a name is never a right; the
+rest of that is in [the safety write-up](15-safety-and-security.md#closed-doors-and-a-second-step-f2091-2026-12-28).
+The rules are [ADR 0147](../adr/0147-one-account-many-tenants-the-host-names-the-product.md)'s.
 
 ---
 [Docs index](../README.md) · Related: [Learning write-ups](README.md) ·

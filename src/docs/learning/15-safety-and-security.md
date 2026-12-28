@@ -946,5 +946,34 @@ suites. The builders and the pattern behind them are in
 [least privilege](https://csrc.nist.gov/glossary/term/least_privilege), and Claude Code's
 [Hooks](https://code.claude.com/docs/en/hooks) and [Sub-agents](https://code.claude.com/docs/en/sub-agents).
 
+## Closed doors, and a second step (F209.1, 2026-12-28)
+
+Once a program has accounts, the question for every route is who may come in. The easy way is to protect each route you
+remember to protect. The better way is *closed by default*: a route that says nothing answers only the operator, the
+person the settings name to run the host. Every other route says who it's for, in one mark: anyone, signed in, member,
+operator, or another of our programs with the key. A test walks the running program's own routes and fails on one that
+nobody marked. So forgetting is loud, and the safe answer is what you get meanwhile. In OWASP's words this is deny by
+default.
+
+The answers are quiet on purpose. Somebody who isn't signed in is told to sign in. Somebody who is signed in but not
+allowed is told the thing isn't there, in the same words as a thing that never was.
+
+The operator needs more than a password. They need a second step, a code from an authenticator app or a passkey, and it
+goes stale after a set time. A recovery code is for getting back in when the phone is gone, so it isn't a second step.
+
+Then comes the part that is easy to miss. If a second step can be changed by whoever knows the password, it isn't much
+of a second step. So the operator's second step is changed only by a sign-in that did one, or for a short while after a
+recovery code. It also means the very first operator sets up the second step while still an ordinary account, and is
+named in the settings afterwards. Every change is a line in the log, with the account and what changed, and no secret.
+
+The page follows the same rule. It asks the API what stands before the admin and draws that, and keeps no admin key in
+the browser. The page isn't what guards anything, though. The server checks again on every call, whatever the page
+draws.
+
+Concept: *15 Safety and security* in the [goal](../GOAL.md): deny by default, and protect the way a guard is changed as
+well as the guard. The routes are listed in [Hosts and the API](../catalogue/hosts-and-api.md), each feature and its
+tests in [Safety](../catalogue/safety.md#accounts), and the other half of this work, the tenants, in
+[the sessions write-up](09-sessions-and-state.md#one-account-several-homes-f2091-2026-12-28).
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md)
