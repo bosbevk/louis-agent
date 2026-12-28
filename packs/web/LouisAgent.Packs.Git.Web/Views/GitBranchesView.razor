@@ -1,16 +1,20 @@
-@* Every branch and the commit log on an admin screen: the list beside the branch or commit that's open. Drawn with
-   the framework's controls (ADR 0125). *@
-<SplitView>
-    <Side><BranchesPanel OpenKey="@_openKey" OnOpenBranch="OpenBranchAsync" OnOpenCommit="OpenCommitAsync"/></Side>
-    <ChildContent>
-        @if (_error is not null)
-        {
-            <ToneText Part="tree-error" Text="@_error" Tone="Tone.Danger" Line="true"/>
-        }
-        @if (_branch is not null || _commit is not null)
-        {
-            <HistoryViewer Branch="_branch" Commit="_commit" Busy="OpenIsBusy" OnMerge="MergeAsync" OnDelete="DeleteAsync"
-                           OnOpenCommit="OpenCommitAsync" OnClose="Close"/>
-        }
-    </ChildContent>
-</SplitView>
+@* Every branch and the commit log on an admin screen: the list beside the branch or commit that's open. They are the
+   host's own, so nothing is drawn, and nothing read, unless this person may see them. Drawn with the framework's
+   controls (ADR 0125). *@
+@if (_maySee)
+{
+    <SplitView>
+        <Side><BranchesPanel OpenKey="@_openKey" OnOpenBranch="OpenBranchAsync" OnOpenCommit="OpenCommitAsync"/></Side>
+        <ChildContent>
+            @if (_error is not null)
+            {
+                <ToneText Part="tree-error" Text="@_error" Tone="Tone.Danger" Line="true"/>
+            }
+            @if (_branch is not null || _commit is not null)
+            {
+                <HistoryViewer Branch="_branch" Commit="_commit" Busy="OpenIsBusy" OnMerge="MergeAsync"
+                               OnDelete="DeleteAsync" OnOpenCommit="OpenCommitAsync" OnClose="Close"/>
+            }
+        </ChildContent>
+    </SplitView>
+}

@@ -1,19 +1,27 @@
+using LouisAgent.Web.Components.Chat.Header.Menu;
 using LouisAgent.Web.Components.Chat.Shell;
 using LouisAgent.Web.Text;
 using LouisAgent.Web.Scripts;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
 using ChatModel = LouisAgent.Web.Chats.Chat;
 
 namespace LouisAgent.Web.Components.Chat.Sidebar;
 
-/// <summary>The chat's sidebar: the brand, a new chat, search, the site's views, the chats, and the settings.</summary>
+/// <summary>
+/// The chat's sidebar: the brand, a new chat, search, the site's views, the chats, the way to another home or company
+/// for somebody with more than one, and the settings.
+/// </summary>
 public partial class ChatSidebar : IAsyncDisposable
 {
     private JsModule? _shell;
 
+    private IAccountMenu _menu = NoAccounts.Instance;
+
     [Inject] private IJSRuntime JS { get; set; } = null!;
+    [Inject] private IServiceProvider Services { get; set; } = null!;
 
     /// <summary>The shell's module (CL31), shared with every part of the chat; the browser fetches it once.</summary>
     private JsModule Shell => _shell ??= new JsModule(JS, FrameworkScripts.Shell);
@@ -88,9 +96,23 @@ public partial class ChatSidebar : IAsyncDisposable
     [Parameter] public string? ApiKeyDraft { get; set; }
     [Parameter] public EventCallback<string?> OnSaveApiKey { get; set; }
 
+    /// <summary>Takes the site's accounts if it has them, and follows them from then on.</summary>
+    protected override async Task OnInitializedAsync()
+    {
+        _menu = Services.GetService<IAccountMenu>() ?? NoAccounts.Instance;
+        _menu.Changed += Redraw;
+        await _menu.LoadAsync();
+    }
+
+    private void Redraw() => InvokeAsync(StateHasChanged);
+
     /// <summary>Hides the sidebar.</summary>
     private Task HideSidebar() => Shell.InvokeVoidAsync("toggleSidebar").AsTask();
 
-    /// <summary>Lets the shell's module go, if it was ever loaded.</summary>
-    public ValueTask DisposeAsync() => _shell?.DisposeAsync() ?? ValueTask.CompletedTask;
+    /// <summary>Stops following the accounts, and lets the shell's module go, if it was ever loaded.</summary>
+    public ValueTask DisposeAsync()
+    {
+        _menu.Changed -= Redraw;
+        return _shell?.DisposeAsync() ?? ValueTask.CompletedTask;
+    }
 }

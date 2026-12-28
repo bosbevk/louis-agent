@@ -1,7 +1,9 @@
 using System.Net;
 using Bunit.TestDoubles;
 using LouisAgent.Web.Accounts.Client;
+using LouisAgent.Web.Accounts.Client.Tenants;
 using LouisAgent.Web.Accounts.Pages.Tenants;
+using LouisAgent.Web.Accounts.Tests.Access;
 using LouisAgent.Web.Accounts.Tests.Components;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
@@ -94,6 +96,8 @@ public class WhichOnePageTests
 
     [TestCase("%2Fgesels", "http://localhost/gesels")]
     [TestCase("%2F%2Fevil.test", "http://localhost/")]
+    // Signing in from here names this page as the way back, which would keep them on it.
+    [TestCase("choose", "http://localhost/")]
     public void APick_ChoosesIt_AndLandsFresh_OnOneOfOurPages(string returnUrl, string landsOn)
     {
         var (ctx, handler, navigation) = At($"choose?returnUrl={returnUrl}",
@@ -250,9 +254,105 @@ public class WhichOnePageTests
         });
     }
 
+    /// <summary>After a change that happened by itself the page says so, and picks none of several.</summary>
+    [Test]
+    public void AfterAChangeByItself_ItSaysOneIsGone_AndTheFirstRowTakesTheFocus()
+    {
+        var tab = Noted("by-itself");
+        var (ctx, handler, _) = At("choose", _ => AccountTestContext.Reply(HttpStatusCode.OK, Two), tab);
+        using var __ = ctx;
+
+        var cut = Drawn(ctx);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.FindAll(".form-notice.is-error").Select(notice => notice.TextContent.Trim()),
+                Is.EqualTo(new[] { "You can't use that one any more." }));
+            Assert.That(Picked(handler), Is.Empty);
+            Assert.That(ctx.JSInterop.Invocations.Count(i => i.Identifier.EndsWith("focus", StringComparison.Ordinal)),
+                Is.EqualTo(1));
+        });
+    }
+
+    /// <summary>With one left the server makes the choice, and what happened is still there for the next page.</summary>
+    [Test]
+    public void AfterAChangeByItself_WithOneLeft_ItIsChosen_AndTheNoteStays()
+    {
+        var tab = Noted("by-itself");
+        var (ctx, handler, navigation) = At("choose", _ => AccountTestContext.Reply(HttpStatusCode.OK, Wobbly), tab);
+        using var __ = ctx;
+
+        Sent(ctx, navigation);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Picked(handler), Is.EqualTo(new[] { """{"id":"w"}""" }));
+            Assert.That(tab.Kept.Values, Is.EqualTo(new[] { "by-itself" }));
+        });
+    }
+
+    [Test]
+    public void AfterAChangeByItself_WithNoneLeft_GoesToNoAccess()
+    {
+        var (ctx, _, navigation) = At("choose", _ => AccountTestContext.Reply(HttpStatusCode.OK, None),
+            Noted("by-itself"));
+        using var __ = ctx;
+
+        Sent(ctx, navigation);
+
+        Assert.That(navigation.Uri, Is.EqualTo("http://localhost/no-access"));
+    }
+
+    [Test]
+    public async Task ASwitch_LeavesItsNote_ForThePageItLandsOn()
+    {
+        var tab = new TabStorage();
+        var (ctx, _, _) = At("choose", _ => AccountTestContext.Reply(HttpStatusCode.OK, Here), tab);
+        using var __ = ctx;
+        var cut = Drawn(ctx);
+
+        await cut.Find("button.row-link").ClickAsync();
+
+        Assert.That(tab.Kept.Values, Is.EqualTo(new[] { "switched" }));
+    }
+
+    [Test]
+    public async Task APick_WithNoneChosenBefore_LeavesNoNote()
+    {
+        var tab = new TabStorage();
+        var (ctx, _, _) = At("choose", _ => AccountTestContext.Reply(HttpStatusCode.OK, Two), tab);
+        using var __ = ctx;
+        var cut = Drawn(ctx);
+
+        await cut.Find("button.row-link").ClickAsync();
+
+        Assert.That(tab.Kept, Is.Empty);
+    }
+
+    [Test]
+    public async Task SigningOut_ForgetsTheTabsNote()
+    {
+        var tab = Noted("by-itself");
+        var (ctx, _, _) = At("choose", _ => AccountTestContext.Reply(HttpStatusCode.OK, Two), tab);
+        using var __ = ctx;
+        var cut = Drawn(ctx);
+
+        await cut.FindAll("button").Single(b => b.TextContent == "Sign out and use another account").ClickAsync();
+
+        Assert.That(tab.Kept, Is.Empty);
+    }
+
+    /// <summary>A tab an earlier page left this note in.</summary>
+    private static TabStorage Noted(string change)
+    {
+        var tab = new TabStorage();
+        tab.Kept["louis-agent.tenant-change"] = change;
+        return tab;
+    }
+
     /// <summary>A signed-in Ann at this address, the tenants' routes answered by <paramref name="tenants"/>.</summary>
     private static (BunitContext Context, StubHandler Handler, NavigationManager Navigation) At(string address,
-        Func<HttpRequestMessage, HttpResponseMessage> tenants)
+        Func<HttpRequestMessage, HttpResponseMessage> tenants, TabStorage? tab = null)
     {
         var (ctx, handler) = AccountTestContext.New(request =>
         {
@@ -263,6 +363,7 @@ public class WhichOnePageTests
                 ? tenants(request)
                 : AccountTestContext.Reply(HttpStatusCode.OK, """{"providers":[]}""");
         });
+        ctx.Services.AddSingleton(new TenantChangeNote(tab ?? new TabStorage()));
         var navigation = ctx.Services.GetRequiredService<NavigationManager>();
         navigation.NavigateTo(address);
         return (ctx, handler, navigation);

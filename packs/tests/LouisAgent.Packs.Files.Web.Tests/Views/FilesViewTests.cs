@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using LouisAgent.Packs.Files.Web.Reading;
 using LouisAgent.Packs.Files.Web.Views;
+using LouisAgent.Web.Access;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Components.Chat.Shell;
 using LouisAgent.Web.Components.Packs;
@@ -40,6 +41,7 @@ public class FilesViewTests
     {
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         var handoff = new ChatHandoff("chat");
+        ctx.Services.AddSingleton<IAccountAccess>(NoAccountAccess.Instance);
         ctx.Services.AddSingleton(handoff);
         ctx.Services.AddSingleton(new AgentApi(
             new HttpClient(new StubHandler(request => Answer(request, fileFails)))
@@ -128,6 +130,60 @@ public class FilesViewTests
         await view.Find(".file-actions [data-part=file-close]").ClickAsync();
 
         Assert.That(view.FindAll(".file-viewer"), Is.Empty);
+    }
+
+    /// <summary>The host's files are not drawn, nor read, before it is known that this person may see them.</summary>
+    [Test]
+    public void UntilTheAnswerIsYes_NothingIsDrawn_AndNothingRead()
+    {
+        using var ctx = new BunitContext();
+        var access = new HeldAccess();
+        var (view, read) = RenderAsking(ctx, access);
+        Assert.Multiple(() =>
+        {
+            Assert.That(view.Markup, Is.Empty);
+            Assert.That(read, Is.Empty);
+        });
+
+        view.InvokeAsync(() => access.Answer.SetResult(true));
+        view.WaitForState(() => view.FindAll(".tree-row.file").Count == 1, TimeSpan.FromSeconds(10));
+    }
+
+    /// <summary>A member, or anybody whose standing couldn't be read, gets nothing of them.</summary>
+    [Test]
+    public void ToOneWhoMayNotSee_NothingIsDrawn_AndNothingRead()
+    {
+        using var ctx = new BunitContext();
+        var access = new HeldAccess();
+        access.Answer.SetResult(false);
+
+        var (view, read) = RenderAsking(ctx, access);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(view.Markup, Is.Empty);
+            Assert.That(read, Is.Empty);
+        });
+    }
+
+    /// <summary>The view over this answer, with each path it asked the API for.</summary>
+    private static (IRenderedComponent<FilesView> View, List<string> Read) RenderAsking(BunitContext ctx,
+        IAccountAccess access)
+    {
+        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        List<string> read = [];
+        ctx.Services.AddSingleton(access);
+        ctx.Services.AddSingleton(new ChatHandoff("chat"));
+        ctx.Services.AddSingleton(new AgentApi(
+            new HttpClient(new StubHandler(request =>
+            {
+                read.Add(request.RequestUri!.AbsolutePath);
+                return Answer(request, fileFails: false);
+            }))
+            {
+                BaseAddress = new Uri("http://localhost/")
+            }, new ChatSettings()));
+        return (ctx.Render<FilesView>(), read);
     }
 
     /// <summary>The view registers under the name the pack gave its screen, so the site can draw it.</summary>

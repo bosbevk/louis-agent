@@ -2,6 +2,7 @@ using LouisAgent.Api.Contracts.Admin.Screens;
 using LouisAgent.Packs.Git.Web.Branches;
 using LouisAgent.Packs.Git.Web.Branches.Records;
 using LouisAgent.Packs.Git.Web.Views.Branches;
+using LouisAgent.Web.Access;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Components.Packs;
 using Microsoft.AspNetCore.Components;
@@ -15,7 +16,9 @@ public partial class GitBranchesView : IScreenView
     private GitBranchDetail? _branch;
     private GitCommitDetail? _commit;
     private string? _openKey, _error;
+    private bool _maySee;
 
+    [Inject] private IAccountAccess Access { get; set; } = null!;
     [Inject] private AgentApi Api { get; set; } = null!;
     [Inject] private GitHistory History { get; set; } = null!;
 
@@ -24,6 +27,9 @@ public partial class GitBranchesView : IScreenView
 
     /// <summary>Whether the open branch is waiting for a merge or a delete.</summary>
     private bool OpenIsBusy => _branch is { } open && History.Pending(open.Branch.Name) is not null;
+
+    /// <summary>Asks once whether this person may see the host's branches; until then nothing is drawn.</summary>
+    protected override async Task OnInitializedAsync() => _maySee = await Access.MaySeeHostAsync();
 
     /// <summary>Opens a branch; if it can't be read, says why and leaves the list as it is.</summary>
     private Task OpenBranchAsync(string name) => ReadAsync(async () =>

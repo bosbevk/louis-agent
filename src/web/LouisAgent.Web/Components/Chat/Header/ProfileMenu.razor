@@ -5,6 +5,17 @@
     <Toggle>@Initial</Toggle>
     <ChildContent>
         <MenuText Badge="@Initial" Text="@Who" Note="@Detail"/>
+        @* Where they are, and the way to another, for somebody with more than one. *@
+        @if (_menu.HasSeveralTenants)
+        {
+            <MenuDivider/>
+            @if (_menu.TenantName is { } tenant)
+            {
+                <MenuHeader Text="@tenant"/>
+            }
+            <MenuItem Icon="user" Text="@_menu.SwitchLabel" Href="choose"/>
+            <MenuDivider/>
+        }
         <MenuItem Icon="coin" Text="@Text.BuyCredits" OnClick="() => OnComingSoon.InvokeAsync(Text.Credits)"/>
         <MenuDivider/>
         <MenuHeader Text="@Text.Theme"/>

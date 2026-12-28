@@ -3,9 +3,9 @@ using LouisAgent.Accounts.Contracts;
 using LouisAgent.Accounts.Contracts.Tenants;
 using LouisAgent.Web.Accounts.Client;
 using LouisAgent.Web.Accounts.Client.Navigation;
+using LouisAgent.Web.Accounts.Client.Tenants;
 using LouisAgent.Web.Accounts.Text;
 using Microsoft.AspNetCore.Components;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Web.Accounts.Pages.Tenants;
 
@@ -22,11 +22,9 @@ public partial class NoAccessPage
 
     [Inject] private AccountApi Api { get; set; } = null!;
     [Inject] private AccountState State { get; set; } = null!;
-    [Inject] private AccountText AccountText { get; set; } = null!;
-    [Inject] private IServiceProvider Services { get; set; } = null!;
+    [Inject] private AccountText Text { get; set; } = null!;
+    [Inject] private TenantChangeNote Note { get; set; } = null!;
     [Inject] private NavigationManager Navigation { get; set; } = null!;
-
-    private TenantWords Words => Services.GetService<TenantWords>() ?? new TenantWords();
 
     /// <summary>Reads who is signed in, afresh: somebody who is in a tenant has no business here.</summary>
     protected override async Task OnInitializedAsync()
@@ -51,11 +49,11 @@ public partial class NoAccessPage
         catch (AccountApiException ex) when (ex.Status == HttpStatusCode.NotFound)
         {
             // Given and taken again between the two calls.
-            Say(Words.StillNone);
+            Say(Text.StillNoAccess);
         }
         catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
         {
-            Say(AccountText.SomethingWentWrong, failed: true);
+            Say(Text.SomethingWentWrong, failed: true);
         }
         finally
         {
@@ -70,7 +68,7 @@ public partial class NoAccessPage
         switch (reply.Tenants)
         {
             case []:
-                Say(Words.StillNone);
+                Say(Text.StillNoAccess);
                 break;
             case [var only]:
                 await Api.ChooseTenantAsync(new ChooseTenantBody(only.Id));
@@ -94,11 +92,13 @@ public partial class NoAccessPage
         }
         catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
         {
-            Say(AccountText.SomethingWentWrong, failed: true);
+            Say(Text.SomethingWentWrong, failed: true);
             return;
         }
 
         State.Clear();
+        // The next person on this tab hears nothing of this one's.
+        await Note.ForgetAsync();
         Navigation.NavigateTo(AccountPages.Login, forceLoad: true);
     }
 }
