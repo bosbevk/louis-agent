@@ -33,11 +33,13 @@ path, not at its packages, so the site has to sit at `demos/{site}/web/{site}/`,
 2. **Add the project to `louis-agent-solution.sln`** under `demos/acme/web`, and to the list in `SolutionLayoutTests`,
    which holds that the solution's tree is the disk.
 3. **Serve it from a program.** The API serves a site from its own address, so a site needs no settings of its own. A
-   site is served by the program that references it, as `demos/louis-agent/hosts/LouisAgent.CodingApi` references
-   the code-review app. Copy that small program into `demos/acme/hosts/`, name your identities and packs in it, and
-   reference your site from it. Give its `appsettings.Development.json` an `Agent:AuditDirectory` outside the
-   repository, such as `../../../../louis-agent-audit/acme` beside the clone, as the other programs' do: a host
-   won't start with its audit record inside `Agent:WorkspaceRoot`, where the agent's file tools could change it.
+   site is served by the program that references it. Copy the starter's, `demos/starter/hosts/LouisAgent.Starter.Api`,
+   into `demos/acme/hosts/`, and add the copy to the solution and to `SolutionLayoutTests` too. Give the copy its own
+   project name, namespace and `UserSecretsId`, so it reads none of the starter's secrets. Point its project reference
+   and `.Site<…>` at your site, and name your identities and packs in it. Its `appsettings.Development.json` keeps
+   `Agent:AuditDirectory` outside the repository, so change only the last part, to
+   `../../../../../louis-agent-audit/acme`. A host won't start with its audit record inside `Agent:WorkspaceRoot`,
+   where the agent's file tools could change it.
 
 The site it makes offers two themes, glass and flat, and opens in glass, light. A visitor picks another with the
 switch in the chat's settings or at the foot of the admin's sidebar. The browser remembers it, so the next page and the
@@ -66,6 +68,141 @@ yours to fill:
 | No accounts | Drop `.Accounts(…)` from your `WebsiteAreas.Name`, the `LouisAgent.Web.Accounts` reference, `AccountLayout` and the two `@using LouisAgent.Web.Accounts…` lines in `_Imports.razor`. The chat's menu then draws the guest's ([Change the web](change-the-web.md#change-the-account-pages)) |
 | Your admin | `.Admin(typeof(AdminLayout))` is the frame and its home at `/admin`. Each part inside is an area you name after it, which brings its pages, its sidebar links and its card on the home: `.Overview(count => count.Tool("SendLead", "leads"))` and `.Packs()`. Drop one and its card and links go with it. An admin area without `.Admin(…)` stops the site at start-up, and says so |
 | A pack's screens | Nothing, for a described screen: the packs' menu and page list it. For a pack's own view, reference its project under `packs/web/`, add `XWebViews.AddTo(views)` in the packs' lambda, `.Packs(views => XWebViews.AddTo(views))`, and list its Sass |
+
+## Name your product when accounts are on
+
+Accounts are on once the site's program has `Accounts:SqlUrl`. The program then needs your product in its `Products`
+section, or it doesn't start. The program you copied has two entries in `appsettings.json`, the starter's, so make them
+yours. `starter` is the product your customers use, and `starter-admin`, at `admin.localhost`, is the operator's: the
+one for whoever runs the site. Give each your own id and list every address it is reached at. At an address no entry
+lists, the pages still load, but the chat and the sign-in get a 404.
+[Setup](../SETUP.md#products-the-products-a-host-serves) has each setting and an example.
+
+A proxy in front of the program has to pass the visitor's `Host` header through, since that is the address the
+product is found by. And a site has accounts or the open door for visitors (`Api:Door:Identities`), not both.
+
+Outside Development the program also needs `Accounts:SignInKeysDirectory`, a folder for the keys behind every
+sign-in, or it doesn't start. [Setup](../SETUP.md#the-keys-behind-every-sign-in) says what that folder has to be.
+
+With accounts off and no product named, there is nothing to set. Remove the copied entries then, because a named
+product limits the addresses even without accounts.
+
+Reload any admin tab that was open before you turned accounts on.
+
+## When somebody belongs to more than one
+
+One account can belong to several homes or companies, and the person uses one at a time. A new account joins your
+product's open tenant and no other, and no page adds it to another yet, so a second membership is a row in the accounts
+database.
+
+Somebody with one goes straight in. With several they see *Which home or company?* at `/choose` when they sign in, and
+pick one. Somebody with none reads that they don't have access yet, and whom to ask. To switch later, they press *Switch
+home or company* at the foot of the chat's sidebar or in its profile menu, or *Switch* on their profile page. The choice
+is kept in the sign-in, which every tab in that browser shares, so a switch changes their other open tabs too. The next
+page says *You're now using* the one they picked.
+
+If the one they are using is taken away, the next call that would use it is refused and nothing is done. What they had
+typed isn't sent on. With one left, it is chosen for them and the page says so. With several left, the page says *You
+can't use that one any more.* and they pick. With none left, they get the no-access page and can sign out.
+
+Chats aren't kept apart by home or company yet. After a switch, a person's own earlier chats still show in that browser.
+
+The chat says it by itself. Any other page somebody can land on after a change, such as the starter's landing page, puts
+the framework's `ArrivalNotice` at its top.
+
+## Become the operator
+
+With accounts on, the site's admin doesn't open with a key. It opens for the operator: a person your settings name,
+signed in at the operator's address with a second step. A second step is the code from an authenticator app, or a
+passkey. A recovery code isn't one.
+
+![Becoming the operator: start the program, register at the operator's address, set up the second step, sign in with it, read your account's id, name it in the settings and start again](diagrams/spawn-a-site-operator.svg)
+
+The very first operator always goes this way: the second step is set up while the account is still an ordinary one, and
+only then does its id go into the settings. Once the settings name an account, only a sign-in that did a second step may
+change its second step, so it can't set up a first one.
+
+First give the program an accounts database, a SQL Server you can reach, and a key of its own. A host with accounts
+doesn't start with the key check off, and no key, as the copied Development settings would leave it. Both are secrets,
+so they go in your program's user secrets:
+
+```bash
+dotnet user-secrets set "Accounts:SqlUrl" "your connection string" --project demos/acme/hosts/Acme.Api
+dotnet user-secrets set "Api:ApiKey" "a key of your own" --project demos/acme/hosts/Acme.Api
+```
+
+1. **Start the program, the first time.** No mail is sent yet, so the confirmation link goes to the log, and the log
+   shows it only in full when `Agent:LogContent` is `full`. That setting writes what people type into the log too, so
+   use it on your own machine alone:
+
+   ```bash
+   Agent__LogContent=full dotnet run --project demos/acme/hosts/Acme.Api
+   ```
+
+2. **Register at the operator's address**, `http://admin.localhost:5101/register` with the starter's port. Open the
+   confirmation link from the log, then sign in.
+3. **Set up the second step** on `/profile`. Turn two-factor on: add the key to your authenticator app and type its
+   code. Keep the recovery codes it shows, apart from your password. A passkey does the job too.
+4. **Sign out, then sign in again** with your password and the code, or with the passkey. The second step counts for
+   the sign-in it was done in.
+5. **Find your account's id.** Open `http://admin.localhost:5101/account/me` and copy `userId`.
+6. **Name yourself.** Only now, with the second step set up, put the id in `Accounts:Operators`. First look through the
+   passkeys on `/profile`, and remove any you don't know. If in doubt about the code, turn it off and set it up again,
+   which gives a new key and new recovery codes.
+
+   ```json
+   "Accounts": {
+     "Operators": [ "the userId you copied" ]
+   }
+   ```
+
+7. **Start the program again.** `/account/me` now says `"operator": "ready"`, and `/admin` opens.
+
+Sign in at `/login` before you open `/admin`. To anybody signed out an admin page reads as not found, at the operator's
+address too.
+
+From then on you find the admin at the foot of the chat's sidebar. When it needs your second step, the admin page asks
+for it where you are: a passkey, or your password and a code. With accounts on it asks for no key.
+
+A second step counts for twelve hours, which `Accounts:SecondStepMaxAge` changes. After that the admin asks for it
+again. No browser is remembered for an
+operator, at any address, so each sign-in with the password asks for the code.
+
+**If an account was named too early**, without a second step, or you broke off the way back below after your last
+recovery code, finish it through the settings. Take the id out of `Accounts:Operators`, start the program, set the
+second step up on `/profile`, put the id back, and start again. The start's warning and the refusal on the profile both
+say this.
+
+### If you lose your second step
+
+With a second passkey, sign in with it, and the admin opens at once. Otherwise a recovery code signs you in, keeps the
+admin closed, and gives you a limited time to set up a new second step:
+
+1. Sign in at `/login` with your password, and type a recovery code where the code is asked for.
+2. In that same browser, open `/admin`. The page offers a new second step: set up an authenticator app, adding the key
+   it shows to your new phone, or add a passkey. Don't sign in with your password again in between.
+3. With an app, type its first code. That ends the old app, the old recovery codes and your other sign-ins, and gives you
+   ten new codes, so keep them. With a passkey, the old app stays until you turn it off on `/profile`.
+4. Press **Sign in with it**, and sign in with the new code or the new passkey.
+
+Stopping before that first code leaves you what you had: the old app and the recovery codes you haven't used keep
+working. The code you signed in with stays used.
+
+`Accounts:RecoveryMaxAge` sets how long you have: `01:00:00`, an hour, by default, from `00:05:00` to `1.00:00:00`. If it
+takes longer, sign in with another recovery code. With none left, go through the settings as above.
+
+Somebody with only a passkey has no recovery codes, since those come with the app's code. So add a second passkey or
+the code beside it, and when you replace one, add the new one before you remove the old.
+
+With no app, no passkey and no recovery code left, make a new account. Set up its second step first, then put its id in
+`Accounts:Operators` in the old one's place, and start the program again.
+
+### What the log tells you
+
+Each change to an operator's second step is a warning in the log, with the account's id and what was done: a recovery
+code used, the code turned on or off, new recovery codes, a passkey added or removed. It holds no code, key or address.
+It reads `On the operator's account <id>: <change>.` If that wasn't you, take the id out of `Accounts:Operators` and
+start the program again. A start also warns how many of the named operators have no second step, and what to do.
 
 ## Name your areas in one place
 

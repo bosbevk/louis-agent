@@ -57,6 +57,25 @@ something other than what you set. Azure reads the sites' secrets from the vault
 each app's yaml, each env line named for the setting it gives (`Llm__Profiles__anthropic__ApiKey`); `deploy.ps1 secrets`
 fills the vault from each site's store ([Deploy the sites](guides/deploy-the-sites.md)).
 
+The starter's stack is the third: its API with accounts on, SQL Server for the people and MongoDB for their chats.
+Its `demos/starter/docker/settings.ps1` writes `secrets.api.env`, `secrets.sql.env` and `secrets.mongo.env`, one for
+each service, into the folder `demos/starter/config/.env` names as `STARTER_SECRETS_FOLDER`. Copy `.env.example`
+beside it to `.env` and name the folder there. Set four secrets in the `louis-agent-starter` store, then write the
+files and start the stack:
+
+```bash
+dotnet user-secrets set "Api:ApiKey" "a key of your own" --id louis-agent-starter
+dotnet user-secrets set "Llm:Profiles:anthropic:ApiKey" "the model's key" --id louis-agent-starter
+dotnet user-secrets set "Stack:SqlPassword" "a password" --id louis-agent-starter
+dotnet user-secrets set "Stack:MongoPassword" "another password" --id louis-agent-starter
+pwsh demos/starter/docker/settings.ps1
+pwsh demos/starter/docker/up.ps1 up -d --build
+```
+
+The API then answers on `http://127.0.0.1:5102`. Each password is 12 to 128 characters of small letters, digits, and
+capitals or `.`, `_`, `~` or `-`, with at least one of each of those three kinds. A database takes its password the
+first time it starts on an empty volume, and keeps that one.
+
 ## Every setting
 
 The settings are in sections, one options class each. The sections a program reads depend on what its composition
@@ -126,14 +145,188 @@ with its retention anchor. Where a tool's description tells the model a limit, i
 
 | Setting | Meaning |
 |---|---|
-| `ApiKey`, `Auth` | The API's key, a secret: every call but the open ones sends it as `x-api-key` or `Authorization: Bearer`. Without it the API refuses to start, unless `Auth` is `off`, which is for a development machine whose ports stay on `127.0.0.1`: with no key it answers only requests made to `localhost` or a loopback address, and under `/v1` none that a browser says comes from another site; a key that is set is checked either way |
-| `Admin:Key` | The admin portal's key, a secret; it falls back to `ApiKey`, and with neither the portal is closed |
+| `ApiKey`, `Auth` | The API's key, a secret: every call but the open ones sends it as `x-api-key` or `Authorization: Bearer`. Without it the API refuses to start, unless `Auth` is `off`, which is for a development machine whose ports stay on `127.0.0.1`: with no key it answers only requests made to `localhost` or a loopback address, and under `/v1` none that a browser says comes from another site; a key that is set is checked either way. With accounts on, a host with no key and `Auth` `off` doesn't start |
+| `Admin:Key` | The admin portal's key on a host without accounts, a secret; it falls back to `ApiKey`, and with neither the portal is closed. With accounts on it opens nothing: the portal is [the operator's](#the-operator) |
 | `Door:Identities`, `Door:SessionsPerDay` | The guide's door: the identities a visitor may open a session as with no key and no sign-in, and how many such sessions one address may open a day, under one cap across them all. None, or 0, shuts the door; past it the API answers 429. Behind a proxy set `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`, or every visitor has the proxy's address and they share one count |
 | `Door:VisitorSalt` | A secret key: with it, a visitor's requests carry a `visitor` tag on the ledger, an HMAC of their address and the UTC day, never the address. None, no visitor is tagged |
 | `Door:MessagesPerChat`, `Door:MessageCharacters` | How many messages a visitor may send in one chat, 50, and how long each may be in characters, 24,000, the page it carries and what is attached counted with its words, each attachment as the prompt writes it. Past the count the API answers 429, past the length 413, both in plain words. Each is a whole number of 1 or more; anything else stops the host as it starts, naming the key. The key and a signed-in person aren't held to them |
 | `Sessions:Store`, `Sessions:Url`, `Sessions:Retention` | Where the chats are kept: `memory`, the default, where a restart ends every chat, or `mongo` at the address given, where a chat is read back on its next message; and how long an idle chat is kept, 30 days by default |
 | `SiteAddress:Address` | A site's one address (`https://louis-agent.dev`): every page's canonical link is on it, and a page asked for on another host answers a 301 there. None, a page answers on whatever address it was asked at |
 | `Limits:…` | The API's own limits: how long an idle chat stays in memory, what a chat may send and keep, what its routes read |
+
+### `Products`: the products a host serves
+
+A host that serves a product names it here, one entry for each, under an id of your choosing. The address a request
+came in on then says which product it asks for. A host with accounts needs at least one.
+
+| Setting | Meaning |
+|---|---|
+| `{id}:Hosts` | The host names the product is reached at, such as `shop.example`, without scheme, port or path. None by default, and a named product needs one or more |
+| `{id}:Audience` | `customers` (the default) or `operator`, the one who runs the host |
+| `{id}:Tenant`, `:OpenTenant` | The operator's product names its `Tenant`, a customers' one may name an `OpenTenant`. Both empty by default. No `OpenTenant` may be an operator's product's `Tenant`: the start stops and names both settings |
+| `{id}:Identity`, `:Toolsets` | The product's own agent and toolsets. Both empty by default |
+
+```json
+"Products": {
+  "shop": {
+    "Hosts": [ "shop.example", "localhost" ],
+    "OpenTenant": "shop"
+  }
+}
+```
+
+The host acts on the addresses. With accounts on, it uses the tenants too. As it starts, it makes each tenant a
+product names, as `Tenant` or `OpenTenant`, and gives that tenant the product. It does so only when the two never had
+a row, so a product somebody took away stays away. A new account made at a product's address joins that product's
+`OpenTenant`, as a member.
+
+A sign-in belongs to the product it was made at, and a signed-in person chooses which of their own tenants to work in.
+The host reads and checks `Identity` and `Toolsets`, and nothing uses those two yet.
+
+The coding demo's API names a product `coding` and the starter's a product `starter`, each at `localhost` and
+`127.0.0.1`. The starter's also names `starter-admin`, the operator's, at `admin.localhost`. Every other program names
+none unless you add one. What is refused at an unlisted address, and what stops the start, is in
+[the API's doc](projects/LouisAgent.Api.md#configuration).
+
+### The operator
+
+The operator is whoever runs the host: they read every product's talks and set its budgets. On a host with accounts
+that is a person, not a key. The admin routes, the shared workspace and its git open for a signed-in operator at the
+address of a product whose `Audience` is `operator`.
+
+`Accounts:Operators` lists who that is, by the ids of their accounts, and is empty by default. Nothing else makes
+somebody the operator. The operator also needs a second step, a code from an authenticator app or a passkey, done no
+longer ago than `Accounts:SecondStepMaxAge`: `12:00:00` by default, from `00:05:00` to `1.00:00:00`. A recovery code is
+no second step, and no browser is remembered for an operator.
+
+The first operator sets up their second step while their account is still an ordinary one, and only then does their id
+go into `Accounts:Operators`. An operator who lost it signs in with a recovery code, and then has
+`Accounts:RecoveryMaxAge`, `01:00:00` by default, from `00:05:00` to `1.00:00:00`, to set up a new one in that browser.
+Both ways, and what to do when they don't work, are in [Spawn a site](guides/spawn-a-site.md#become-the-operator).
+
+`Accounts:RecoveryMaxAge` also sets how long a new authenticator app waits for its first code, for anybody's account.
+Until that code, the old app and the recovery codes left keep working.
+
+Reload any admin tab that was open before you turned accounts on.
+
+A host without accounts keeps `Api:Admin:Key` and reads neither setting.
+
+### The keys behind every sign-in
+
+A sign-in is a cookie, and the host reads it only with the key it was made with. `Accounts:SignInKeysDirectory` names
+the folder those keys are kept in, and it is empty by default. With accounts on, a program outside Development needs a
+folder that only the app's own user can reach, or it doesn't start. Name one that lasts through a restart, such as a
+Docker volume, since the start can't tell that for you. Development alone starts without one, and the log warns you.
+
+Every copy of the API names the same folder, shared between them. Copies with a folder each can't read each other's
+sign-ins, so people are signed out at random.
+
+Two more things keep the folder away from the agent. When `Agent:Scripts:RunAs` names a user, the start asks that this
+user doesn't own the folder and can't read it, write in it or go into it. It asks about each folder above it too: that
+user must not own one, or write in one. A sticky folder such as `/tmp` passes, but not where a link on the way lies in
+it. Outside Development, name a user of its own there, which works on Linux; while it is empty the log warns you. And a
+program that takes the accounts with `.Accounts()` doesn't start while the folder is `Agent:WorkspaceRoot` or lies
+inside it, since the agent's file tools work there. It doesn't start either when no workspace is named or a path can't
+be followed.
+
+When the start refuses, its message names the folder. If it is the keys' folder, make the app's own user its owner,
+with mode 700. If it is a folder above, make that one the app's user's or root's, with nobody else writing in it. Or name
+a folder somewhere else, though not in `/tmp`, which a machine empties.
+
+`Accounts:SignInKeysCheckTimeout` is how long the start waits for each of those questions about the user: `00:00:10` by
+default, from `00:00:01` to `00:01:00`. A value outside that stops the start, and the message gives the range. A later
+answer stops it too, and no value switches a check off.
+
+Where the folder holds no key to use, one copy of the program at a time makes it, under a lock in the accounts'
+database. A copy waits a minute at most for its turn, then stops, and its message says what to do.
+
+On a new server with no database yet, start one copy, wait until it is up, when its `/health` answers, and then start
+the others. If two made the database at the same moment, one of them stops and has to be started again. The database may
+then be left with `READ_COMMITTED_SNAPSHOT` off, the SQL Server option a new database of the accounts has on, which lets
+a read go on while another write is under way. Look, with your database's name:
+
+```sql
+SELECT is_read_committed_snapshot_on FROM sys.databases WHERE name = N'LouisAgentStarter';
+```
+
+If it says 0, stop every copy of the API, and put it on from the `master` database:
+
+```sql
+ALTER DATABASE [LouisAgentStarter] SET READ_COMMITTED_SNAPSHOT ON;
+```
+
+The statement wants no other connection to that database, and waits while there is one
+([ALTER DATABASE SET options](https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-database-transact-sql-set-options)).
+
+The starter's stack and the coding demo's mount a volume of the API's own at `/sign-in-keys`, and their Docker settings
+name it. How the checks work is in [the accounts' doc](projects/LouisAgent.Accounts.md#3-the-cookie).
+
+**Upgrading a product that has accounts.** Name the folder before the new version starts, or it won't. Its first start
+signs everybody out, and each person signs in again, once. A link already sent to confirm an account or reset a
+password stops working too, so that person asks for a new one.
+
+**Backups.** The keys aren't encrypted where they lie, so keep a copy of the volume as you keep a password. If the keys
+are lost, everybody signs in again and the links already sent stop working. Accounts, passwords and chats are in the
+databases, which the keys don't touch. On the starter's stack, `down -v` deletes the people, their chats, the keys and
+the audit record.
+
+### Upgrading an accounts database
+
+An accounts database that holds accounts isn't upgraded until you say a copy of it was taken. No older version runs
+on the database afterwards, so the copy is the way back. A database with no accounts is upgraded by itself.
+
+First, set up the host:
+
+- Name your products in [`Products`](#products-the-products-a-host-serves).
+- Name your old tenant as your product's `OpenTenant`, or as its `Tenant` when the product is for the operator, never
+  both. Your old tenant is what `Accounts:DefaultTenant` said, or `site` if you never set it. That setting is gone.
+- Know what `OpenTenant` opens: whoever registers at the product's address joins that tenant as a member, as every new
+  account did under `Accounts:DefaultTenant`.
+- Name [the folder for the sign-in keys](#the-keys-behind-every-sign-in). Outside Development the new version doesn't
+  start without it.
+
+Then upgrade:
+
+1. Start the new version. It stops, changes nothing, and says how many accounts there are and which name to set.
+2. Stop every copy of the old version.
+3. Take a copy of the database.
+4. Set `Accounts:CopyTakenBefore` (in the environment, `Accounts__CopyTakenBefore`) to the name the error gave.
+5. Start the new version again.
+
+The name is that of the upgrade, so the next upgrade asks for another one, and a name left set does no harm. The host
+can't see whether a copy was really taken. It takes your word.
+
+If people join your site only by invitation, name your old tenant as `OpenTenant` for step 5 only, in the environment
+(`Products__{id}__OpenTenant`). If step 5 stops on shared emails or names, keep it for the start that does upgrade.
+Do that start while nobody outside can reach the site, because whoever registers meanwhile joins your old members.
+
+Close the site before step 2, while the old version still runs, for example by stopping its proxy or ingress. Then open
+each of its addresses from a phone that isn't on your network. None may answer. Checked now, silence means the site is
+closed, not just that nothing is running.
+
+Then take the setting away and start again, and only after that open the site. Your old members' tenant keeps the
+product, and a new account joins no tenant. Keep the product's id the same in both starts. Registering itself stays
+open to anybody at `/account/register`, and such an account belongs to no tenant.
+
+If two accounts share an email or a user name, step 5 stops too. It changes nothing and lists the accounts by their
+ids. To settle it:
+
+1. Start the old version again.
+2. Give one account of each pair another email or user name, which keeps both. Deleting one loses what hangs on it,
+   such as its passkeys.
+3. Stop the old version and take a new copy, because the first one is now out of date.
+4. Start the new version.
+
+The upgrade makes each account a member of the tenant it had, with its id, password, passkeys and logins as they were.
+[The accounts' doc](projects/LouisAgent.Accounts.md#11-storage) tells how.
+
+After this version everybody signs in again, once. Two changes are behind it, and together it is still once: a
+sign-in now belongs to a product's id, and [its keys now stand in the folder you name](#the-keys-behind-every-sign-in).
+Giving a product another id later signs its people out. `Accounts:CookieDomain` is no longer a setting.
+
+After the start, look in the log for a warning that a tenant has members and no product. It matters: those people can
+sign in, but they are in no tenant until theirs gets a product. If they had a web address of their own, name a product
+with that address, and name the tenant there.
 
 ### The other sections
 
@@ -143,7 +336,7 @@ with its retention anchor. Where a tool's description tells the model a limit, i
 | `McpServers` | Other MCP servers whose tools the agent uses, in a program that says `AddMcpServers()`: under `Servers`, each one's `Address`, `Tools`, `Hash`, `Trusted`, `ReadsLinks` and `Skill`; under `Limits`, how long connecting, listing and a call or a read may take, how often a server is asked, how large a reply may be, and how many of a server's links a chat keeps and for how long. A server with no `Hash` is off until a person has read its tools ([Use a server's tools](guides/use-a-servers-tools.md)) |
 | `Acp` | Rider's ACP server: `MountMappings`, `host-path=container-path` pairs such as `C:\Code=/repositories`, so Rider's paths resolve in a container; `Rider:Endpoint`, `Rider:AutoDiscover` and `Rider:ProjectPath`, for Rider's MCP tools, which it lists in its log; `Limits:AttachmentCharacters` |
 | `AuditMongo` | The MongoDB audit store, read when `Agent:AuditStore` is `mongo`: `Url`, its database's address signing in as the store's own user, a secret given only through the environment (`AuditMongo__Url`), missing or unreadable stopping the start; and `WriterLease`, how long a writer counts as alive after each renewal (30 seconds, from 5 seconds to 10 minutes). A nonzero `Limits:Host:AuditRetentionMonths` beside it stops the start too. The setup a person runs first is in [its doc](projects/LouisAgent.Core.Audit.Mongo.md#6-the-setup-a-person-runs) |
-| `Accounts` | Signing in: `SqlUrl`, the accounts' database, a secret; `DefaultTenant`, `CookieDomain`, and each provider's `ClientId` and `ClientSecret` under `Google`, `Microsoft` and `LinkedIn`. A provider with half its keys, or an address that can't be read, stops the start ([Register a sign-in provider](guides/register-a-sign-in-provider.md)) |
+| `Accounts` | Signing in: `SqlUrl`, the accounts' database, a secret; `CopyTakenBefore`, empty by default, your word that a copy was taken before [an upgrade](#upgrading-an-accounts-database); `SignInKeysDirectory`, empty by default, [the folder the sign-in keys are kept in](#the-keys-behind-every-sign-in); `SignInKeysCheckTimeout`, how long each check of that folder and of those above it may take, `00:00:10` by default, from `00:00:01` to `00:01:00`, anything else stopping the start with the range in the message; `MaxPasskeys`, the most passkeys an account can have, `10` by default, from `1` to `50`, anything else stopping the start with the range in the message, where an account that has more keeps them all and signs in with each, and one more is refused until one is taken off; `Operators`, empty by default, the account ids of [the operator](#the-operator); `SecondStepMaxAge`, how long the operator's second step counts, `12:00:00` by default, from `00:05:00` to `1.00:00:00`, anything else stopping the start with the range in the message; `RecoveryMaxAge`, how long after a recovery code an operator may set up a new second step, `01:00:00` by default, from `00:05:00` to `1.00:00:00`; and each provider's `ClientId` and `ClientSecret` under `Google`, `Microsoft` and `LinkedIn`. A provider with half its keys, or an address that can't be read, stops the start ([Register a sign-in provider](guides/register-a-sign-in-provider.md)). With accounts on, the host also needs a product in [`Products`](#products-the-products-a-host-serves) |
 | `Evals` | The evals: `DataFolder`, where their runs are kept, `JudgeProfile`, `JudgeModel` and `JudgeThinking`, the profile, model and effort every run is judged on (Anthropic's, Sonnet 5.5, thinking high), and `TurnTime`, how long the agent may take over one turn ([Run an eval](guides/run-an-eval.md)) |
 | `Now` | The `/now` page's `GitHubToken`, optional and read-only: the calls that list the repository's commits count against its own limit rather than the 60 an hour GitHub allows an address ([its doc](projects/LouisAgent.SiteNow.md#configuration)) |
 | `Site` | A site's own `DataFolder`, where its host keeps what an admin saved, such as the CV |

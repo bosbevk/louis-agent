@@ -79,7 +79,7 @@ public class ExternalLoginTests
     }
 
     [Test, Order(1)]
-    public async Task AFirstSignIn_MakesAConfirmedAccount_InTheTenant_AndGoesBack()
+    public async Task AFirstSignIn_MakesAConfirmedAccount_InTheOpenTenant_AndGoesBack()
     {
         var ann = ScriptedAnswer.Proving("google", "g-1", "ann@example.com") with { Name = "Ann Example" };
         using var back = await ComeBackAsync(_host.Client, ann);
@@ -275,13 +275,14 @@ public class ExternalLoginTests
     }
 
     /// <summary>
-    /// A new account whose login can't be kept isn't kept either; this login's id is longer than its column.
+    /// A new account that can't be kept whole isn't kept at all: the login's id is longer than its column, or the
+    /// address has a character no account's can have.
     /// </summary>
-    [Test]
-    public async Task ALoginThatCannotBeKept_LeavesNoAccount()
+    [TestCase("half@example.com", 200)]
+    [TestCase("o'half@example.com", 20)]
+    public async Task ALoginThatCannotBeKept_LeavesNoAccount(string email, int length)
     {
-        const string email = "half@example.com";
-        string key = new('k', 200);
+        string key = new('k', length);
         using var browser = _host.NewBrowser();
 
         using var back = await ComeBackAsync(browser, ScriptedAnswer.Proving("google", key, email));
@@ -314,7 +315,7 @@ public class ExternalLoginTests
         using var back = await first.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
             await using var saving = await first.Database.BeginTransactionAsync();
-            var user = User("home", email);
+            var user = User(email);
             first.Users.Add(user);
             first.UserLogins.Add(new IdentityUserLogin<string>
             {

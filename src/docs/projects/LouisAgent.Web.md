@@ -140,6 +140,16 @@ it what it knows, the voice, the place and the time zone, as a `ChatOpening`.
 A site can reach into the frame for two things: to put a draft in the message box, and to say something is coming
 soon.
 
+On a site with accounts the sidebar's foot also says where the person is. Somebody with more than one home or company
+reads "You're using X." there, above the settings, with a link to switch. Whoever may open the admin finds a link to it
+in the same place. The profile menu offers both too, but neither every site nor a phone draws that menu.
+
+Someone who just changed homes or companies is told so once, on the page they land on. `ArrivalNotice`, in
+`Components/Arrival/`, asks for the words after its first draw, puts them in a `Notice` and gives that the focus, so a
+screen reader reads it out. In the chat it stands above the messages. It stays there until the person closes it, sends
+something, or the chat has news of its own, since by then they have moved on. A page without the chat, such as the
+starter's landing page, draws the same control at its top.
+
 What the frame keeps that can be tested without drawing it is a plain class in `Shell/`: renaming a chat, this
 browser's settings, choosing a language, a chat's costs. `ChatShell` holds these and only passes them on.
 
@@ -225,6 +235,16 @@ with a key or by a signed-in person has none, and needs none. A chat saved with 
 lost, gets a 404 on its next message, so the runner marks it ended: it can still be read, but not carried on. The
 secret lives in `localStorage` like the chats, so a script injected into the page could read it; that is what any
 chat kept in the browser risks.
+
+**A call that isn't found may be about where the person is.** On a site with accounts a person works in one home or
+company at a time, and one can be taken away from them while a page is open. The server then answers their next call
+with a 404, the same as for a chat it let go. So `AgentApi` asks `IAccountAccess`, the seam part 6 tells of, which of the
+two it is. If it's about the chat, everything goes on as above. If the home or company is gone, the person is on their
+way to choose another, and what they wrote for the old one goes nowhere. The call isn't sent again, no other call leaves
+the page (`IsChoiceGone`), and the chat takes no more messages. `TurnPlayer` takes the refused words out of the chat
+before it is saved, and marks the chat as left, so the next page doesn't open it. The words aren't put back in the box
+either, and the guide in the corner, which asks a question again when its talk is gone, doesn't ask this one. An admin
+route is never asked about: it answers whoever runs the host, whatever home they chose.
 
 **The stream becomes a turn.** `TurnStream` folds the API's events (thinking, text, tool calls, usage) into the
 `Turn` and its `Block`s, which is what the page shows. A sub-session's events go to its `Delegation`, so a
@@ -331,7 +351,9 @@ only `http(s)` and `mailto`. Images load only from the shops' own image hosts, o
 in the same turn. So a model-written image can't send the chat's data elsewhere.
 
 **Nothing is kept on the server.** `ChatStore` keeps chats in the browser's `localStorage`, each visitor's chat with
-its secret. `ChatSettings` keeps the API key and the admin key there too.
+its secret, and the API key and the admin key there too. On a site with accounts a sign-in does what the two keys did:
+no call carries either, and the ones from before there were accounts are taken out as soon as the page knows of them.
+The sidebar's settings have a field for the API key only once it's known that there are no accounts.
 
 #### The same chat, in a corner of any page
 
@@ -1184,18 +1206,31 @@ Three areas come with the framework.
 **The overview**, `Overview(count => count.Tool("SendLead", "leads"))`, names the tools it counts. The API
 counts every tool and names no pack. Its page at `/admin/overview` draws the API's overview in the reader's
 currency: today's and the month's talks, their cost and the counted tools, the month's talks by part of the
-site and by who answered, in one colour, and the latest talks, in a table that scrolls sideways on a phone. Each talk says whether it was
-yours or a visitor's: when a browser holds the admin key, `AgentApi` tells the API that each session it opens is the
-admin's, and a refused key only loses the mark, never the chat.
+site and by who answered, in one colour, and the latest talks, in a table that scrolls sideways on a phone. Each talk
+says whether it was yours or a visitor's. When a browser holds the admin key, or its person is signed in as the
+operator on a site with accounts, `AgentApi` tells the API that each session it opens is the admin's. A refusal only
+loses the mark, never the chat.
 
 **The packs**, `Packs(views => …)`, are the packs' screens and uploads, with their menu and the packs page at
 `/admin/packs`.
 
 An admin area named without the frame is refused at start-up.
 
-**Every card reads the same way.** Each card loads the key and reads. When the API refuses, it tells the home, so
-the home asks for the key once, and a saved key makes every card read again. The cards share a base class for
-that (`AdminCardBase`, a Template Method), and the refusal goes through `AdminAccess` (an Observer).
+**One place asks who the admin is for.** Every admin page names `AdminFrame` as its layout, so nothing of the admin
+draws before the frame has asked. It asks `IAccountAccess` what stands before the admin, which part 6 explains, and
+follows the answer while the page is open. On a host without accounts, and for the operator once their second step is
+done, it draws the page. An operator who still has to give that step gets the sign-in the accounts brought, in the
+page's place. Once they have, the page draws and its heading gets the focus. For anybody else the site says what it says
+of any address it doesn't have. While the answer is on its way nothing is drawn. When no answer comes, a quiet line says
+so and offers to try again, without a word about an admin. After a "Try again" that worked, the heading of what is then
+drawn gets the focus too. This only decides what is drawn. The API refuses the same calls by itself.
+
+**Every card reads the same way.** Each card reads, on a host without accounts with the key the browser keeps. When the
+API refuses, the card tells the home, so the home says it once for all of them. The cards share a base class for that
+(`AdminCardBase`, a Template Method), and the refusal goes through `AdminAccess` (an Observer). `AdminGate` draws what
+went wrong. Only on a host without accounts it also has a box for the key, and a saved key makes every card read again.
+A card that couldn't be read says that the person may not have access or that the API didn't answer, which is true with
+and without accounts.
 
 **The frame has slots.** `AdminShell` is the sidebar, the phone's top bar and the content column. A site's small
 layout fills its slots: `Brand`, `Links`, `Top` and the page, plus the way back. An empty slot leaves no gap. A
@@ -1206,11 +1241,30 @@ every site.
 
 ### 6. What a site can opt into
 
-**Accounts, through one seam.** The account pages and their client are
+**Accounts, through two seams.** The account pages and their client are
 [LouisAgent.Web.Accounts](LouisAgent.Web.Accounts.md), a library on top of this one that a site opts into. All
-this library knows of accounts is `IAccountMenu`, declared beside the chat's profile menu: are there accounts, who
-is signed in, the two labels, load, changed, sign out. The menu asks for it once. When a site registered nothing
-it holds `NoAccounts`, a Null Object, so the guest's menu draws with no branch for that case.
+this library knows of accounts is two interfaces. `IAccountMenu`, declared beside the chat's profile menu, is for what
+is shown of a person: are there accounts, who is signed in, which home or company they use and whether they have more
+than one, the sentence that says so (`UsingNow`), whether the way to the admin is shown (`ShowsAdmin`), the labels,
+load, changed, sign out. The profile menu and the sidebar both ask it. When a site registered nothing they hold
+`NoAccounts`, a Null Object, so the guest's menu draws with no branch for that case.
+
+`IAccountAccess`, in `Access/`, is for what a person may do. The API client asks it whether their home or company is
+gone, as part 2 tells. A view of something that belongs to the host itself, such as the workspace's git or its files,
+asks it `MaySeeHostAsync` and draws nothing on a no, since the API would answer that person nothing. The page someone
+lands on after a change asks it once for the words that say where they are now. `AddSiteAreas` registers
+`NoAccountAccess` when no area brought the real one. It says yes to every view and asks nothing of the API, so a site
+without accounts works as it always has.
+
+The same interface says what stands between a person and the admin, as an `AdminDoor`. Without accounts that is a
+`Key`: the pages draw, and the key is asked for once the API refuses. With accounts, who is signed in decides. The
+admin is `Open` to the operator, or it waits for their `SecondStep`, and to anybody else it is `NotThere`. While
+nobody knows yet it is `NotKnown`, and nothing of the admin is drawn. `AgentApi` goes by the same answer, through
+`CallAccess`: a call carries a key, the admin's or the chat's, only where the door is a `Key`. A browser that still
+keeps one has the door read with its first call, whichever call that is, since both have to go once there are accounts.
+When the API refuses an admin call, it has the door read anew, and `AdminDoorChanged` tells the page. The component that
+asks for the operator's second step comes from an area, as `SiteArea.OperatorSignIn`, and the admin finds it in
+`SiteAreas`. So this library names the place and never the sign-in.
 
 Every call to the API still says it is the app's own, with an `X-Requested-With` header. That is what lets a
 signed-in person's cookie count in place of a key.
@@ -1564,7 +1618,10 @@ the select and its list together, inside an `@supports`, then draws the list as 
 chosen item tinted and ticked. A browser that can't hand it over keeps its own list. A field that can't be changed
 shows quiet words and a pointer that says no. `DataTable` (`Controls/Tables/`) draws rows in the admin's table look, its
 columns declaring themselves inside it as `Column`s, each a text or other controls, and a quiet line when there are
-no rows. `Figures` and `Figure` stand values over their names; `QuietLine` says something softly; `Panel` (`Controls/Cards/`)
+no rows. `Figures` and `Figure` stand values over their names; `QuietLine` says something softly, and sets one part of
+it in bold (`Bold`) where its words have a `{0}`, such as an email; `Notice` (`Controls/Labels/`) is a line a person can
+close, named by its own words for a screen reader, with a name for its button (`CloseLabel`), a place for layout classes
+(`Class`) and a way for the page to give it the focus (`FocusAsync`); `Panel` (`Controls/Cards/`)
 is the theme's pane with label words over its heading, the one panel every page uses; `PageTop` is a page's title,
 its line and its actions, apart from `Meta/PageHead`, which says what a page is to a search; `ActionButton` and
 `ActionLink` are the theme's quiet button, one doing, one going.
@@ -1574,12 +1631,17 @@ The rest follow the same idea, a shape a page repeats drawn once. Words in runni
 a piece of a line or a block named by its part so a test finds what it holds, with no look of their own. A link
 is `Links/`'s `PlainLink`, `ChipLink`, `Breadcrumbs` or `TurnLinks`, and a button that stays on the page is
 `Actions/Buttons/`'s `PressButton`, drawn by the same `ButtonKind` as `LinkButton`, both asking `ButtonKinds` for
-its classes. In `Rows/`, `RowLink` makes the whole row a link and `RowButton` makes it a button, and the two share one
+its classes. It can be off for a while (`Disabled`), such as while its press is on its way. A browser takes the focus
+from a button that is turned off, so the one that was pressed takes it back once it is on again. In `Rows/`, `RowLink` makes the whole row a link and `RowButton` makes it a button, and the two share one
 look. A button row has its heading, a second line if you give it one, and whatever you put at its end, such as a count
 or an arrow. A screen reader reads all of it as the button's name, so an arrow that is only decoration should hide
 itself with `aria-hidden`. A long name wraps, breaking a word if it has to, and the end keeps its place, taking half
 the row at the most. The row is at least 52 px high, and a press calls `OnClick` once. A disabled row does nothing and
-is written in the theme's quiet words rather than faded, so a row that waits can still say why. The same folder holds
+is written in the theme's quiet words rather than faded, so a row that waits can still say why. It takes the focus back
+as a `PressButton` does, and a page can also put the focus on a row itself (`FocusAsync`), as when the row that was
+pressed is gone. A row can be the `Current` one, the one the person is on now, which it shows and a screen reader says.
+`RowList` stands rows one under the next as a list, which a screen reader counts, for a place that would otherwise put
+space between them, such as a card. The same folder holds
 `SignedRow` and `ToneText`, words in the colour of what they mean, a status a screen reader reads out when asked. A
 check that met or missed is `Checks/`'s `CheckLine`, its tick in the framework's green (`--web-ok`) and its cross in
 the red (`--bs-danger`), never Bootstrap's success, which is a visitor's messages. A choice of a few is `Switches/`'s
@@ -1618,6 +1680,7 @@ This section is for looking a file up, not for reading through. Each row is a fo
 | Path | What's in it |
 |---|---|
 | `Api/` | `AgentApi`, `AgentApiException` (an error with its status). The events are the session-stream reader's `SessionEvent`s (`LouisAgent.SessionStream`). `Api/Budgets/`: `BudgetApi`, a chat's calls to the site's budgets (its visitor's day, its ask, going on) |
+| `Access/` | `IAccountAccess`, what the web asks of accounts about what a person may do, and `NoAccountAccess`, the answers when a site has none; `AdminDoor`, what stands between a person and the admin; `CallAccess`, which key a call carries and what a refusal says of the person |
 | `Api/AskedToolset.cs`, `Api/ScriptLanguage.cs` | The browser side's own copies of the names it uses (it cannot reference core); a test in `api.tests` checks them against core's, so they cannot drift (ADR 0043) |
 | `Chats/` | The records (`Chat`, `Turn`, `Block`, `BlockKind`, `Attachment`), the stream's folding (`TurnStream`, `Delegation`, `WorkStatus`, `RolePhases`, `SubagentAnswer`) and `ChatRunner`. `Chats/Playing/`: `TurnPlayer`, a stream of events played into a turn, the same for every way a turn starts, and `MessageRefusal` with `MessageRefusals`, why the API refused a message. `Chats/Files/`: `AttachmentReader`, the files a person picked, read into the next message. `Chats/Approvals/`: `PendingApproval` with its `ApprovalState`, `ApprovalAnswer`, `DecisionSent` and `ChatApprovals`, a turn's requests for approval and the answers sent to them, and in `Skills/` `DraftedSkill` and `SkillAnswer`, the skills made and the decisions sent; the calls are `Api/Approvals/ApprovalApi`, the cards `Controls/Turns/Approvals/ApprovalCard` and `SkillCard`, its words `Text/Approvals/ApprovalText` on `ChatText`. `Chats/Asks/`: `ChatAsks` and `BudgetAskWatch`, a stopped chat's ask checked and going on. `Chats/Words/`: `ChatWords`, a new chat's title and an error in the app's words |
 | `Chats/Calls/` | `CardCall`, `OfferCall`, `Offered`, `OfferChoice`, `CardsLast`, `CallWords` (the answer an offer or a form carries): the tool calls the chat draws (F127.4.1); `Windows/`: `WatchedAsk`, an ask shown in its agent's window, and `WindowAsk`, the ask handed to that window with its chat's secret |
@@ -1637,12 +1700,13 @@ This section is for looking a file up, not for reading through. Each row is a fo
 | `Controls/Widget/Door/Answering/` | `AnswerLine`, the widgets of one guide in line to answer, `Answerer`, one widget's place in it, and `PlaceWatch`, which tells the guide in place's answerer when its place is on screen |
 | `Controls/Site/Addresses/` | `SiteAddresses`, the rule that writes a place's address and reads one back; the catch-all that opens a place is in [LouisAgent.Web.Places](LouisAgent.Web.Places.md) (F164.1) |
 | `Controls/Graphs/` | `GraphView`, a flow drawn from a `GraphSpec`; `DiagramFigure`, any kind of the diagram engine's pictures drawn inline by its own renderer (F164.1) |
-| `Components/Admin/`, `Components/Frames/`, `Layout/` | `AdminGate`; `AdminCardBase` and `AdminAccess`, every area's card on the home and the one ask for a refused key (F144), the card itself the control `Controls/Cards/AdminCard` and the admin's frame `Controls/Frames/AdminShell`; `Admin/Reset/`, Reset my session, `SessionReset` and its button `ResetSession` with its module (F153); `SiteFrames`, the site's two layouts; `AdminFrame`, the layout that hands over to the site's |
+| `Components/Admin/`, `Components/Frames/`, `Layout/` | `AdminGate`; `AdminCardBase` and `AdminAccess`, every area's card on the home and the one ask for a refused key (F144), the card itself the control `Controls/Cards/AdminCard` and the admin's frame `Controls/Frames/AdminShell`; `Admin/Reset/`, Reset my session, `SessionReset` and its button `ResetSession` with its module (F153); `SiteFrames`, the site's two layouts; `AdminFrame`, the layout every admin page names, which asks what stands before the admin and hands over to the site's |
+| `Components/Arrival/` | `ArrivalNotice`, the words that say once where a person is after they changed homes or companies, for any page they land on |
 | `Components/Chat/Header/Menu/` | `IAccountMenu`, what the profile menu asks of accounts, and `NoAccounts`, the answer when a site has none (CL30); the real side is in [LouisAgent.Web.Accounts](LouisAgent.Web.Accounts.md) |
 | `Components/Packs/`, `Components/Screens/` | `PackViews` and `IScreenView`, which component draws a screen; `PackMenu`, the packs area's sidebar links (the packs page, then a link per screen); `PackOffer`, what the packs offer, which the menu, the packs page and `PacksCard` read (F144); in `Table/`, `ScreenTable`, the default, with its cells; in `Acting/`, `ScreenActionButton`; in `Forms/`, `ScreenForm` and `ScreenRowsEditor` ([ADR 0086](../adr/0086-a-packs-screens-are-described.md)) |
 | `Pages/` | `FrameworkPages`, the list a site's router takes; in `Admin/`, `Screen`, the one page every pack's screen opens on, `ScreenRow`, a row's form, and `Imports`, the Uploads page; `AdminHome`, the admin's home, `Overview` and `Packs` |
 | `Components/Imports/` | `ImportCard`, an upload by default, which reads a file no bigger than the upload size `GET /v1/limits` answers, and `ImportForm`, the rules of when a preview or a save may run |
-| `Components/Chat/` | `MessageList`, `Composer`, `ComposerButtons`, `ChatUsageBar`, `Notice`, `Toast` |
+| `Components/Chat/` | `MessageList` and `ChatUsageBar`; the rest a chat is drawn with are controls: `Composer` and `ComposerButtons` in `Controls/Compose/`, `Notice` in `Controls/Labels/`, `Toast` in `Controls/Text/` |
 | `Components/Chat/Shell/` | `ChatShell`, the whole frame, with `ChatOpening` and `ChatShellEmpty`, the two records it hands a site, and `ChatHandoff`, how a screen's button opens the chat with a draft |
 | `Components/Chat/Sidebar/`, `Header/`, `Search/` | `ChatSidebar`, `ChatListItem`, `ChatMenu`, `LocationPicker`, `MotionToggle`; `ChatHeader`, `CreditsMenu`, `LanguageMenu`, `ProfileMenu`; `ChatSearch` |
 | `Components/Chat/Composing/`, `Turns/`, `Panels/` | `MessageBox`, `ComposerTools`; `UserActions`, `AnswerActions`; `WorkPanel`, `WorkItem`, `WorkStep` |
@@ -1684,7 +1748,13 @@ mirror the library's.
 
 The chat's logic has `ChatRunnerTests`, `TurnStreamTests`, `DelegationTests`, `WorkStatusTests` and
 `SubagentAnswerTests`. `Chats/Playing/` holds a refused message: `MessageRefusalsTests` why it was refused,
-`RefusedMessageTests` what goes back in the box, and `StartNewChatTests` leaving a full chat and reloading.
+`RefusedMessageTests` what goes back in the box, `StartNewChatTests` leaving a full chat and reloading, and
+`ChoiceGoneMessageTests` that words written for a home or company that is gone are sent once and stay nowhere.
+`ChoiceGoneCallsTests`, in `Access/`, hold which calls are asked about, and that none leaves the page after it.
+`AdminCallsTests`, beside them, hold which call carries which key, and that a refused admin call has the door read anew.
+`OperatorSignInTests`, in the accounts' `Components/Operators/`, hold what the admin draws for each answer,
+`AdminFrameTests`, in `Layout/`, the layout it draws in, and `AdminGateTests` where a key is asked for.
+`ArrivalNoticeTests`, `ChatArrivalTests` and `SidebarSwitchTests` hold what a page says of where a person is.
 `FullChatTests` in `Controls/Widget/Door/Full/` holds the same in the guide's widget: the button, the day's cap, a
 proxy's 429 and a reload. Its views have `TurnViewTests`, `BlocksViewTests`, `DelegationCardTests` and
 `CurrencySwitcherTests`, and `DrawnCardTests` in `Controls/Graphs/` and `OfferCardsTests` in `Controls/Questions/`. The frames have

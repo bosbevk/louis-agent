@@ -9,6 +9,9 @@
     overflow-wrap: anywhere;
     @include list-row.row();
 
+    /* The name is what a person looks for, so it is large and bold. */
+    &-heading { font-size: 16px; font-weight: 700; }
+
     /* The end never gives way to a long name, and never takes more than half the row. */
     &-end { max-width: 50%; }
 

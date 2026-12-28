@@ -45,7 +45,7 @@ public partial class ExternalCodeForm
             State.Set(await Api.MeAsync());
             await OnSignedIn.InvokeAsync();
         }
-        catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
             // An empty box is only asked for the code again, which is no failure.
             _said = AccountErrors.OfCode(ex, Text);

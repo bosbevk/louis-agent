@@ -14,4 +14,10 @@ public sealed class AgentApiException(HttpStatusCode status, string message) : E
     /// in front of it, such as a proxy or a gateway.
     /// </summary>
     public ApiErrorKind? Kind { get; init; }
+
+    /// <summary>
+    /// Whether the call was refused because the home or company the person chose is no longer theirs. They are on their
+    /// way to choose another, so nothing is sent again or kept to send.
+    /// </summary>
+    public bool IsChoiceGone { get; init; }
 }

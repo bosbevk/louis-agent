@@ -1,8 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- F61.1: the framework's accounts. ASP.NET Core Identity on EF Core and SQL Server, a tenant on every account from
-       the host name, and the /account routes a host maps beside the agent's API. A library, like LouisAgent.Api: a
-       demo's program calls its three start-up methods. It names no site and no product. -->
+  <!-- F61.1: the framework's accounts. ASP.NET Core Identity on EF Core and SQL Server, a membership for each tenant a
+       person is in, the product from the host name, and the /account routes a host maps beside the agent's API. A
+       library, like LouisAgent.Api: a demo's program calls its three start-up methods. It names no site and no
+       product. -->
   <ItemGroup>
     <!-- A library, so ASP.NET comes as a framework reference, with the usings the web SDK gives an app. -->
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

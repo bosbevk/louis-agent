@@ -6,7 +6,9 @@ using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Accounts.Components.Profile;
 
-/// <summary>Gives an account that signs in only through a provider a password of its own; the state takes the account after.</summary>
+/// <summary>
+/// Gives an account that signs in only through a provider a password of its own; the state takes the account after.
+/// </summary>
 public partial class SetPassword
 {
     private string _password = "", _again = "";
@@ -39,7 +41,7 @@ public partial class SetPassword
             _notice = new AccountErrorView(Text.PasswordSet, []);
             _isError = false;
         }
-        catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
             _notice = AccountErrors.Of(ex, Text);
             _isError = true;

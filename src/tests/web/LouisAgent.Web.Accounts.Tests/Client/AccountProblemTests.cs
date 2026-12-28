@@ -1,3 +1,4 @@
+using LouisAgent.Accounts.Contracts.Refusals;
 using LouisAgent.Web.Accounts.Client;
 
 namespace LouisAgent.Web.Accounts.Tests.Client;
@@ -27,6 +28,22 @@ public class AccountProblemTests
                 "Passwords must be at least 6 characters.", "Passwords must have at least one digit ('0'-'9')."
             }));
         Assert.That(problem.Detail, Is.Null);
+    }
+
+    /// <summary>
+    /// A refusal of ours is told by its name, from every other one and from a failure that says nothing.
+    /// </summary>
+    [TestCase("""{"status":400,"errors":{"SecondStepNeeded":["First."]}}""", AccountRefusal.SecondStepNeeded)]
+    [TestCase("""{"status":404,"detail":"NoProductHere"}""", AccountRefusal.NoProductHere)]
+    [TestCase("""{"status":400,"errors":{"AuthenticatorCodeWrong":["Not the code."]}}""", null)]
+    [TestCase("""{"status":401,"detail":"LockedOut"}""", null)]
+    [TestCase("", null)]
+    public void ARefusalOfOurs_IsToldByItsName(string body, AccountRefusal? expected)
+    {
+        var problem = AccountProblem.Read(body);
+
+        Assert.That(Enum.GetValues<AccountRefusal>().Where(problem.Is),
+            Is.EqualTo(expected is { } one ? [one] : Array.Empty<AccountRefusal>()));
     }
 
     [TestCase(null)]

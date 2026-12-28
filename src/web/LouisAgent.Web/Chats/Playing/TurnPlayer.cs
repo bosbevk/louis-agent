@@ -63,6 +63,10 @@ public sealed class TurnPlayer(
             if (turn.StopReason is null && turn.Error is null)
                 turn.Error = string.Format(text.AnswerCutShort, (int)(clock.GetUtcNow() - started).TotalSeconds);
         }
+        catch (AgentApiException ex) when (ex.IsChoiceGone)
+        {
+            LetGo(chat, turn);
+        }
         catch (AgentApiException ex) when (ex.Status == HttpStatusCode.NotFound)
         {
             chat.Ended = true;
@@ -81,5 +85,16 @@ public sealed class TurnPlayer(
             await store.SaveAsync();
             changed();
         }
+    }
+
+    /// <summary>
+    /// Forgets words that were for a home or company the person can't use any more, and leaves their chat, so the next
+    /// page opens neither. A chat that held nothing else goes with them, since its title is those words.
+    /// </summary>
+    private void LetGo(Chat chat, Turn turn)
+    {
+        chat.Turns.Remove(turn);
+        chat.LeftForANewOne = true;
+        if (chat.Turns.Count == 0) store.Chats.Remove(chat);
     }
 }

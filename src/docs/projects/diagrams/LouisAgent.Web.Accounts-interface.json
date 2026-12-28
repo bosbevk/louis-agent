@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Web.Accounts: the interface design",
-  "caption": "The account pages a site opts into: one area adds them, a client for the accounts API, the state every page reads, and the framework's account corner filled in.",
+  "caption": "The account pages a site opts into: one area adds them, a client for the accounts API, the state every page reads, and the framework's two account interfaces filled in.",
   "classes": {
     "types": [
       {
@@ -28,7 +28,8 @@
           "+MeAsync() AccountInfo?",
           "+RegisterAsync, LoginAsync, SignInWithCodeAsync, LogoutAsync",
           "+ConfirmEmailAsync, ForgotPasswordAsync, ResetPasswordAsync",
-          "+UpdateProfileAsync, DeleteAccountAsync, passkeys"
+          "+UpdateProfileAsync, DeleteAccountAsync, passkeys",
+          "+ReadTenantsAsync, ChooseTenantAsync"
         ]
       },
       {
@@ -48,12 +49,27 @@
       {
         "id": "imenu",
         "name": "IAccountMenu",
-        "kind": "interface, LouisAgent.Web",
+        "kind": "in LouisAgent.Web",
         "tone": "violet"
       },
       {
+        "id": "access",
+        "name": "AccountAccess"
+      },
+      {
+        "id": "iaccess",
+        "name": "IAccountAccess",
+        "kind": "in LouisAgent.Web",
+        "tone": "violet"
+      },
+      {
+        "id": "tenants",
+        "name": "OwnTenants",
+        "kind": "the person's own, read once"
+      },
+      {
         "id": "pages",
-        "name": "LoginPage, RegisterPage, ProfilePage, ResetPasswordPage...",
+        "name": "LoginPage,RegisterPage, ProfilePage, ResetPasswordPage...",
         "kind": "the pages, in the AccountFrame"
       },
       {
@@ -112,6 +128,26 @@
       },
       {
         "from": "menu",
+        "to": "tenants",
+        "kind": "holds"
+      },
+      {
+        "from": "services",
+        "to": "access",
+        "kind": "creates"
+      },
+      {
+        "from": "access",
+        "to": "iaccess",
+        "kind": "implements"
+      },
+      {
+        "from": "access",
+        "to": "tenants",
+        "kind": "holds"
+      },
+      {
+        "from": "tenants",
         "to": "state",
         "kind": "holds"
       },

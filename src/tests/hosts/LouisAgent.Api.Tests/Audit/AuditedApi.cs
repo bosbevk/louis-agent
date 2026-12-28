@@ -1,11 +1,11 @@
 using System.Net.Http.Json;
 using System.Security.Claims;
 using LouisAgent.Abstractions.Sessions;
-using LouisAgent.Accounts.Contracts;
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions;
+using LouisAgent.Api.Tests.Tenancy;
 using LouisAgent.Choices;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Records.Attribution;
@@ -102,7 +102,12 @@ internal sealed class AuditedApi : IAsyncDisposable
         AgentHostContext? host = null;
         var app = ApiTestHost.Build(keyCheckOff ? null : Key, model: DeskModel.Create(),
             morePacks: [HostAuditTools.Pack], moreIdentities: [Desk, Front], openDoor: door,
-            services: (_, built) => host = built, beforeTheGate: gate => gate.Use(WithAnnsCookie),
+            services: (builder, built) =>
+            {
+                host = built;
+                new PlayedAccounts("ann", "tenant-1").AddTo(builder.Services);
+            },
+            beforeTheGate: gate => gate.Use(WithAnnsCookie),
             onAPort: asksAgents, llm: asksAgents ? TestModels.HaikuAndQwen() : null, audit: sink);
         await app.StartAsync();
         if (hashKey is not null) host!.Agent.AuditHashKey = hashKey;
@@ -189,7 +194,7 @@ internal sealed class AuditedApi : IAsyncDisposable
     private static Task WithAnnsCookie(HttpContext context, RequestDelegate next)
     {
         context.User = new ClaimsPrincipal(new ClaimsIdentity(
-            [new Claim(ClaimTypes.NameIdentifier, "ann"), new Claim(AccountClaims.Tenant, "tenant-1")], "cookie"));
+            [new Claim(ClaimTypes.NameIdentifier, "ann")], "cookie"));
         return next(context);
     }
 }

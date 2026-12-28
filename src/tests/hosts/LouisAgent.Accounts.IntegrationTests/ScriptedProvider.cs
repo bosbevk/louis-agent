@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using LouisAgent.Abstractions.Tenancy.Routes;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -15,7 +16,8 @@ namespace LouisAgent.Accounts.IntegrationTests;
 internal static class ScriptedProvider
 {
     /// <summary>Maps the route a <see cref="ScriptedAnswer"/> is sent to.</summary>
-    public static void Map(WebApplication app) => app.MapGet("/test/external", SignInAsync);
+    public static void Map(WebApplication app) =>
+        app.MapGet("/test/external", SignInAsync).WithMetadata(RouteCallers.Anyone);
 
     /// <summary>The provider says this in the person's browser, then the callback runs.</summary>
     public static async Task<HttpResponseMessage> ComeBackAsync(HttpClient browser, ScriptedAnswer answer,

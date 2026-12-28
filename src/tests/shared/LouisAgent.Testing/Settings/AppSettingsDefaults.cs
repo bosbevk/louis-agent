@@ -10,8 +10,9 @@ namespace LouisAgent.Testing.Settings;
 
 /// <summary>
 /// A program's <c>appsettings.json</c> as its options write it: every section its builder bound, every setting at its
-/// default, a text left unset, a secret among them, written empty. A map of settings objects, the model profiles, keeps
-/// the entries and values the committed file holds, each written with every key its record has. The file is a golden.
+/// default, a text left unset, a secret among them, written empty. A map of settings objects, the model profiles or
+/// the products, keeps the committed file's entries and values, each with every key its record has. The file is a
+/// golden.
 /// </summary>
 public static class AppSettingsDefaults
 {
@@ -43,8 +44,7 @@ public static class AppSettingsDefaults
         foreach (var bound in Sections.DropRepeats(sections))
         {
             var holder = SectionIn(file, bound.Section);
-            var options = Activator.CreateInstance(bound.Options)!;
-            foreach (var (key, value) in Settings(options, At(kept, bound.Section), bound.Section, keepValues: false))
+            foreach (var (key, value) in SectionSettings(bound, At(kept, bound.Section)))
                 holder[key] = value;
         }
 
@@ -125,6 +125,15 @@ public static class AppSettingsDefaults
         holder?.FirstOrDefault(entry => string.Equals(entry.Key, key, StringComparison.OrdinalIgnoreCase)).Value;
 
     /// <summary>
+    /// One section's keys: the entries the file holds, for a section that is itself a map, such as the products; else
+    /// its type's settings.
+    /// </summary>
+    private static IEnumerable<(string Key, JsonNode? Value)> SectionSettings(BoundSection bound, JsonObject? kept) =>
+        EntryType(bound.Options) is { } entry
+            ? Entries(kept, entry, bound.Section).Select(pair => (pair.Key, pair.Value?.DeepClone()))
+            : Settings(Activator.CreateInstance(bound.Options)!, kept, bound.Section, keepValues: false);
+
+    /// <summary>
     /// Each setting an options object binds, in the order its type declares it: kept from the file where the file
     /// chooses it, or where the object is an entry of a map the file holds; else at its value.
     /// </summary>
@@ -140,6 +149,7 @@ public static class AppSettingsDefaults
         bool keepValues) => property.PropertyType switch
         {
             _ when fromFile is JsonValue chosen && (keepValues || ChosenInTheFile.Contains(at)) => chosen.DeepClone(),
+            _ when fromFile is JsonArray listed && keepValues => listed.DeepClone(),
             var type when EntryType(type) is { } entry => Entries(fromFile as JsonObject, entry, at),
             var type when value is not null && IsOptionsObject(type) => Nested(value, fromFile as JsonObject, at,
                 keepValues),
@@ -202,7 +212,7 @@ public static class AppSettingsDefaults
         Enum choice => JsonValue.Create(Wire(choice)),
         TimeSpan time => JsonValue.Create(time.ToString("c", CultureInfo.InvariantCulture)),
         Uri address => JsonValue.Create(address.ToString()),
-        IConvertible number when type.IsPrimitive || value is decimal => JsonValue.Create(
+        IConvertible number when value.GetType().IsPrimitive || value is decimal => JsonValue.Create(
             Convert.ToDecimal(number, CultureInfo.InvariantCulture)),
         IDictionary map => new JsonObject(map.Cast<DictionaryEntry>().Select(entry => KeyValuePair.Create(
             Convert.ToString(entry.Key, CultureInfo.InvariantCulture)!,

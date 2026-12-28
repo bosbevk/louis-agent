@@ -68,8 +68,8 @@ public class ChatLookupTests
     }
 
     /// <summary>
-    /// A request's caller is what it brought: the key the gate saw, the person its claims name, the chat's secret in
-    /// its header.
+    /// A request's caller is what it brought: the key the gate saw, the person the gate took, the chat's secret in its
+    /// header.
     /// </summary>
     [Test]
     public void ACaller_IsWhatTheRequestBrought()
@@ -80,6 +80,7 @@ public class ChatLookupTests
         {
             User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "ann")], "cookie"))
         };
+        AgentKeyGate.MarkSignedIn(person, scope: null);
         var visitor = new DefaultHttpContext();
         visitor.Request.Headers[ApiHeaders.ChatSecret] = "s3cret";
 

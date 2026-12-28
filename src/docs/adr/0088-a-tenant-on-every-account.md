@@ -1,6 +1,6 @@
 # 0088. A tenant on every account, resolved from the host name
 
-**Status:** Accepted · **Date:** 2026-11-07 (Louis: "make sure while building we take tenants into account, cause
+**Status:** Superseded by [0147](0147-one-account-many-tenants-the-host-names-the-product.md) · **Date:** 2026-11-07 (Louis: "make sure while building we take tenants into account, cause
 companies could be tenants on business.mypuls.co.za, where this login is more for mypuls.co.za") · **Recorded:** 2026-11-07
 
 ## Context

@@ -14,6 +14,15 @@
 @if (State.Me is { } me)
 {
     <PageTop Title="@Text.Profile" Lead="@Text.ProfileIntro"/>
+    <FormNotice Message="@(Failed == "signout" ? Text.SignOutFailed : null)" IsError="true"/>
+    @* Which home or company they are in, and the way to another, for somebody with more than one. *@
+    @if (Tenants is { HasSeveral: true, CurrentName: { } tenant })
+    {
+        <FormSection>
+            <QuietLine Text="@string.Format(Text.UsingNow, tenant)"/>
+            <ActionLink Text="@Text.Switch" Href="choose"/>
+        </FormSection>
+    }
     <ProfileDetails Me="me"/>
     <ChangeEmail/>
     <ChangePassword Me="me"/>
@@ -24,6 +33,7 @@
     <TwoFactorSection Me="me"/>
     <DeleteAccount Me="me" OnDeleted="GoHome"/>
     <FormSection>
+        <FormNotice Message="@_notSignedOut" IsError="true"/>
         <ActionButton Text="@Text.SignOut" OnClick="SignOutAsync"/>
     </FormSection>
 }

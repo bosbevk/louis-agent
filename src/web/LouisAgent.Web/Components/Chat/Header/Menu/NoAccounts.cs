@@ -21,9 +21,21 @@ public sealed class NoAccounts : IAccountMenu
 
     public string? Email => null;
 
+    public string? TenantName => null;
+
+    public bool HasSeveralTenants => false;
+
+    public bool ShowsAdmin => true;
+
+    public string AdminLabel => "Admin";
+
+    public string? UsingNow => null;
+
     public string SignInLabel => "";
 
     public string RegisterLabel => "";
+
+    public string SwitchLabel => "";
 
     /// <summary>Nothing ever changes here, so nobody is kept to tell.</summary>
     public event Action? Changed

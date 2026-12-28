@@ -279,9 +279,9 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <g class="crd-icon quiet" transform="translate(479 400) scale(0.75)">
         <path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3" />
       </g>
-      <text class="crd-name quiet" x="509" y="414" text-anchor="start">The admin key</text>
-      <text class="pic-text" x="479" y="440" text-anchor="start">Its own routes behind Api:Admin:Key: prompts, imports and the</text>
-      <text class="pic-text" x="479" y="457" text-anchor="start">packs' screens.</text>
+      <text class="crd-name quiet" x="509" y="414" text-anchor="start">The admin's routes</text>
+      <text class="pic-text" x="479" y="440" text-anchor="start">Prompts, imports and the packs' screens: the operator's with</text>
+      <text class="pic-text" x="479" y="457" text-anchor="start">accounts, the admin key's without.</text>
     </g>
     <rect class="mrq-rule" x="0" y="535" width="896" height="1" rx="0" />
     <g class="pic-brand" transform="translate(0 0)">

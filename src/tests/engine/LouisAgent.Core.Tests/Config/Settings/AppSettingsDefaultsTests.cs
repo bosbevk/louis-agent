@@ -50,6 +50,29 @@ public class AppSettingsDefaultsTests
     }
 
     /// <summary>
+    /// A section that is itself a map, as the products are, keeps the entries the file holds with their lists, and each
+    /// gains every key it was missing.
+    /// </summary>
+    [Test]
+    public void ASectionThatIsAMap_KeepsItsEntries_AndTheirLists()
+    {
+        BoundSection[] map = [new("Things", typeof(Dictionary<string, ThingOptions>))];
+        var kept = JsonNode.Parse("""{ "Things": { "one": { "Names": [ "a", "b" ] } } }""") as JsonObject;
+
+        var one = JsonNode.Parse(AppSettingsDefaults.Render(map, kept))!["Things"]!["one"];
+
+        Assert.That(one?.ToJsonString(), Is.EqualTo("""{"Names":["a","b"],"Count":1}"""));
+    }
+
+    /// <summary>A settings type a map holds, with a list and a number.</summary>
+    private sealed class ThingOptions
+    {
+        public IReadOnlyList<string> Names { get; set; } = [];
+
+        public int Count { get; set; } = 1;
+    }
+
+    /// <summary>
     /// Two settings types bound to one section stop the file being written, naming the section and both types, so
     /// neither is left out of the file without a word.
     /// </summary>
@@ -70,6 +93,21 @@ public class AppSettingsDefaultsTests
         var once = new BoundSection("Shared", typeof(OneOptions));
 
         Assert.That(AppSettingsDefaults.Render([once, once]), Is.EqualTo(AppSettingsDefaults.Render([once])));
+    }
+
+    /// <summary>A number a host may leave empty is written as the number it is by default, as any other is.</summary>
+    [Test]
+    public void ANumberThatMayBeLeftEmpty_IsWrittenAsItsDefault()
+    {
+        var section = new BoundSection("Shared", typeof(OptionalNumberOptions));
+
+        Assert.That(AppSettingsDefaults.Render([section]), Does.Contain("\"Most\": 10"));
+    }
+
+    /// <summary>A settings type with a number that may be left empty.</summary>
+    private sealed class OptionalNumberOptions
+    {
+        public int? Most { get; set; } = 10;
     }
 
     /// <summary>A settings type with one setting.</summary>

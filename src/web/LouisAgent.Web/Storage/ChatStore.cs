@@ -14,7 +14,8 @@ public sealed class ChatStore(IJSRuntime js, ChatSettings settings, string? chat
     /// </summary>
     private readonly string _chatsKey = chatsKey ?? DefaultChatsKey;
 
-    private const string ApiKeyKey = "louis-agent.apiKey";
+    /// <summary>Where the chat's API key is kept.</summary>
+    public const string ApiKeyKey = "louis-agent.apiKey";
 
     /// <summary>Where the admin's key is kept: the one thing a reset of this browser keeps.</summary>
     public const string AdminKeyKey = "louis-agent.adminKey";
@@ -52,6 +53,8 @@ public sealed class ChatStore(IJSRuntime js, ChatSettings settings, string? chat
     {
         settings.ApiKey = await ReadAsync(ApiKeyKey);
         settings.AdminKey = await ReadAsync(AdminKeyKey);
+        // Taken away before this read or during it, it stays away.
+        if (settings.AreKeysForgotten) await ForgetKeysAsync();
         string? json = await ReadAsync(_chatsKey);
         try
         {
@@ -127,9 +130,27 @@ public sealed class ChatStore(IJSRuntime js, ChatSettings settings, string? chat
     public async Task SaveAdminKeyAsync(string? adminKey)
     {
         settings.AdminKey = string.IsNullOrWhiteSpace(adminKey) ? null : adminKey.Trim();
+        settings.AreKeysForgotten = false;
         await KeepAsync(AdminKeyKey, settings.AdminKey);
         AdminKeySaved?.Invoke();
     }
+
+    /// <summary>
+    /// Takes the admin's key and the chat's out of this browser, where a sign-in does what they did. A store that
+    /// reads the browser after this doesn't bring them back.
+    /// </summary>
+    public async Task ForgetKeysAsync()
+    {
+        settings.AdminKey = null;
+        settings.ApiKey = null;
+        settings.AreKeysForgotten = true;
+        await KeepAsync(AdminKeyKey, null);
+        await KeepAsync(ApiKeyKey, null);
+    }
+
+    /// <summary>Whether this browser still keeps a key, the admin's or the chat's, also before the store was read.</summary>
+    public async Task<bool> KeepsKeyAsync() =>
+        settings.HasKey || !string.IsNullOrWhiteSpace(await ReadAsync(AdminKeyKey) ?? await ReadAsync(ApiKeyKey));
 
     /// <summary>Keeps the chat's API key in this browser.</summary>
     public async Task SaveApiKeyAsync(string? apiKey)

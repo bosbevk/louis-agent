@@ -56,23 +56,43 @@ public class EvalsCardTests
         Assert.That(card.Find("a.admin-card-open").GetAttribute("href"), Is.EqualTo(EvalAddress.EvalsPage));
     }
 
+    /// <summary>A list the API won't give leaves the card saying why it may be.</summary>
+    [Test]
+    public void ARefusedList_SaysItMayBeAccessOrTheApi()
+    {
+        using var ctx = new BunitContext();
+
+        var card = Render(ctx, HttpStatusCode.Forbidden);
+
+        card.WaitForState(() => card.FindAll(".figure").Count == 0 && !card.Markup.Contains("Loading"),
+            TimeSpan.FromSeconds(10));
+        Assert.That(card.Find(".admin-card-body .muted").TextContent,
+            Is.EqualTo("Not read. You may not have access, or the API didn't answer."));
+    }
+
     /// <summary>A finished last run of this many conversations, this many passed.</summary>
     private static RunRow Run(int passed, int conversations) =>
         new("20261123-061900-guide", RunKind.Live, RunStatus.Finished, 1, Started, Started.AddSeconds(30), passed,
             conversations);
 
     /// <summary>The card over a stub of the API that answers the list with these rows.</summary>
-    private static IRenderedComponent<EvalsCard> Render(BunitContext ctx, params EvalRow[] rows)
+    private static IRenderedComponent<EvalsCard> Render(BunitContext ctx, params EvalRow[] rows) =>
+        Draw(ctx, () => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = JsonContent.Create(new EvalsReply(rows), options: RunJson.Options)
+        });
+
+    /// <summary>The card over a stub of the API that answers everything with this status.</summary>
+    private static IRenderedComponent<EvalsCard> Render(BunitContext ctx, HttpStatusCode status) =>
+        Draw(ctx, () => new HttpResponseMessage(status));
+
+    /// <summary>The card over a stub of the API.</summary>
+    private static IRenderedComponent<EvalsCard> Draw(BunitContext ctx, Func<HttpResponseMessage> answer)
     {
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         var settings = new ChatSettings();
         var api = new AgentApi(
-            new HttpClient(new StubHandler(_ =>
-                new HttpResponseMessage(HttpStatusCode.OK)
-                {
-                    Content = JsonContent.Create(new EvalsReply(rows), options: RunJson.Options)
-                }))
-            { BaseAddress = new Uri("http://localhost/") }, settings);
+            new HttpClient(new StubHandler(_ => answer())) { BaseAddress = new Uri("http://localhost/") }, settings);
         ctx.Services.AddSingleton(new ChatStore(ctx.JSInterop.JSRuntime, settings));
         ctx.Services.AddSingleton(api);
         ctx.Services.AddSingleton(new EvalsApi(api));

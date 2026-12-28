@@ -52,7 +52,7 @@ public partial class LoginForm
             _needsCode = true;
             _error = AccountErrors.Of(ex, Text);
         }
-        catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
             _error = AccountErrors.Of(ex, Text);
         }

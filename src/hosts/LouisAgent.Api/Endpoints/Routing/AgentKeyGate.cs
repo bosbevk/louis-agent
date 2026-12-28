@@ -1,17 +1,23 @@
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tenancy;
 using LouisAgent.Api.Contracts;
+using LouisAgent.Api.Endpoints.Admin;
+using LouisAgent.Api.Endpoints.Routing.Doors;
 using LouisAgent.Api.Messages;
+using LouisAgent.Api.Messages.Holes.Routes;
 using LouisAgent.Core.Guardrails.Auth;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace LouisAgent.Api.Endpoints.Routing;
 
 /// <summary>
 /// The key every API call must present, since the agent can run commands and write files: a route under <c>/v1</c>
-/// is closed until the code opens it (ADR 0039). A person the accounts' cookie signed in counts in place of the key,
-/// on a call the browser app made itself. It marks on the request whom it let in, which is all the record reads of who
-/// called.
+/// is closed until the code opens it (ADR 0039). On a host with accounts the route's own mark says who comes in, which
+/// <see cref="RouteDoors"/> weighs, and whom it let in is marked on the request, the one place the rest reads that
+/// from.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0039-api-routes-under-v1.md">ADR 0039: the API routes live under /v1</seealso>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0147-one-account-many-tenants-the-host-names-the-product.md">ADR 0147: one account, many tenants</seealso>
 internal static class AgentKeyGate
 {
     /// <summary>
@@ -20,7 +26,17 @@ internal static class AgentKeyGate
     /// </summary>
     public static WebApplication UseAgentKey(this WebApplication app, string apiKey, OpenDoor? door = null)
     {
-        app.Use((context, next) => GuardAsync(context, next, apiKey, door));
+        var products = app.Services.GetService<ProductHosts>();
+        var doors = RouteDoors.Of(app.Services);
+        if (doors is not null) UnmarkedRoutes.LogOnceStarted(app);
+        app.Use((context, next) =>
+        {
+            // Without accounts nothing else would ask who calls an admin route that stands behind no door.
+            bool isNobodys = doors is null && AdminDoor.IsMissing(context.GetEndpoint());
+            return isNobodys || IsAtNoProduct(context, apiKey, products)
+                ? AnswerNothingAsync(context)
+                : GuardAsync(context, next, apiKey, door, doors);
+        });
         return app;
     }
 
@@ -52,14 +68,37 @@ internal static class AgentKeyGate
     /// <summary>Marks a request as one that came with the key.</summary>
     internal static void MarkKeyed(HttpContext context) => context.Items[KeyedMark] = true;
 
-    /// <summary>Whether the gate saw the key on this request.</summary>
+    /// <summary>
+    /// Whether this request is the key's: the gate saw the key, and no person the accounts know beside it.
+    /// </summary>
     internal static bool IsKeyed(HttpContext context) => context.Items.ContainsKey(KeyedMark);
 
     /// <summary>Where the gate marks a request whose signed-in person it took, on the web's own call.</summary>
     private const string SignedInMark = "louis-agent.signed-in";
 
-    /// <summary>Whether the gate took the cookie's person on this request, whether or not the key came too.</summary>
+    /// <summary>
+    /// Whether the gate took the cookie's person on this request. It is the one thing that makes a request a person's:
+    /// a cookie on any other call, and somebody who has no tenant here, are nobody.
+    /// </summary>
     internal static bool IsSignedIn(HttpContext context) => context.Items.ContainsKey(SignedInMark);
+
+    /// <summary>Where the gate keeps whose work a signed-in person's request is.</summary>
+    private const string ScopeMark = "louis-agent.scope";
+
+    /// <summary>
+    /// Marks a request as its signed-in person's, with whose work it is; that is none only on a host whose accounts
+    /// know no tenants.
+    /// </summary>
+    internal static void MarkSignedIn(HttpContext context, TenantScope? scope)
+    {
+        context.Items[SignedInMark] = true;
+        if (scope is not null) context.Items[ScopeMark] = scope;
+    }
+
+    /// <summary>
+    /// Whose work the request is, as the host's accounts said while it came in; none when they were asked about nobody.
+    /// </summary>
+    internal static TenantScope? ScopeOf(HttpContext context) => context.Items[ScopeMark] as TenantScope;
 
     /// <summary>Where the gate marks a request let in with the key check off, apart from one with the key.</summary>
     private const string OpenModeMark = "louis-agent.open-mode";
@@ -91,25 +130,76 @@ internal static class AgentKeyGate
             return;
         }
 
+        if (AdminDoor.IsMissing(context.GetEndpoint()))
+        {
+            await AnswerNothingAsync(context);
+            return;
+        }
+
         MarkKeyed(context);
         context.Items[OpenModeMark] = true;
         await next(context);
     }
 
-    /// <summary>Lets one call through, or answers it with why not.</summary>
-    private static async Task GuardAsync(HttpContext context, RequestDelegate next, string apiKey, OpenDoor? door)
+    /// <summary>
+    /// Whether the call is under <c>/v1</c>, without the key, at an address no product lists. It is asked before the
+    /// door, so such a visitor is never counted.
+    /// </summary>
+    private static bool IsAtNoProduct(HttpContext context, string apiKey, ProductHosts? products) =>
+        products is not null && context.Request.Path.StartsWithSegments(ApiMap.Version) &&
+        products.Refuses(context.Request.Host.Value) && !BringsKey(context, apiKey);
+
+    /// <summary>
+    /// Answers a call as a route that isn't there: in the API's own words under <c>/v1</c>, and bare outside it.
+    /// </summary>
+    private static Task AnswerNothingAsync(HttpContext context)
     {
-        // The guide's door first: a visitor it admits passes, and one past the day's cap hears so. It is told
-        // whether the key came, so an operator's run is no visitor.
+        if (context.Request.Path.StartsWithSegments(ApiMap.Version))
+            return UnknownRoute(context.Request).ExecuteAsync(context);
+
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        return Task.CompletedTask;
+    }
+
+    /// <summary>The answer of a route that isn't there, so the call learns nothing.</summary>
+    internal static JsonHttpResult<ApiError> UnknownRoute(HttpRequest request)
+    {
+        request.Path.StartsWithSegments(ApiMap.Version, out var rest);
+        var unknown = new UnknownRouteHoles(rest.Value?.TrimStart('/') ?? "");
+        return ApiErrors.NotFound(MessageText.Format(ApiUserText.UnknownRoute, unknown));
+    }
+
+    /// <summary>Whether the request brings the API's key, in either header that carries one.</summary>
+    private static bool BringsKey(HttpContext context, string apiKey)
+    {
         string? presented = context.Request.Headers["x-api-key"].FirstOrDefault();
         string? bearer = context.Request.Headers.Authorization.FirstOrDefault();
-        bool keyed = HostAuth.HasKey(presented, bearer, apiKey);
-        if (keyed) MarkKeyed(context);
-        // The cookie is weighed on a route a person may call even when the key came, so the record can name them.
-        var access = AccessFor(context.Request.Path, context.GetEndpoint());
-        bool signedIn = access == RouteAccess.Key && CookieCounts(context);
-        if (signedIn) context.Items[SignedInMark] = true;
-        var answer = door is null ? OpenDoorAnswer.NotMine : await door.ConsiderAsync(context, keyed);
+        return HostAuth.HasKey(presented, bearer, apiKey);
+    }
+
+    /// <summary>Lets one call through, or answers it with why not.</summary>
+    private static async Task GuardAsync(HttpContext context, RequestDelegate next, string apiKey, OpenDoor? door,
+        RouteDoors? doors)
+    {
+        // On a host with accounts the route's own mark says who comes in; without them the key is all there is to ask.
+        bool bringsKey = BringsKey(context, apiKey);
+        var entry = doors is null
+            ? WeighWithoutAccounts(context, bringsKey)
+            : await doors.WeighAsync(context, bringsKey);
+
+        // A person wins over the key, so one the route isn't for isn't let in by it either, nor as a visitor.
+        bool isRefusedPerson = entry is { IsPersons: true, MayPass: false };
+        if (bringsKey && isRefusedPerson)
+        {
+            await AnswerNothingAsync(context);
+            return;
+        }
+
+        if (entry.IsKeys) MarkKeyed(context);
+
+        // Then the guide's door: a visitor it admits passes, and one past the day's cap hears so. It is told whether
+        // the key counts, so an operator's run is no visitor.
+        var answer = door is null ? OpenDoorAnswer.NotMine : await door.ConsiderAsync(context, entry.IsKeys);
         if (answer == OpenDoorAnswer.Capped)
         {
             context.Response.StatusCode = StatusCodes.Status429TooManyRequests;
@@ -117,9 +207,15 @@ internal static class AgentKeyGate
             return;
         }
 
-        if (answer == OpenDoorAnswer.Pass || MayPass(access, keyed, signedIn))
+        if (answer == OpenDoorAnswer.Pass || entry.MayPass)
         {
             await next(context);
+            return;
+        }
+
+        if (isRefusedPerson)
+        {
+            await AnswerNothingAsync(context);
             return;
         }
 
@@ -127,6 +223,18 @@ internal static class AgentKeyGate
         context.Response.StatusCode = StatusCodes.Status401Unauthorized;
         await context.Response.WriteAsJsonAsync(ApiErrors.Body(ApiErrorKind.Authentication,
             MessageText.Format(ApiUserText.InvalidApiKey)));
+    }
+
+    /// <summary>
+    /// Weighs a call on a host whose accounts know no tenants, or that has none: by the route's access alone, a
+    /// signed-in person counting where the key does.
+    /// </summary>
+    private static RouteEntry WeighWithoutAccounts(HttpContext context, bool bringsKey)
+    {
+        var access = AccessFor(context.Request.Path, context.GetEndpoint());
+        bool signedIn = access == RouteAccess.Key && CookieCounts(context);
+        if (signedIn) MarkSignedIn(context, scope: null);
+        return new RouteEntry(MayPass(access, bringsKey, signedIn), bringsKey, signedIn);
     }
 
     /// <summary>
@@ -142,7 +250,7 @@ internal static class AgentKeyGate
         };
 
     /// <summary>Whether the cookie's person counts on this request: signed in, on a call the web made itself.</summary>
-    private static bool CookieCounts(HttpContext context)
+    internal static bool CookieCounts(HttpContext context)
     {
         string? requestedWith = context.Request.Headers[HostAuth.RequestedWithHeader].FirstOrDefault();
         return HostAuth.IsSignedIn(context.User.Identity?.IsAuthenticated == true, requestedWith);

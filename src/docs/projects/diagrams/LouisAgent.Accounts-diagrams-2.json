@@ -1,7 +1,7 @@
 {
   "kind": "sequence",
-  "title": "LouisAgent.Accounts: registering, within a tenant",
-  "caption": "One tenant per host: the host picks the tenant, and the store finds and creates the person within it.",
+  "title": "LouisAgent.Accounts: registering at a product",
+  "caption": "The address names the product, and a new account joins that product's open tenant, saved together with its membership.",
   "sequence": {
     "participants": [
       {
@@ -14,7 +14,7 @@
         "id": "T",
         "icon": "shield",
         "tone": "green",
-        "label": "UseTenant"
+        "label": "UseCurrentProduct"
       },
       {
         "id": "I",
@@ -46,7 +46,7 @@
         "step": "message",
         "from": "T",
         "to": "T",
-        "text": "CurrentTenant = row for the host, else Accounts:DefaultTenant"
+        "text": "CurrentProduct = the product that lists the address"
       },
       {
         "step": "message",
@@ -58,7 +58,7 @@
         "step": "message",
         "from": "I",
         "to": "S",
-        "text": "FindByEmailAsync (within the tenant), CreateAsync (stamped with it)"
+        "text": "CreateAsync: the account and its membership, one save"
       },
       {
         "step": "message",

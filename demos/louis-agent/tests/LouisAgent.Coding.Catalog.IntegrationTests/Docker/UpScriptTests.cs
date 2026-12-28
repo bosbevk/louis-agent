@@ -271,14 +271,16 @@ public class UpScriptTests
     }
 
     /// <summary>
-    /// This clone's sites' .env, which the agent's containers can read too, passes while it names only what the
-    /// sites' compose file reads, and stops a start once it names anything else.
+    /// This clone's sites' .env and the starter's, which the agent's containers can read too, each pass while they
+    /// name only what their own compose file reads, and stop a start once they name anything else.
     /// </summary>
-    [TestCase("SITE_SECRETS_FOLDER=/elsewhere/site-secrets", true)]
-    [TestCase("MONGO_URL=mongodb://planted-value@host", false)]
-    public void TheSitesEnvInThisClone_IsHeldToWhatItsComposeReads(string line, bool passes)
+    [TestCase("src/site/config/.env", "SITE_SECRETS_FOLDER=/elsewhere/site-secrets", true)]
+    [TestCase("src/site/config/.env", "MONGO_URL=mongodb://planted-value@host", false)]
+    [TestCase("demos/starter/config/.env", "STARTER_SECRETS_FOLDER=/elsewhere/starter-secrets", true)]
+    [TestCase("demos/starter/config/.env", "MONGO_URL=mongodb://planted-value@host", false)]
+    public void AnotherStacksEnvInThisClone_IsHeldToWhatItsComposeReads(string env, string line, bool passes)
     {
-        _clone.WriteLines("src/site/config/.env", line);
+        _clone.WriteLines(env, line);
 
         var run = _clone.RunScript(Script, "up", "-d");
 

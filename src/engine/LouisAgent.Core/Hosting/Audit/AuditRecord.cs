@@ -1,6 +1,5 @@
 using LouisAgent.Abstractions.Logging;
 using LouisAgent.Abstractions.Messages;
-using LouisAgent.Abstractions.Settings;
 using LouisAgent.Choices;
 using LouisAgent.Core.Audit.Files;
 using LouisAgent.Core.Audit.Hashing;
@@ -129,47 +128,21 @@ public static class AuditRecord
     /// </summary>
     private static void RefuseInsideTheWorkspace(AgentOptions agent, string folder)
     {
-        if (SettingText.Given(agent.WorkspaceRoot) is null)
+        if (WorkspaceComparison.Of(folder, agent.WorkspaceRoot, NotFollowed) is not { } compared)
             throw new InvalidOperationException(MessageText.Format(ConfigErrorMessage.AuditWithoutWorkspace));
+        if (!compared.IsInside) return;
 
-        ResolvedFolder audit = Resolve(folder);
-        ResolvedFolder workspace = Resolve(agent.WorkspaceRoot);
-        if (!audit.IsInside(workspace)) return;
-
-        var inside = new AuditFolderInsideWorkspaceHoles(folder, SayWhereItLeads(folder, audit), SettingOf(agent),
-            agent.WorkspaceRoot, SayWhereItLeads(agent.WorkspaceRoot, workspace));
+        var inside = new AuditFolderInsideWorkspaceHoles(folder, compared.FolderLeadsTo, SettingOf(agent),
+            agent.WorkspaceRoot, compared.WorkspaceLeadsTo);
         throw new InvalidOperationException(MessageText.Format(ConfigErrorMessage.AuditFolderInsideWorkspace, inside));
     }
 
-    /// <summary>
-    /// Says where a folder as it was given leads, only when a link sends it somewhere else, so a plain path is named
-    /// once.
-    /// </summary>
-    private static string SayWhereItLeads(string given, ResolvedFolder resolved)
+    /// <summary>What stops the host over a folder the file system can't follow, naming it and the error.</summary>
+    private static InvalidOperationException NotFollowed(string folder, Exception error)
     {
-        if (AuditFolder.Comparer.Equals(given, resolved.FullPath)) return "";
-
-        var leadsTo = new FolderLeadsToHoles(resolved.FullPath);
-        return MessageText.Format(ConfigErrorMessage.FolderLeadsTo, leadsTo);
-    }
-
-    /// <summary>
-    /// Resolves a folder through its links; one the file system can't follow stops the host, naming it and the error,
-    /// so the comparison is never skipped.
-    /// </summary>
-    private static ResolvedFolder Resolve(string folder)
-    {
-        try
-        {
-            return ResolvedFolder.Of(folder);
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException
-                                          or NotSupportedException)
-        {
-            var unresolvable = new AuditFolderUnresolvableHoles(folder, error.Message);
-            throw new InvalidOperationException(
-                MessageText.Format(ConfigErrorMessage.AuditFolderUnresolvable, unresolvable), error);
-        }
+        var unresolvable = new AuditFolderUnresolvableHoles(folder, error.Message);
+        return new InvalidOperationException(
+            MessageText.Format(ConfigErrorMessage.AuditFolderUnresolvable, unresolvable), error);
     }
 
     /// <summary>The setting the folder came from: the one named for the record, else the log folder its audit/ is under.</summary>

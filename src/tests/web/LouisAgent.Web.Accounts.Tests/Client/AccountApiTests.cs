@@ -1,6 +1,9 @@
 using System.Net;
 using System.Text;
+using System.Text.Json;
 using LouisAgent.Accounts.Contracts;
+using LouisAgent.Accounts.Contracts.Tenants;
+using LouisAgent.Accounts.Contracts.TwoFactor;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Web.Accounts.Client;
 
@@ -118,6 +121,52 @@ public class AccountApiTests
         }));
     }
 
+    /// <summary>The tenants to choose from are read as the route orders them, with the one the person is in.</summary>
+    [Test]
+    public async Task TheTenants_AreRead_WithTheChosenOne()
+    {
+        var (api, handler) = Api(HttpStatusCode.OK,
+            """{"tenants":[{"id":"acme","name":"Acme","chosen":false},{"id":"home","name":"Home","chosen":true}]}""");
+
+        var reply = await api.ReadTenantsAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(handler.Requests.Select(r => (r.Method, r.Url)),
+                Is.EqualTo(new[] { (HttpMethod.Get, "http://localhost/account/tenants") }));
+            Assert.That(reply.Tenants, Is.EqualTo(new[]
+            {
+                new TenantChoice("acme", "Acme", false), new TenantChoice("home", "Home", true)
+            }));
+        });
+    }
+
+    /// <summary>The choice goes to its own route, as the contract's record.</summary>
+    [Test]
+    public async Task ATenant_IsChosen_ByItsId()
+    {
+        var (api, handler) = Api(HttpStatusCode.NoContent);
+
+        await api.ChooseTenantAsync(new ChooseTenantBody("acme"));
+
+        Assert.That(handler.Requests.Select(r => (r.Method, r.Url, r.Body)), Is.EqualTo(new[]
+        {
+            (HttpMethod.Put, "http://localhost/account/tenant", (string?)"""{"id":"acme"}""")
+        }));
+    }
+
+    /// <summary>A tenant that isn't theirs here now is a refusal the page can tell by its status.</summary>
+    [Test]
+    public void ATenantThatIsntTheirs_IsARefusal()
+    {
+        var (api, _) = Api(HttpStatusCode.NotFound);
+
+        var refused = Assert.ThrowsAsync<AccountApiException>(() =>
+            api.ChooseTenantAsync(new ChooseTenantBody("another")));
+
+        Assert.That(refused!.Status, Is.EqualTo(HttpStatusCode.NotFound));
+    }
+
     [Test]
     public async Task Enabled_IsWhetherTheProvidersRouteAnswers()
     {
@@ -129,6 +178,67 @@ public class AccountApiTests
             Assert.That(await on.EnabledAsync(), Is.True);
             Assert.That(await off.EnabledAsync(), Is.False);
         });
+    }
+
+    /// <summary>
+    /// A host with accounts, asked at an address of none of its products, says so with its 404. There are accounts
+    /// then, and nobody is signed in here.
+    /// </summary>
+    [Test]
+    public async Task AHostWithNoProductHere_HasAccounts_AndNobodySignedIn()
+    {
+        var (api, _) = Api(HttpStatusCode.NotFound, """{"status":404,"detail":"NoProductHere"}""");
+
+        Assert.That((await api.MeAsync(), await api.EnabledAsync()), Is.EqualTo(((AccountInfo?)null, true)));
+    }
+
+    /// <summary>A new app is asked for with no body, and confirmed with the proposal as it came.</summary>
+    [Test]
+    public async Task ANewApp_IsProposed_ThenConfirmedWithItsCode()
+    {
+        var (proposing, asked) = Api(HttpStatusCode.OK, """{"sharedKey":"ABCD","proposal":"sealed"}""");
+        var (confirming, sent) = Api(HttpStatusCode.OK,
+            """{"sharedKey":"ABCD","recoveryCodesLeft":10,"recoveryCodes":["a-b"],"isTwoFactorEnabled":true,"isMachineRemembered":false}""");
+
+        var proposed = await proposing.ProposeAuthenticatorAsync();
+        var now = await confirming.ConfirmAuthenticatorAsync(new ConfirmAuthenticatorBody(proposed.Proposal, "123456"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(proposed, Is.EqualTo(new AuthenticatorProposalReply("ABCD", "sealed")));
+            Assert.That((now.IsTwoFactorEnabled, now.RecoveryCodes), Is.EqualTo((true, new[] { "a-b" })));
+            Assert.That(asked.Requests.Concat(sent.Requests).Select(r => (r.Method, r.Url, r.Body)), Is.EqualTo(new[]
+            {
+                (HttpMethod.Post, "http://localhost/account/authenticator", null),
+                (HttpMethod.Post, "http://localhost/account/authenticator/confirm",
+                    (string?)"""{"proposal":"sealed","code":"123456"}""")
+            }));
+        });
+    }
+
+    /// <summary>
+    /// Where a call promises something, an answer that holds nothing can't be read, as one that is no JSON can't.
+    /// </summary>
+    [TestCaseSource(nameof(CallsThatPromiseSomething))]
+    public void AnAnswerThatHoldsNothing_CannotBeRead(Func<AccountApi, Task> call)
+    {
+        var (api, _) = Api(HttpStatusCode.OK, "null");
+
+        Assert.ThrowsAsync<JsonException>(() => call(api));
+    }
+
+    private static IEnumerable<TestCaseData> CallsThatPromiseSomething()
+    {
+        yield return Case("the profile", api => api.UpdateProfileAsync(new ProfileBody("Ann")));
+        yield return Case("the tenants", api => api.ReadTenantsAsync());
+        yield return Case("two-factor", api => api.TwoFactorAsync(new TwoFactorBody()));
+        yield return Case("the providers", api => api.ProvidersAsync());
+        yield return Case("a new app", api => api.ProposeAuthenticatorAsync());
+        yield return Case("a new app's code",
+            api => api.ConfirmAuthenticatorAsync(new ConfirmAuthenticatorBody("sealed", "123456")));
+
+        static TestCaseData Case(string name, Func<AccountApi, Task> call) =>
+            new TestCaseData(call).SetArgDisplayNames(name);
     }
 
     /// <summary>

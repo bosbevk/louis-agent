@@ -19,8 +19,8 @@
       { "cards": [
         { "id": "workspace", "icon": "folder", "title": "Workspace and git",
           "text": "Read-only browsing of the workspace, and a git interface." },
-        { "id": "admin", "icon": "shield", "title": "The admin key",
-          "text": "Its own routes behind Api:Admin:Key: prompts, imports and the packs' screens." }
+        { "id": "admin", "icon": "shield", "title": "The admin's routes",
+          "text": "Prompts, imports and the packs' screens: the operator's with accounts, the admin key's without." }
       ] }
     ],
     "links": [

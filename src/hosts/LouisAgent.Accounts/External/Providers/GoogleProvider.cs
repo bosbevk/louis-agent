@@ -29,6 +29,7 @@ public sealed class GoogleProvider(ProviderKeys keys) : IExternalProvider
         google.ClientSecret = keys.ClientSecret!;
         google.SignInScheme = IdentityConstants.ExternalScheme;
         google.CallbackPath = "/signin-google";
+        google.Events.OnRemoteFailure = ProviderFailure.ShowAsync;
 
         // Microsoft's handler hands on the email alone; these two say whether Google vouches for it.
         google.ClaimActions.MapJsonKey(SaidEmail.VerifiedClaim, SaidEmail.VerifiedClaim);

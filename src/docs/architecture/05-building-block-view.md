@@ -120,7 +120,12 @@ admin routes take the admin key, and `/health` and the app's own files stay publ
 start, unless `Api:Auth` set to `off` says you meant it. That's one pure rule in core, `Guardrails/Auth/HostAuth`, which the
 MCP server shares.
 
-*Decided in:* FX18.
+With accounts on, "needs the key" isn't enough, so each route also says who may call it: anyone, a signed-in person, a
+tenant's member, the operator, or another program with the key. One that says nothing answers only the operator. The
+admin opens for the operator's sign-in with a second step, and for no key. Such a host needs its key check on, and can't
+open the visitors' door too ([the API's doc](../projects/LouisAgent.Api.md#on-a-host-with-accounts-a-route-says-who-may-call-it)).
+
+*Decided in:* FX18, [ADR 0147](../adr/0147-one-account-many-tenants-the-host-names-the-product.md).
 
 The web app is Blazor WebAssembly, served by the API with `MapStaticAssets` and `MapLouisAgentSite`. When you open a
 page's address, the server answers with that page already rendered as HTML inside `index.html`, until the app takes

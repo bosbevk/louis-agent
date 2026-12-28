@@ -2,12 +2,12 @@
   "kind": "flow",
   "type": "component",
   "title": "Accounts: the browser's calls through Identity's routes and ours to the store",
-  "caption": "Multi-tenant by design: the tenant is resolved from the host, and every account lives within its CurrentTenant.",
+  "caption": "One account a person: it is found by its email across the whole table, and a new one joins the open tenant of the product its address names.",
   "flow": {
     "nodes": [
       {
         "id": "browser",
-        "label": "Browser app (F61.2)",
+        "label": "Browser app",
         "icon": "browser",
         "tone": "blue"
       },
@@ -19,7 +19,7 @@
       },
       {
         "id": "ours",
-        "label": "AccountHandlers",
+        "label": "AccountHandlers,\nTenantHandlers",
         "icon": "settings",
         "tone": "green"
       },
@@ -31,13 +31,13 @@
       },
       {
         "id": "store",
-        "label": "AccountUserStore: within\nCurrentTenant",
+        "label": "AccountUserStore: a new\naccount and its membership",
         "icon": "users",
         "tone": "teal"
       },
       {
-        "id": "tenant",
-        "label": "UseTenant: host -\u003E\nHostTenantResolver -\u003E\nCurrentTenant",
+        "id": "product",
+        "label": "UseCurrentProduct:\naddress -\u003E CurrentProduct",
         "icon": "world",
         "tone": "blue"
       },
@@ -64,7 +64,7 @@
       {
         "from": "browser",
         "to": "ours",
-        "word": "GET /account/me\nPUT /profile\nPOST /logout\nDELETE /account"
+        "word": "GET /account/me\nPUT /profile\nGET /tenants, PUT /tenant\nPOST /logout\nDELETE /account"
       },
       {
         "from": "identity",
@@ -75,12 +75,18 @@
         "to": "managers"
       },
       {
+        "from": "ours",
+        "to": "db",
+        "word": "a person's own tenants"
+      },
+      {
         "from": "managers",
         "to": "store"
       },
       {
-        "from": "tenant",
-        "to": "store"
+        "from": "product",
+        "to": "store",
+        "word": "the open tenant"
       },
       {
         "from": "store",

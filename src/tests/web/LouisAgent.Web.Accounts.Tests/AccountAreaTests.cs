@@ -1,5 +1,6 @@
 using LouisAgent.Web.Accounts;
 using LouisAgent.Web.Accounts.Client;
+using LouisAgent.Web.Accounts.Components.Operators;
 using LouisAgent.Web.Components.Areas;
 using LouisAgent.Web.Components.Frames;
 using Microsoft.Extensions.DependencyInjection;
@@ -30,6 +31,7 @@ public class AccountAreaTests
             Assert.That(areas.Names, Is.EqualTo(new[] { "accounts" }));
             Assert.That(areas.PageAssemblies, Does.Contain(AccountLibrary.Assembly));
             Assert.That(frames.Account, Is.EqualTo(typeof(AccountLayout)));
+            Assert.That(areas.OperatorSignIn, Is.EqualTo(typeof(OperatorSignIn)));
             Assert.That(services.Any(d => d.ServiceType == typeof(AccountApi)), Is.True);
         });
     }

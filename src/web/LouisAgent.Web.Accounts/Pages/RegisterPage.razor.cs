@@ -32,7 +32,7 @@ public partial class RegisterPage
             await Api.ResendConfirmationAsync(new ResendConfirmationBody(_registered!));
             _resent = Text.ConfirmationResent;
         }
-        catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
             _resent = Text.SomethingWentWrong;
         }

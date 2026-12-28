@@ -8,7 +8,7 @@
 | File | What it is |
 |---|---|
 | `docker-compose.yml` | The code-review app and Rider's servers: `api` (5082; the framework's site, `src/site/docker`, is on 5080), `acp-server`, `mcp-server`, `local-agent`; Ollama under the `ollama`, `ollama-nvidia` and `ollama-amd` profiles |
-| `docker-compose.observability.yml` | The dashboard both stacks and Rider send their logs and traces to (F52): the standalone Aspire dashboard, its page on 18888 and OTLP over gRPC on 4317, kept in memory only. Started once with `docker compose -f demos/louis-agent/docker/docker-compose.observability.yml up -d`, the one command that takes no `--env-file` |
+| `docker-compose.observability.yml` | The dashboard this stack, the sites' and Rider send their logs and traces to (F52): the standalone Aspire dashboard, its page on 18888 and OTLP over gRPC on 4317, kept in memory only. Started once with `docker compose -f demos/louis-agent/docker/docker-compose.observability.yml up -d`, the one command that takes no `--env-file` |
 | `up.ps1` | The one way to run this stack's compose: it checks the secrets folder and looks for stray secrets first, then runs `docker compose` with your arguments (below) |
 | `settings.ps1` | Writes `secrets.env` into the folder `config/.env` names as `SECRETS_FOLDER`, from your user secrets (`louis-agent`) |
 | `images/Dockerfile.*` | One per host: `api`, `acp-server`, `mcp-server`, `agent` (the CLI), `orchestrator`, `site`. All build from the repo root |
@@ -49,9 +49,9 @@ any kind or a name ending in `.env` (`prod.env`), direnv's `.envrc` and act's `.
 it or anything but a letter (`secrets.env`, `secrets-dev.json`, but not `SecretStore.cs`), an SSH key (`id_rsa`,
 `id_ed25519`), `credentials.json`, a `.pem`, `.key` or `.pfx`, in any case: the same names the agent's file tools
 never read and the build leaves out. Only templates (`.example`, `.sample`, `.template`) are left alone, and
-this clone's two stacks' `config/.env`, the sites' one while it names only what the sites' compose file reads; a
-file git holds is named like any other, since being tracked doesn't make it empty. It names a link too when it is
-named like a secret or leads to a file that is, any link, a file's or a folder's, that leads out of what it scans,
+this clone's three stacks' `config/.env`, the sites' and the starter's each while it names only what its own compose
+file reads; a file git holds is named like any other, since being tracked doesn't make it empty. It names a link too
+when it is named like a secret or leads to a file that is, any link, a file's or a folder's, that leads out of what it scans,
 since nothing behind it was looked at, and a link it can't follow, as one made inside a Linux container looks on
 Windows. It never goes into a link, `.git`, `node_modules` or `site-packages`, and it names a folder it can't read,
 since what lies in it is unknown. While anything is found it names each on stderr, never
@@ -71,6 +71,11 @@ starts, a script, git or a dotnet build, runs as `skill-runner`, the user each i
 home of its own, `/home/skill-runner`, where git, dotnet and Python keep their files and where its Python venv lives,
 and git trusts `/workspace` and every repository under `/repositories` for it. No secrets file lies in what the
 services mount, so neither the agent's file tools nor a child can read one there.
+
+The keys behind every sign-in, once accounts are on, live in the named volume `sign-in-keys`, which only `api` mounts,
+at `/sign-in-keys`. The image makes that folder root's alone, so `skill-runner` can't reach it. They aren't encrypted
+where they lie, so keep a copy of the volume as you keep a password. Without them everybody signs in again
+([Setup](../../../src/docs/SETUP.md#the-keys-behind-every-sign-in)).
 
 `skill-runner` must be able to write the repo and the repositories it works on, since git commits and builds there as
 that user. On Docker Desktop for Windows a bind mount is open to every user, so nothing is needed, and the runner keeps

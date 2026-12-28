@@ -1,75 +1,72 @@
+using LouisAgent.Accounts.Migrations;
 using LouisAgent.Accounts.Store;
+using LouisAgent.Accounts.Tenants;
 using LouisAgent.Accounts.Users;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace LouisAgent.Accounts.Tests.Store;
 
 /// <summary>
-/// The model the context builds, read without a server: an email and a user name are unique within a tenant, and
-/// Identity's indexes on them alone are gone.
+/// The model the context builds, read without a server: an email and a user name each stand once in the whole table,
+/// and a person is in a tenant by a membership of their own.
 /// </summary>
 public class AccountsModelTests
 {
-    /// <summary>The model, built on the SQL Server provider with an address nothing answers at; nothing connects.</summary>
-    private static Microsoft.EntityFrameworkCore.Metadata.IEntityType Users()
-    {
-        using var context = new AccountsDbContext(AccountsDbContextFactory.Options("Server=nowhere;Encrypt=true"));
-        return context.Model.FindEntityType(typeof(AccountUser))!;
-    }
+    private AccountsDbContext _context = null!;
 
-    /// <summary>Both of Identity's indexes now start with the tenant, and both are unique.</summary>
+    /// <summary>The model on the SQL Server provider, with an address nothing answers at; nothing connects.</summary>
+    [SetUp]
+    public void BuildTheModel() =>
+        _context = new AccountsDbContext(AccountsDbContextFactory.Options("Server=nowhere;Encrypt=true"));
+
+    [TearDown]
+    public void CloseTheContext() => _context.Dispose();
+
+    /// <summary>Both of Identity's indexes are on their one column, and both are unique.</summary>
     [TestCase("UserNameIndex", nameof(AccountUser.NormalizedUserName))]
     [TestCase("EmailIndex", nameof(AccountUser.NormalizedEmail))]
-    public void AnIndexIdentityMade_IsNowPerTenant_AndUnique(string name, string column)
+    public void AnIndexIdentityMade_IsUniqueAcrossTheTable(string name, string column)
     {
-        var index = Users().GetIndexes().Single(i => i.GetDatabaseName() == name);
+        var index = Entity<AccountUser>().GetIndexes().Single(i => i.GetDatabaseName() == name);
 
         Assert.Multiple(() =>
         {
-            Assert.That(index.Properties.Select(p => p.Name),
-                Is.EqualTo(new[] { nameof(AccountUser.TenantId), column }));
+            Assert.That(index.Properties.Select(p => p.Name), Is.EqualTo(new[] { column }));
             Assert.That(index.IsUnique, Is.True);
         });
     }
 
-    /// <summary>No index is left on the user name or the email alone, so nothing enforces uniqueness across tenants.</summary>
+    /// <summary>The model is Identity's schema version 3, which has the passkey table.</summary>
     [Test]
-    public void NoIndex_IsOnTheUserNameOrTheEmailAlone()
-    {
-        var alone = Users().GetIndexes().Where(i => i.Properties.Count == 1)
-            .Select(i => i.Properties[0].Name).ToList();
-
-        Assert.That(alone, Does.Not.Contain(nameof(AccountUser.NormalizedUserName))
-            .And.Not.Contain(nameof(AccountUser.NormalizedEmail)));
-    }
-
-    /// <summary>The model is Identity's schema version 3, which has the passkey table (F61.5).</summary>
-    [Test]
-    public void TheModel_HasThePasskeyTable()
-    {
-        using var context = new AccountsDbContext(AccountsDbContextFactory.Options("Server=nowhere;Encrypt=true"));
-
-        Assert.That(context.Model.FindEntityType(typeof(Microsoft.AspNetCore.Identity.IdentityUserPasskey<string>)),
-            Is.Not.Null);
-    }
+    public void TheModel_HasThePasskeyTable() =>
+        Assert.That(_context.Model.FindEntityType(typeof(IdentityUserPasskey<string>)), Is.Not.Null);
 
     /// <summary>
-    /// The model the context builds is the one the last migration left, so a package's change to it is seen here.
+    /// A membership goes with its account, and a tenant with people or products in it isn't deleted from under them.
     /// </summary>
-    [Test]
-    public void TheModel_MatchesTheLastMigration()
+    [TestCase(typeof(Membership), typeof(AccountUser), DeleteBehavior.Cascade)]
+    [TestCase(typeof(Membership), typeof(Tenant), DeleteBehavior.Restrict)]
+    [TestCase(typeof(TenantProduct), typeof(Tenant), DeleteBehavior.Restrict)]
+    public void ARow_PointsAtOneThatExists(Type row, Type pointsAt, DeleteBehavior whenThatGoes)
     {
-        using var context = new AccountsDbContext(AccountsDbContextFactory.Options("Server=nowhere;Encrypt=true"));
+        var key = _context.Model.FindEntityType(row)!.GetForeignKeys()
+            .Single(k => k.PrincipalEntityType.ClrType == pointsAt);
 
-        Assert.That(context.Database.HasPendingModelChanges(), Is.False);
+        Assert.That(key.DeleteBehavior, Is.EqualTo(whenThatGoes));
     }
 
-    /// <summary>A user points at a tenant row, so an account can't name a tenant that doesn't exist.</summary>
+    /// <summary>The migrations make the model the code has, so a change to one without the other is seen here.</summary>
     [Test]
-    public void AUser_BelongsToATenantRow()
-    {
-        var key = Users().GetForeignKeys().Single(k => k.PrincipalEntityType.ClrType == typeof(Tenant));
+    public void TheModel_MatchesTheLastMigration() =>
+        Assert.That(_context.Database.HasPendingModelChanges(), Is.False);
 
-        Assert.That(key.Properties.Select(p => p.Name), Is.EqualTo(new[] { nameof(AccountUser.TenantId) }));
-    }
+    /// <summary>There is no way back from many tenants to one, so the migration says so instead of losing any.</summary>
+    [Test]
+    public void GoingBack_IsRefused() =>
+        Assert.That(() => new OneAccountManyTenants().DownOperations,
+            Throws.TypeOf<NotSupportedException>().With.Message.Contains("the copy taken before the upgrade"));
+
+    private IEntityType Entity<T>() => _context.Model.FindEntityType(typeof(T))!;
 }

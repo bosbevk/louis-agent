@@ -1,6 +1,8 @@
+using LouisAgent.Web.Access;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Components.Chat.Shell;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 
 namespace LouisAgent.CodeReview.Pages;
 
@@ -16,13 +18,27 @@ public partial class ChatPage
         new(Credits: false, Language: false, Location: false, Projects: false, Unfinished: false);
 
     private ChatShell _shell = null!;
+    private bool _maySeeHost;
 
+    [Inject] private IAccountAccess Access { get; set; } = null!;
     [Inject] private AgentApi Api { get; set; } = null!;
     [Inject] private ChatHandoff Handoff { get; set; } = null!;
 
     /// <summary>The chat the address names; null for a new one.</summary>
     [Parameter]
     public string? SessionId { get; set; }
+
+    /// <summary>The links to the host's screens, or none at all, so no empty list of links is left.</summary>
+    private RenderFragment? HostScreens => _maySeeHost ? DrawHostScreens : null;
+
+    private static void DrawHostScreens(RenderTreeBuilder builder)
+    {
+        builder.OpenComponent<HostScreenLinks>(0);
+        builder.CloseComponent();
+    }
+
+    /// <summary>Asks once whether this person may see the host's screens; until then there are no links.</summary>
+    protected override async Task OnInitializedAsync() => _maySeeHost = await Access.MaySeeHostAsync();
 
     /// <summary>A prompt from an admin screen waits in the box, for the person to read and send.</summary>
     protected override async Task OnAfterRenderAsync(bool firstRender)

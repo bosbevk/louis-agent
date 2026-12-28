@@ -22,6 +22,9 @@ RUN git config --system --add safe.directory /workspace && git config --system -
 # The runner can read the skills volume but never write it: /skills is made here, root's, so the empty named volume
 # mounted over it takes its owner and its mode.
 RUN mkdir -p /skills && chmod 755 /skills
+# The keys behind every sign-in are the app's alone: /sign-in-keys is root's with mode 700, which its empty named
+# volume takes over the same way, and the API refuses to start with accounts while the runner can reach it.
+RUN mkdir -p /sign-in-keys && chmod 700 /sign-in-keys
 WORKDIR /app
 COPY --from=build /app/publish/ .
 # The docs the expert reads (F109.3), laid out as the repo lays them so their links hold: the framework's, each demo's

@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 
 # The folders compose reads the secrets from, which only a stack's door hands it, from the checked folder; a .env that
 # set one would let compose start without the door.
-$DoorOnly = @('STACK_SECRETS_FOLDER', 'SITE_STACK_SECRETS_FOLDER')
+$DoorOnly = @('STACK_SECRETS_FOLDER', 'SITE_STACK_SECRETS_FOLDER', 'STARTER_STACK_SECRETS_FOLDER')
 
 function Read-OldValue([string]$Text) {
     # A value as compose reads an old .env line: a quoted one without its quotes, a bare one up to a ' #' comment.

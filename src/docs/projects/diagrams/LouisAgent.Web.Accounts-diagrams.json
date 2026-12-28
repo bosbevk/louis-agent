@@ -30,7 +30,7 @@
         "id": "client",
         "icon": "user",
         "tone": "green",
-        "label": "Client/: AccountApi,\nAccountState, AccountMenu",
+        "label": "Client/: AccountApi,\nAccountState, AccountMenu;\nAccess/: AccountAccess",
         "group": "wa"
       },
       {
@@ -51,7 +51,7 @@
         "id": "seam",
         "icon": "code",
         "tone": "violet",
-        "label": "Components/Chat/Header/\nMenu/: IAccountMenu,\nNoAccounts",
+        "label": "The seams: IAccountMenu,\nIAccountAccess, and the\nanswers without accounts",
         "group": "web"
       },
       {

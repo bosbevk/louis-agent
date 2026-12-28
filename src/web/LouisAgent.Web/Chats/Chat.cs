@@ -27,7 +27,8 @@ public sealed class Chat
     public bool Archived { get; set; }
 
     /// <summary>
-    /// The visitor left this full chat to start a new one, so a reload doesn't bring it back; it can still be read.
+    /// The person left this chat, a full one for a new one or one of a home or company they can't use any more, so a
+    /// reload doesn't bring it back; it can still be read.
     /// </summary>
     public bool LeftForANewOne { get; set; }
 

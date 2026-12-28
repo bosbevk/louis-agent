@@ -35,6 +35,7 @@ public sealed class LinkedInProvider(ProviderKeys keys) : IExternalProvider
         linkedin.ClientSecret = keys.ClientSecret!;
         linkedin.SignInScheme = IdentityConstants.ExternalScheme;
         linkedin.CallbackPath = "/signin-linkedin";
+        linkedin.Events.OnRemoteFailure = ProviderFailure.ShowAsync;
         linkedin.ResponseType = OpenIdConnectResponseType.Code;
         linkedin.ResponseMode = OpenIdConnectResponseMode.Query;
         linkedin.Scope.Clear();

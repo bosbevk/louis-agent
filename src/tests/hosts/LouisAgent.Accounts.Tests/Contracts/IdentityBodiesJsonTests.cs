@@ -1,5 +1,6 @@
 using System.Text.Json;
 using LouisAgent.Accounts.Contracts;
+using LouisAgent.Accounts.Contracts.Operators;
 using Microsoft.AspNetCore.Identity.Data;
 
 namespace LouisAgent.Accounts.Tests.Contracts;
@@ -95,5 +96,18 @@ public class IdentityBodiesJsonTests
 
         Assert.That(Json(info), Is.EqualTo(
             """{"userId":"1","tenantId":"home","email":"a@x.test","displayName":null,"emailConfirmed":true,"logins":["Google"],"hasPassword":false}"""));
+    }
+
+    /// <summary>The operator's field comes last, by its own name, and the browser reads it back.</summary>
+    [TestCase(OperatorState.Ready, "ready")]
+    [TestCase(OperatorState.SecondStepNeeded, "second-step-needed")]
+    public void AccountInfo_NamesTheOperatorsState(OperatorState state, string written)
+    {
+        var info = new AccountInfo("1", null, "a@x.test", null, true, [], false, state);
+
+        string json = Json(info);
+
+        Assert.That(json, Does.EndWith($$""","operator":"{{written}}"}"""));
+        Assert.That(JsonSerializer.Deserialize<AccountInfo>(json, AccountJson.Web)?.Operator, Is.EqualTo(state));
     }
 }

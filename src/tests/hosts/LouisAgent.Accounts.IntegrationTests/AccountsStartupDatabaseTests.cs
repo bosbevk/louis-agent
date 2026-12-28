@@ -8,9 +8,9 @@ using static LouisAgent.Accounts.IntegrationTests.TestDatabase;
 namespace LouisAgent.Accounts.IntegrationTests;
 
 /// <summary>
-/// A host built with the three start-up calls works end to end on a real SQL Server: it builds the database and the
-/// default tenant as it starts, a person registers, confirms from the mail, signs in with a cookie and reads their
-/// own info, and the account is in the default tenant. Runs when <c>ACCOUNTS_SQL_TEST_URL</c> is set.
+/// A host built with the three start-up calls works end to end on a real SQL Server: it builds the database and its
+/// product's tenant as it starts, a person registers, confirms from the mail, signs in with a cookie and reads their
+/// own info, and the account is in that tenant. Runs when <c>ACCOUNTS_SQL_TEST_URL</c> is set.
 /// </summary>
 [Category("Integration")]
 public class AccountsStartupDatabaseTests
@@ -34,9 +34,9 @@ public class AccountsStartupDatabaseTests
         await DropAsync(Database);
     }
 
-    /// <summary>Start-up made the tables and the default tenant's row.</summary>
+    /// <summary>Start-up made the tables and the row of the tenant the product names.</summary>
     [Test]
-    public async Task StartUp_BuildsTheDatabase_WithTheDefaultTenant()
+    public async Task StartUp_BuildsTheDatabase_WithTheProductsTenant()
     {
         await using var db = Open(Database);
 
@@ -85,7 +85,8 @@ public class AccountsStartupDatabaseTests
 
         await using var db = Open(Database);
         var ann = await db.Users.SingleAsync(u => u.NormalizedEmail == "ANN@EXAMPLE.COM");
-        Assert.That(ann.TenantId, Is.EqualTo("home"), "registered through Identity's route, stamped by our store");
+        Assert.That(await db.Memberships.Where(m => m.AccountId == ann.Id).Select(m => m.TenantId).ToListAsync(),
+            Is.EqualTo(new[] { "home" }), "registered through Identity's route, put in the open tenant by our store");
     }
 
     /// <summary>Without the cookie, a route that needs a person answers 401, never a page.</summary>

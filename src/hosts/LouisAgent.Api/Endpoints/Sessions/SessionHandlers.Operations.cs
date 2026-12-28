@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text.Json;
 using LouisAgent.Abstractions.Messages;
@@ -27,17 +26,17 @@ internal sealed partial class SessionHandlers
 
     /// <summary>Opens a normal session or replays the authenticated peer's create operation.</summary>
     public Task<CreatedAnswer> CreateSession(CreateSessionRequest? request, AgentSessions sessions,
-        ClaimsPrincipal principal, HttpContext context, OpenDoor door, AgentEngineFactory engines)
+        HttpContext context, OpenDoor door, AgentEngineFactory engines)
     {
         if (!context.Request.Headers.TryGetValue(CreateSessionRequest.OperationHeader, out var header))
-            return CreateSessionCore(request, sessions, principal, context, door, engines);
+            return CreateSessionCore(request, sessions, context, door, engines);
         if (!AgentKeyGate.IsKeyed(context) || header.Count != 1 ||
             !Guid.TryParseExact(header[0], "D", out Guid operation) || operation == Guid.Empty)
             return Task.FromResult<CreatedAnswer>(RefuseBadRequest(MessageText.Format(ApiUserText.PeerOperationInvalid)));
 
         string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(request)));
         return _operations.CreateAsync(HostCaller, operation, fingerprint,
-            token => CreateSessionCore(request, sessions, principal, context, door, engines, token),
+            token => CreateSessionCore(request, sessions, context, door, engines, token),
             reply => (reply.Result as CreatedJson<SessionCreatedReply>)?.Value.SessionId,
             id => sessions.RemoveAsync(id, SessionCaller.Operator),
             () => RefuseBadRequest(MessageText.Format(ApiUserText.PeerOperationCancelled)),

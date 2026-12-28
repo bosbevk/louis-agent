@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Tenancy;
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Config.Settings;
@@ -24,7 +25,7 @@ public class ApiSettingsTests
             .AddInMemoryCollection(settings.Select(s => KeyValuePair.Create<string, string?>($"Api:{s.Key}", s.Value)))
             .Build());
 
-    /// <summary>The API's two sections, its settings and its limits, are recorded with their options types.</summary>
+    /// <summary>The API's sections, its settings, limits and products, are recorded with their options types.</summary>
     [Test]
     public void TheApisSections_AreRecorded()
     {
@@ -35,7 +36,8 @@ public class ApiSettingsTests
         Assert.That(Sections.BoundIn(services), Is.EqualTo(new[]
         {
             new BoundSection(ApiSettingsBinding.Section, typeof(ApiSettings)),
-            new BoundSection(ApiSettingsBinding.LimitsSection, typeof(ApiLimits))
+            new BoundSection(ApiSettingsBinding.LimitsSection, typeof(ApiLimits)),
+            new BoundSection(ProductOptions.Section, typeof(Dictionary<string, ProductOptions>))
         }));
     }
 

@@ -91,8 +91,9 @@ and the logs. The host only says where.
   console and the editor beside it, and a one-shot run from a script, name the person at this machine, by the
   operating-system account the host runs as. The API names the key it was given as a shared key, by the setting it
   is read from; a signed-in person by their account, `{tenant}/{user}`, and when a request brings both the key and
-  the cookie the web's own call is accepted by, the account is named and the rights stay the key's; and the open
-  door's caller as a visitor. A visitor's ask of another agent stays a visitor, and an operator's, an account's or
+  the cookie the web's own call is accepted by, the account is named and the rights stay the key's (on a host with
+  accounts, the rights are the person's, [ADR 0147](0147-one-account-many-tenants-the-host-names-the-product.md)); and
+  the open door's caller as a visitor. A visitor's ask of another agent stays a visitor, and an operator's, an account's or
   an eval's ask arrives as the shared key it presented, its session's `parent` joining it to the asking turn. The
   MCP server names its key over HTTP and the person at this machine over stdio. A host's own run with no caller,
   such as the orchestrator's, names no one and says why in the turn's cause. A host whose key is off on purpose

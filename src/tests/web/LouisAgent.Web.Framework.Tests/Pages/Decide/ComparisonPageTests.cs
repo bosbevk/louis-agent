@@ -92,7 +92,7 @@ public class ComparisonPageTests
             Assert.That(cut.Find("section#top p.summary").TextContent, Does.Contain("an AI bootstrap for .NET"));
             Assert.That(topics, Is.SupersetOf(new[] { "Users and tenants", "Limits on spend", "Measuring an agent" }));
             Assert.That(Comparisons.Claims[ComparisonTopic.UsersAndTenants].Proof,
-                Is.EqualTo("src/hosts/LouisAgent.Accounts/Tenants/TenantMiddleware.cs"));
+                Is.EqualTo("src/hosts/LouisAgent.Accounts/Tenants/Membership.cs"));
             Assert.That(Comparisons.Claims[ComparisonTopic.LimitsOnSpend].Proof,
                 Is.EqualTo("src/hosts/LouisAgent.Api.Budgets/Check/BudgetCheck.cs"));
         });

@@ -47,8 +47,11 @@ recording that is committed. The replay streams that copy again under the same c
 before these starts were kept plays as before, with no pair to check, and one made before they were slimmed still
 plays too, its whole start streamed as it was kept.
 
-Every eval route asks for the admin key, `Api:Admin:Key`, or `Api:ApiKey` when there is none. Read it from the
-site's store into your shell without printing it:
+Every eval route asks for the admin key, `Api:Admin:Key`, or `Api:ApiKey` when there is none. That is so on a host
+without accounts, as the sites and demos in this guide are unless you turn accounts on. With accounts on, no key opens
+these routes: they are the operator's, signed in on the web
+([Become the operator](spawn-a-site.md#become-the-operator)), and the commands below don't work there. Read the key from
+the site's store into your shell without printing it:
 
 ```bash
 KEY=$(dotnet user-secrets list --id louis-agent-site | grep -E '^Api:Admin:Key = ' | cut -d' ' -f3-)
@@ -57,7 +60,7 @@ KEY=$(dotnet user-secrets list --id louis-agent-site | grep -E '^Api:Admin:Key =
 ## In the admin
 
 On a site that names `.Evals()` among its areas, as louis-agent.dev does, the admin does all of it with the key you
-already gave it.
+already gave it, or with accounts on with your operator's sign-in.
 
 ![In the admin: a replay starts from the card at once, a live run after its ask, and the run's page follows it until it ends or is stopped](diagrams/run-an-eval-admin.svg)
 
@@ -169,8 +172,8 @@ The same runs, with `curl`, from a terminal or a script.
 ## On the framework site
 
 The framework site's host has the same routes and the same admin pages, for the framework Orbi's eval,
-`framework`: open `http://127.0.0.1:5084/admin/evals` and enter the admin key, or use the API on the review copy's
-port, 5084:
+`framework`: open `http://127.0.0.1:5084/admin/evals` and enter the admin key (with accounts on, sign in as the
+operator), or use the API on the review copy's port, 5084:
 
 ```bash
 curl -s -i -X POST http://127.0.0.1:5084/v1/admin/evals/framework/runs -H "x-api-key: $KEY" \
@@ -269,8 +272,9 @@ shows as that answer and not as a failed start.
 `Evals:DataFolder`, where the runs are kept; without them a start is refused. The judge is read from `Evals:JudgeProfile`,
 `Evals:JudgeModel` and `Evals:JudgeThinking`, and the host's own model when they are unset. Every model profile in
 `Llm:Profiles` needs its `Alias`, since a run names its model by that word and an effort. The eval routes sit behind
-the admin group, so a start needs the admin key, `Api:Admin:Key`, or `Api:ApiKey` when there is none. The host is
-composed as any product's is, with `.Api().Evals()` added to the builder.
+the admin group, so a start needs the admin key, `Api:Admin:Key`, or `Api:ApiKey` when there is none, and on a host with
+accounts the operator's sign-in instead. The host is composed as any product's is, with `.Api().Evals()` added to the
+builder.
 
 **The agent is evaluated as its visitors get it.** An eval session opens with no toolsets named, so it loads the
 toolsets its voice's header declares: a `toolsets:` line under `metadata`

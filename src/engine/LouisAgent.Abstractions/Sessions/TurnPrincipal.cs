@@ -15,7 +15,7 @@ namespace LouisAgent.Abstractions.Sessions;
 /// Who it is, opaque to the engine: an account's names its tenant and its user, and a shared key's names the key,
 /// never a person.
 /// </param>
-/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0088-a-tenant-on-every-account.md">ADR 0088: a tenant on every account, resolved from the host name</seealso>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0147-one-account-many-tenants-the-host-names-the-product.md">ADR 0147: one account, many tenants</seealso>
 public sealed record TurnPrincipal(PrincipalKind Kind, string Id)
 {
     private static readonly AsyncLocal<TurnPrincipal?> CurrentPrincipal = new();

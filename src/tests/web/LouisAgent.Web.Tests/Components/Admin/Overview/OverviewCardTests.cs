@@ -80,6 +80,8 @@ public class OverviewCardTests
             TimeSpan.FromSeconds(10));
         Assert.Multiple(() =>
         {
+            Assert.That(card.Find(".admin-card-body .muted").TextContent,
+                Is.EqualTo("Not read. You may not have access, or the API didn't answer."));
             Assert.That(card.FindAll("a.admin-card-open"), Has.Count.EqualTo(1));
             Assert.That(ctx.Services.GetRequiredService<AdminAccess>().Error, Is.Not.Null);
         });

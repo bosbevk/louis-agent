@@ -86,6 +86,9 @@
 .error { color: var(--web-error-text); @include surface.tint(var(--bs-danger-rgb), .1); @include surface.lined(rgba(var(--bs-danger-rgb), .3)); border-radius: 12px; padding: 9px 13px; font-size: 14px; }
 .usage { font-size: 12px; color: var(--bs-tertiary-color); font-variant-numeric: tabular-nums; }
 .notice { max-width: 800px; margin: 0 auto 10px; @include surface.panel(var(--bs-primary-bg-subtle)); @include surface.lined(rgba(var(--bs-primary-rgb), .35)); border-radius: 12px; padding: 9px 14px; display: flex; justify-content: space-between; align-items: center; animation: rise .3s var(--web-ease) both; }
+/* The panel's tab floats at the column's corner below lg, so a notice at its top starts under the tab; from lg, where
+   there is no tab, the notice's own Bootstrap margin wins. */
+.work-tab-open ~ .arrival-notice { margin-top: 58px; }
 /* Composer: frosted glass with a glowing focus ring */
 .composer { padding: 10px clamp(12px, 3.5vw, 32px) clamp(14px, 2.5vw, 26px); @include surface.fades-up(); }
 .composer > * { max-width: 800px; margin: 0 auto; }

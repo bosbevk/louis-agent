@@ -1,7 +1,8 @@
 # 0087. ASP.NET Core Identity is the identity server, signing in with a cookie
 
 **Status:** Accepted · **Date:** 2026-11-07 (Louis: a SQL backend with an identity server for logins, registrations and
-profiles; "no paid products, if otherwise we build it ourselves") · **Recorded:** 2026-11-07
+profiles; "no paid products, if otherwise we build it ourselves") · **Recorded:** 2026-11-07 · **Amended:** 2026-12-27
+(F209.1, [ADR 0147](0147-one-account-many-tenants-the-host-names-the-product.md))
 
 ## Context
 
@@ -30,7 +31,8 @@ storage does. The cost of a cookie is that a cross-site form could send it.
 - The cookie is HttpOnly, SameSite Lax, secure where the request is, and a call without it gets a 401, never a
   redirect to a page: the API answers JSON and the browser app draws the page.
 - A cookie counts on the agent's `/v1` routes only with the header `X-Requested-With: LouisAgent.Web`, which a
-  cross-site form can't send (F61.2); the admin routes keep the admin key.
+  cross-site form can't send (F61.2); the admin routes keep the admin key on a host without accounts, and with accounts
+  they open for the operator alone ([ADR 0147](0147-one-account-many-tenants-the-host-names-the-product.md)).
 - Mail goes through Identity's own `IEmailSender<TUser>`; until a sender is picked, the log is the mail, with the
   link in full only where `LOG_CONTENT=full`.
 - Storage is EF Core on SQL Server, the same code on the PC's Docker and on Azure SQL; the schema is migrations the

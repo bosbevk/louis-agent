@@ -1,6 +1,6 @@
 # 0098. The demo's app runs beside Puls, split later
 
-**Status:** Accepted · **Date:** 2026-11-08 · **Feature:** F109.2
+**Status:** Accepted · **Date:** 2026-11-08 · **Feature:** F109.2 · **Amended:** 2026-12-27 (F209.1, [ADR 0147](0147-one-account-many-tenants-the-host-names-the-product.md))
 
 ## Context
 
@@ -17,7 +17,7 @@ second environment, VM and SQL server would double the fixed part of the bill fo
   `-App louis-agent-app`, and a table at the top of the script says what is each app's.
 - **Shared:** the resource group, the network, the environment `puls-env` (so the two apps share its static IP and
   certificates' validation id), the VM with Mongo, the browser and SearXNG, the SQL server and the database
-  `puls_accounts` (an app is a tenant, ADR 0088), the vault, the registry, the storage account, the model key.
+  `puls_accounts` (an app is a product with a tenant of its own, ADR 0147), the vault, the registry, the storage account, the model key.
 - **Each app's own:** its identity on the vault, its file share and environment storage, its image, its yaml, its
   API keys and sign-in providers (the vault names carry the suffix `-louis-agent`), its domain, its eval database on
   the shared Mongo, its tenant.

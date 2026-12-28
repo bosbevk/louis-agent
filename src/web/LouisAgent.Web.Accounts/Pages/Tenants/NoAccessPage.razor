@@ -1,0 +1,22 @@
+@page "/no-access"
+@layout AccountFrame
+@using LouisAgent.Web.Controls.Actions.Buttons
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+@* For somebody signed in with no access here: who to ask, which email they signed in with, and the two ways on. It
+   is the same whatever the reason and names no tenant. Drawn with the framework's controls (ADR 0125). *@
+
+<PageTitle>@Text.NoAccess</PageTitle>
+
+@if (State.Me is { } me)
+{
+    <PageTop Title="@Text.NoAccess" Lead="@Text.NoAccessIntro"/>
+    <QuietLine Text="@Text.GiveThemThisEmail" Bold="@me.Email"/>
+    <ButtonRow Columns="1">
+        <PressButton Text="@Text.SignOutForAnother" Disabled="_checking" OnClick="SignOutAsync"/>
+        <PressButton Kind="ButtonKind.Quiet" Text="@(_checking ? Text.Checking : Text.TryAgain)" Disabled="_checking"
+                     OnClick="TryAgainAsync"/>
+    </ButtonRow>
+    <FormNotice Message="@_notice" IsError="_failed"/>
+}

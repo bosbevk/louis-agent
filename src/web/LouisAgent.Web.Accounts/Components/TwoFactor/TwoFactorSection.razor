@@ -12,10 +12,13 @@
                 <CodeLines Lines="codes"/>
             </FormSection>
         }
-        <ButtonRow>
-            <ActionButton Text="@Text.NewRecoveryCodes" OnClick="NewCodesAsync" Disabled="@_busy"/>
-            <ActionButton Text="@Text.TurnOff" OnClick="TurnOffAsync" Disabled="@_busy"/>
-        </ButtonRow>
+        @if (!IsStartingOver)
+        {
+            <ButtonRow>
+                <ActionButton Text="@Text.NewRecoveryCodes" OnClick="NewCodesAsync" Disabled="@_busy"/>
+                <ActionButton Text="@Text.TurnOff" OnClick="TurnOffAsync" Disabled="@_busy"/>
+            </ButtonRow>
+        }
     }
     else if (_state is not null)
     {

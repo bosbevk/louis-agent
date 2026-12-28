@@ -1,2 +1,3 @@
 @* A button drawn as one of the theme's buttons, for a press that stays on the page. *@
-<button type="button" class="@Kind.ClassesOf()" data-part="@Part" @onclick="OnClick">@Text</button>
+<button @ref="_button" type="button" class="@Kind.ClassesOf()" data-part="@Part" disabled="@Disabled"
+        @onclick="PressAsync">@Text</button>

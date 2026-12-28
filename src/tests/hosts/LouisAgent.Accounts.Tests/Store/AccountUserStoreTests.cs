@@ -1,39 +1,22 @@
+using LouisAgent.Accounts.Products;
 using LouisAgent.Accounts.Store;
-using LouisAgent.Accounts.Tenants;
 using LouisAgent.Accounts.Users;
 
 namespace LouisAgent.Accounts.Tests.Store;
 
-/// <summary>Without a tenant the store refuses, before it touches any database.</summary>
+/// <summary>Without a product the store makes no account, before it touches any database.</summary>
 public class AccountUserStoreTests
 {
-    /// <summary>A store on a context that connects to nothing, with the request's tenant never set.</summary>
-    private static AccountUserStore Store() =>
-        new(new AccountsDbContext(AccountsDbContextFactory.Options("Server=nowhere;Encrypt=true")),
-            new CurrentTenant());
-
     [Test]
-    public void FindByEmail_WithNoTenant_Refuses()
+    public void Create_WithNoProduct_Refuses()
     {
-        var refused = Assert.ThrowsAsync<InvalidOperationException>(() => Store().FindByEmailAsync("ANN@EXAMPLE.COM"));
+        // A context that connects to nothing, and a request whose address named no product.
+        using var db = new AccountsDbContext(AccountsDbContextFactory.Options("Server=nowhere;Encrypt=true"));
+        using var store = new AccountUserStore(db, new CurrentProduct());
+        var ann = AccountUser.New("ann@example.com", DateTimeOffset.UtcNow);
 
-        Assert.That(refused!.Message, Does.StartWith("The request's tenant isn't set"));
-    }
+        var refused = Assert.ThrowsAsync<InvalidOperationException>(() => store.CreateAsync(ann));
 
-    [Test]
-    public void FindByName_WithNoTenant_Refuses() =>
-        Assert.ThrowsAsync<InvalidOperationException>(() => Store().FindByNameAsync("ANN@EXAMPLE.COM"));
-
-    /// <summary>A user that brings no tenant can't be made without one.</summary>
-    [Test]
-    public void Create_WithNoTenantAnywhere_Refuses()
-    {
-        var user = new AccountUser
-        {
-            UserName = "ann@example.com",
-            Email = "ann@example.com"
-        };
-
-        Assert.ThrowsAsync<InvalidOperationException>(() => Store().CreateAsync(user));
+        Assert.That(refused!.Message, Does.StartWith("The request's product isn't set"));
     }
 }

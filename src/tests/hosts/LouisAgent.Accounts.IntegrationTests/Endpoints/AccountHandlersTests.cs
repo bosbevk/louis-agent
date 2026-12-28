@@ -118,6 +118,7 @@ public class AccountHandlersTests
             Assert.That(deleted.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
             Assert.That(me.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
             Assert.That(await db.Users.AnyAsync(u => u.NormalizedEmail == "ANN@EXAMPLE.COM"), Is.False);
+            Assert.That(await db.Memberships.AnyAsync(), Is.False, "she is in no tenant either");
         });
     }
 }

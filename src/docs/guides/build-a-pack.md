@@ -306,7 +306,8 @@ read. Puls's shop-prices pack's `ShopPricesFeed` is the example
 ([`Puls.Packs.ShopPrices`](https://github.com/bosbevk/puls/tree/main/src/Puls.Packs.ShopPrices)), and its recipes pack's
 `RecipesFeed` has items ([`Puls.Packs.Recipes`](https://github.com/bosbevk/puls/tree/main/src/Puls.Packs.Recipes)).
 
-`Screens` (optional, empty unless you list some) is what the pack shows whoever runs it, behind the admin key: an
+`Screens` (optional, empty unless you list some) is what the pack shows whoever runs it, behind the admin key, or with
+accounts on the operator's sign-in: an
 `IDataScreen` with a `ScreenSpec` (a name, a title, a sentence, its columns, whether it searches) and `ReadAsync`,
 answering a page of rows and the total. You write no web code: the sidebar lists it on every site and one generic page
 draws it at `/admin/screens/{name}` ([ADR 0086](../adr/0086-a-packs-screens-are-described.md)). A store that can't be read

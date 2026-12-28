@@ -1,4 +1,6 @@
+using LouisAgent.Abstractions.Tenancy.Routes;
 using LouisAgent.Api.Config.Limits;
+using LouisAgent.Api.Endpoints.Routing;
 
 namespace LouisAgent.Api.Endpoints.Git.Branches;
 
@@ -16,10 +18,11 @@ internal static class GitBranchesEndpoints
         var git = new GitRunner(routes.ServiceProvider.GetRequiredService<ApiLimits>());
         var handlers = new GitBranchesHandlers(git);
 
-        routes.MapGet("/git/branches", handlers.GetBranches);
-        routes.MapGet("/git/branches/{**name}", handlers.GetBranch);
-        routes.MapPost("/git/merge", handlers.Merge);
+        var branches = routes.MapGroup("/git").WithCallers(RouteCallers.Operator);
+        branches.MapGet("/branches", handlers.GetBranches);
+        branches.MapGet("/branches/{**name}", handlers.GetBranch);
+        branches.MapPost("/merge", handlers.Merge);
         // Only merged branches: git branch -d refuses to delete unmerged work.
-        routes.MapDelete("/git/branches/{**name}", handlers.DeleteBranch);
+        branches.MapDelete("/branches/{**name}", handlers.DeleteBranch);
     }
 }

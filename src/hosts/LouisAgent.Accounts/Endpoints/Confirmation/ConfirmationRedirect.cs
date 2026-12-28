@@ -9,7 +9,7 @@ namespace LouisAgent.Accounts.Endpoints.Confirmation;
 /// the link was bad. A client that asks for JSON or text, such as a test, gets Identity's own answer.
 /// </summary>
 /// <remarks>
-/// An endpoint filter on Identity's route group, which is the one seam Identity's routes leave open: the handler
+/// An endpoint filter on the account routes' group, which is the one seam Identity's routes leave open: the handler
 /// itself is Microsoft's and answers text. The filter reads the answer's type and swaps it for a redirect; nothing
 /// of Identity's is copied or changed.
 /// </remarks>
@@ -35,12 +35,13 @@ public static class ConfirmationRedirect
             return answer;
         if (!WantsHtml(context.HttpContext.Request)) return answer;
 
-        // Identity answers Results<ContentHttpResult, UnauthorizedHttpResult>, a wrapper around the one it chose.
+        // Identity answers Results<ContentHttpResult, UnauthorizedHttpResult>, a wrapper around the one it chose; an
+        // address over the limit is answered before it, with a ValidationProblem.
         object? chosen = answer is INestedHttpResult nested ? nested.Result : answer;
         return chosen switch
         {
             ContentHttpResult => Results.Redirect(Landing(done: true)),
-            UnauthorizedHttpResult => Results.Redirect(Landing(done: false)),
+            UnauthorizedHttpResult or ValidationProblem => Results.Redirect(Landing(done: false)),
             _ => answer
         };
     }

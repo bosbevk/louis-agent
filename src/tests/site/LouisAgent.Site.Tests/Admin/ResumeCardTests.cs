@@ -49,6 +49,8 @@ public class ResumeCardTests
 
         Assert.Multiple(() =>
         {
+            Assert.That(card.Find(".admin-card-body .muted").TextContent,
+                Is.EqualTo("Not read. You may not have access, or the API didn't answer."));
             Assert.That(card.Find(".admin-card-body").TextContent, Does.Not.Contain("Louis Marais"));
             Assert.That(card.FindAll(".figure"), Is.Empty);
             Assert.That(ctx.Services.GetRequiredService<AdminAccess>().Error, Is.Not.Null);

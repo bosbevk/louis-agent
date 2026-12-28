@@ -10,32 +10,28 @@ namespace LouisAgent.Accounts.Tests.Config;
 /// </summary>
 public class AccountCookiesTests
 {
-    private static CookieAuthenticationOptions Configured(string? domain = null)
+    private static CookieAuthenticationOptions Configured()
     {
         var cookie = new CookieAuthenticationOptions();
-        var accounts = new AccountsOptions
-        {
-            SqlUrl = "Server=sql",
-            CookieDomain = domain
-        };
-        AccountCookies.Configure(cookie, accounts);
+        AccountCookies.Configure(cookie);
         return cookie;
     }
 
     /// <summary>
-    /// The cookie is out of a script's reach, kept from cross-site forms, and secure where the request is.
+    /// The cookie is out of a script's reach, kept from cross-site forms, secure where the request is, and sent to the
+    /// one address that set it.
     /// </summary>
     [Test]
-    public void TheCookie_IsHttpOnly_Lax_AndSecureWhereTheRequestIs()
+    public void TheCookie_IsHttpOnly_Lax_SecureWhereTheRequestIs_AndForOneAddress()
     {
-        var cookie = Configured(".example.test").Cookie;
+        var cookie = Configured().Cookie;
 
         Assert.Multiple(() =>
         {
             Assert.That(cookie.HttpOnly, Is.True);
             Assert.That(cookie.SameSite, Is.EqualTo(SameSiteMode.Lax));
             Assert.That(cookie.SecurePolicy, Is.EqualTo(CookieSecurePolicy.SameAsRequest));
-            Assert.That(cookie.Domain, Is.EqualTo(".example.test"));
+            Assert.That(cookie.Domain, Is.Null);
         });
     }
 

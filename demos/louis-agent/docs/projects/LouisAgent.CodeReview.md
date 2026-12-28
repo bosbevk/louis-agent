@@ -27,11 +27,16 @@ The chat is `ChatShell` with this site's name, its boot screen, its theme picker
 the root and at `/chat`. A coding agent has no use for credits, a language menu, a place or projects, so `ChatPage`
 turns those off, along with what only says it's coming.
 
+The three links, Files, Changes and Branches, are `HostScreenLinks`. They open screens of the host's own files and git,
+so where the host has accounts the page draws them only for whoever runs it. On a host without accounts they are there
+for everybody, and the screens ask for the admin's key.
+
 A session gets every toolset the API can load.
 
 The admin, in this app's admin frame, holds the overview, the packs' screens and the evals of the demo's agents, the
 triage team's among them: the framework's eval pages, named with `.Evals()` in `CodeReviewAreas`, reading the eval
-routes the coding agent's API maps behind the admin key.
+routes the coding agent's API maps among the admin's. It opens with the admin's key, or on a host with accounts with the
+operator's sign-in, and then the chat's sidebar has a link to it at its foot.
 
 ### 1. Files, Changes and Branches aren't this app's
 
@@ -65,7 +70,7 @@ Reviewing a change, the job the app is for:
 
 | Path | What's in it |
 |---|---|
-| `Pages/ChatPage.razor`, `Pages/NotFound.razor` | The thin chat page, at `/`, `/chat` and `/chat/{id}`; the page for an unknown address |
+| `Pages/ChatPage.razor`, `Pages/HostScreenLinks.razor`, `Pages/NotFound.razor` | The thin chat page, at `/`, `/chat` and `/chat/{id}`; its sidebar's links to the host's files and git; the page for an unknown address |
 | `Layout/ChatLayout.razor`, `Layout/AdminLayout.razor`, `Layout/AccountLayout.razor` | The chat's bare layout, the router's default; this app's admin frame, on `AdminShell`; its account frame |
 | `Components/EmptyChat.razor` | The boot screen above the message box |
 | `CodeReviewAreas.cs`, `RetroTheme.cs` | What the app is made of, its three themes among it; retro's id and name, and the area that carries it |
@@ -76,8 +81,8 @@ Reviewing a change, the job the app is for:
 ## Configuration
 
 None of its own: it's served by the coding agent's API on the same origin, `LouisAgent.CodingApi`, which references
-it. If the API needs its key, `Api:ApiKey`, it's entered under *Settings* in the sidebar, and the admin's key on the admin
-page; each stays in this browser.
+it. If the API needs its key, `Api:ApiKey`, it's entered under *Settings* in the sidebar. On a host without accounts the
+admin's key is entered on the admin page. Each stays in this browser.
 
 ## Extending it
 

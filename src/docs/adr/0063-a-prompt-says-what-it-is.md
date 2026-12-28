@@ -1,6 +1,7 @@
 # 0063. A prompt says what it is
 
-**Status:** Accepted · **Date:** 2026-11-03 (CL27) · **Recorded:** 2026-11-03
+**Status:** Accepted · **Date:** 2026-11-03 (CL27) · **Recorded:** 2026-11-03 · **Amended:** 2026-12-27 (F209.1,
+[ADR 0147](0147-one-account-many-tenants-the-host-names-the-product.md))
 
 Numbered 0063 because 0062 is taken by F49.5's branch (*The studio writes what git keeps*), still open when this was
 written.
@@ -62,7 +63,8 @@ other optional keys allowed and ours strict (keys nothing reads).
   (`ArchitectureTests`), so `RoleLevel` moved there from `Roles/`, and a role's toolsets are asked of `SkillLoader`
   (in `Hosting/`), not `RoleCatalog`.
 - **The portal shows them.** `GET /v1/admin/prompts`, behind the admin key, lists every built-in prompt's path, name,
-  description, level and toolsets; Puls's admin has a *Prompts* page under a *Build* section of its sidebar.
+  description, level and toolsets; Puls's admin has a *Prompts* page under a *Build* section of its sidebar. On a host
+  with accounts the operator stands where the admin key does ([ADR 0147](0147-one-account-many-tenants-the-host-names-the-product.md)).
 
 ## Consequences
 

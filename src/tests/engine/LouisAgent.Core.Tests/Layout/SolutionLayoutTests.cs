@@ -177,6 +177,8 @@ public class SolutionLayoutTests
     [TestCase("demos/louis-agent", "config/.env.example", "config/prices.json", "config/rates.json",
         "docker/docker-compose.yml", "docker/images/Dockerfile.api", "docker/images/ollama/Dockerfile.ollama",
         "skills/README.md", "docs/SETUP.md", "docs/README.md")]
+    [TestCase("demos/starter", "config/.env.example", "docker/docker-compose.yml", "docker/Dockerfile",
+        "docker/up.ps1", "docker/settings.ps1")]
     public void ADemo_CarriesItsConfigAndImages(string demo, params string[] files)
     {
         var missing = files.Where(file => !File.Exists(Path.Combine(TestPaths.RepoRoot, demo, file)));

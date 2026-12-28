@@ -1,9 +1,10 @@
 using System.Net;
 using System.Security.Claims;
 using LouisAgent.Abstractions.Sessions;
-using LouisAgent.Accounts.Contracts;
+using LouisAgent.Abstractions.Tenancy.Routes;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions.Owners;
+using LouisAgent.Api.Tests.Tenancy;
 using LouisAgent.Core.Guardrails.Auth;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -27,7 +28,7 @@ public class SessionCallerPrincipalTests
     /// <summary>A route only the agent's key opens, as the routes other hosts call are.</summary>
     private const string HostKeyPath = "/v1/host-who";
 
-    /// <summary>A route outside <c>/v1</c>, which the gate doesn't guard.</summary>
+    /// <summary>A route outside <c>/v1</c>, marked as anyone's.</summary>
     private const string OpenPath = "/who";
 
     /// <summary>The account the cookie names, as its tenant and its user.</summary>
@@ -56,6 +57,7 @@ public class SessionCallerPrincipalTests
         var seen = new Seen();
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
+        new PlayedAccounts("ann", "tenant-1").AddTo(builder.Services);
         await using var app = builder.Build();
         app.Use((context, next) =>
         {
@@ -64,9 +66,10 @@ public class SessionCallerPrincipalTests
         });
         if (call.KeyCheckOff) app.UseNoKey();
         else app.UseAgentKey(Key);
-        app.MapGet(KeyPath, (HttpContext context) => Record(context, seen));
+        app.MapGet(KeyPath, (HttpContext context) => Record(context, seen))
+            .WithCallers(RouteCallers.Member | RouteCallers.Key);
         app.MapGet(HostKeyPath, (HttpContext context) => Record(context, seen)).WithAccess(RouteAccess.HostKey);
-        app.MapGet(OpenPath, (HttpContext context) => Record(context, seen));
+        app.MapGet(OpenPath, (HttpContext context) => Record(context, seen)).WithCallers(RouteCallers.Anyone);
         await app.StartAsync();
 
         using var request = new HttpRequestMessage(HttpMethod.Get, call.Path);
@@ -77,10 +80,9 @@ public class SessionCallerPrincipalTests
         return (response.StatusCode, seen);
     }
 
-    /// <summary>The person the accounts' cookie signed in, with their tenant.</summary>
+    /// <summary>The person the accounts' cookie signed in; their tenant is the accounts' to say.</summary>
     private static ClaimsPrincipal Person() =>
-        new(new ClaimsIdentity(
-            [new Claim(ClaimTypes.NameIdentifier, "ann"), new Claim(AccountClaims.Tenant, "tenant-1")], "cookie"));
+        new(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "ann")], "cookie"));
 
     /// <summary>Keeps what the route read of its request.</summary>
     private static string Record(HttpContext context, Seen seen)
@@ -116,9 +118,9 @@ public class SessionCallerPrincipalTests
         });
     }
 
-    /// <summary>The key and an accepted cookie together name the person, while the rights stay the key's.</summary>
+    /// <summary>The key and an accepted cookie together name the person, and the rights are that person's.</summary>
     [Test]
-    public async Task TheKeyAndAnAcceptedCookie_NameTheAccount_WithTheKeysRights()
+    public async Task TheKeyAndAnAcceptedCookie_NameTheAccount_WithThePersonsRights()
     {
         var (status, seen) = await CallAsync(new Call(SignedIn: true, WebsHeader: true, WithKey: true));
 
@@ -126,7 +128,7 @@ public class SessionCallerPrincipalTests
         {
             Assert.That(status, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(seen.Principal, Is.EqualTo(Ann));
-            Assert.That(seen.Caller, Is.EqualTo(SessionCaller.Operator));
+            Assert.That(seen.Caller, Is.EqualTo(new SessionCaller(Keyed: false, "ann")));
         });
     }
 

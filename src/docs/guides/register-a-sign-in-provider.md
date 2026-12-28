@@ -40,8 +40,8 @@ Someone who signed in this way before goes into their account. If the account ha
 `/login?step=code`, and the code goes to `POST /account/external/code`.
 
 The first time, an account is made only from an email the provider proves. When no account has that email yet, the
-person gets one in the tenant the request came in on, already confirmed. When one does, they sign in to it as they
-usually do, and then add the provider on their profile.
+person gets one, already confirmed. It joins the product's open tenant when the product names one. When an account
+does have that email, they sign in to it as they usually do, and then add the provider on their profile.
 
 With an email the provider doesn't prove, the person signs in or registers with their email first, and then adds the
 provider on their profile. Which emails count depends on the provider:

@@ -19,6 +19,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\src\hosts\LouisAgent.Api\LouisAgent.Api.csproj" />
+    <!-- The accounts beside the API, as a program has them, for the tests that sign a person in at a product. -->
+    <ProjectReference Include="..\..\..\..\src\hosts\LouisAgent.Accounts\LouisAgent.Accounts.csproj" />
     <ProjectReference Include="..\..\..\..\src\tests\shared\LouisAgent.Testing\LouisAgent.Testing.csproj" />
     <!-- F18 step 7.6.3: the in-memory API host the unit tests share. -->
     <ProjectReference Include="..\LouisAgent.Api.Testing\LouisAgent.Api.Testing.csproj" />
@@ -32,6 +34,17 @@
     <!-- The made-up account the core's proof reads, linked rather than copied, as a photo and as a PDF. -->
     <None Include="..\..\engine\LouisAgent.Core.IntegrationTests\Llm\Documents\sample-account.*"
           Link="Documents\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The accounts' tests' own passkey, code app and sign-in provider, linked rather than copied, for the operator's
+         second step. -->
+    <Compile Include="..\LouisAgent.Accounts.IntegrationTests\SoftwareAuthenticator.cs"
+             Link="Tenancy\Operators\Linked\SoftwareAuthenticator.cs" />
+    <Compile Include="..\LouisAgent.Accounts.IntegrationTests\ScriptedProvider.cs"
+             Link="Tenancy\Operators\Linked\ScriptedProvider.cs" />
+    <Compile Include="..\LouisAgent.Accounts.IntegrationTests\Endpoints\TwoFactor\Totp.cs"
+             Link="Tenancy\Operators\Linked\Totp.cs" />
   </ItemGroup>
 
   <ItemGroup>

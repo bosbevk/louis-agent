@@ -102,6 +102,13 @@ admin and other hosts need. Its routes are versioned under `/v1`, and a test pin
 of access. **Open** is anyone. **Key** is the agent's key, or a chat's secret for its own chat. **Host key** is
 another louis-agent host, and **admin** is the admin's key.
 
+That table of access is for a host without accounts. On a host with them, a route also says who may call it, and one
+that says nothing answers only the operator ([who may call what](../projects/LouisAgent.Api.md#on-a-host-with-accounts-a-route-says-who-may-call-it)).
+The chats are a tenant member's or another program's with the key. The workspace, git, the model profiles, the
+decision on a drafted skill and every **admin** route are the operator's, a named person signed in with a second step,
+and no key opens the admin. `GET /v1/identities` gives the operator each identity's voice and packs, and another program
+with the key the names alone.
+
 ### Chats
 
 | Route | Access | What it does |
@@ -250,30 +257,31 @@ pushes, pulls or rebases.
 
 | Feature | What it does | Where it lives |
 | --- | --- | --- |
-| Identity's own routes | Register, sign in, confirm an email, resend it, forget and reset a password, under `/account` | `LouisAgent.Accounts/AccountsStartup.cs` |
+| Identity's own routes | Register, sign in, confirm an email, resend it, forget and reset a password, under `/account` | `LouisAgent.Accounts/Endpoints/AccountRoutes.cs` |
 | The person | `/account/me`, `PUT /account/profile`, `/account/password`, `/account/logout`, and `DELETE /account` to delete it | `LouisAgent.Accounts/Endpoints/AccountRoutes.cs` |
 | Sign in elsewhere | Google, Microsoft and LinkedIn (through OpenID Connect), linked and unlinked at `/account/external/{provider}` | `LouisAgent.Accounts/` |
-| Passkeys | Add, list and remove passkeys, and sign in with one, under `/account/passkeys` | `LouisAgent.Accounts/Endpoints/AccountRoutes.cs` |
-| Two-factor | An authenticator app (TOTP) and recovery codes | `src/web/LouisAgent.Web.Accounts` |
-| Tenants | Every account belongs to a tenant, found from the site's host name, so one email can have an account on two sites | `LouisAgent.Accounts/Store/` |
-| Migrations | The database is brought up to date as the host starts | `LouisAgent.Accounts/Store/AccountsMigrator.cs` |
+| Passkeys | Add, list and remove passkeys, and sign in with one, under `/account/passkeys`. An account can have `Accounts:MaxPasskeys` of them, 10 by default | `LouisAgent.Accounts/Endpoints/AccountRoutes.cs` |
+| Two-factor | An authenticator app (TOTP) and recovery codes. A new app takes the old one's place only with its first code | `src/web/LouisAgent.Web.Accounts`, `LouisAgent.Accounts/Endpoints/TwoFactor/` |
+| Tenants | A person has one account, and a membership says which tenant they are in. The address names only the product, and a new account joins the product's open tenant when it names one. A person chooses among their own, and every signed-in call to an agent route checks it | `LouisAgent.Accounts/Tenants/` |
+| Migrations | The database is brought up to date as the host starts. One that holds accounts waits for your word, `Accounts:CopyTakenBefore`, that a copy was taken | `LouisAgent.Accounts/Store/AccountsMigrator.cs` |
 | Mail | A sender behind Identity's `IEmailSender`; the one shipped logs the mail instead of sending it | `LouisAgent.Accounts/Mail/LogEmailSender.cs` |
 
-These are the accounts' routes. The first ten are ASP.NET Core Identity's own, mapped by `MapIdentityApi` in
-`LouisAgent.Accounts/AccountsStartup.cs`, and the rest are ours, in `LouisAgent.Accounts/Endpoints/AccountRoutes.cs`.
+These are the accounts' routes. The first nine are ASP.NET Core Identity's own, mapped by `MapIdentityApi`, and the
+rest are ours. `LouisAgent.Accounts/Endpoints/AccountRoutes.cs` maps both.
 A route marked "signed in" needs the person's cookie. The others are open, since a person who registers, arrives from
 a provider or signs in with a passkey has no sign-in cookie of ours yet.
 
 | Route | Access | What it does |
 |---|---|---|
 | `POST /account/register` | open | Makes an account |
-| `POST /account/login` | open | Signs in with an email and a password |
-| `POST /account/refresh` | open | Swaps a refresh token for a new one |
+| `POST /account/login` | open | Signs in with an email and a password, and gives a cookie. Ask for it with `useCookies=true` or `useSessionCookies=true`; without either the answer is a 400 |
 | `GET /account/confirmEmail` | open | Confirms the email from the link sent to it |
 | `POST /account/resendConfirmationEmail` | open | Sends that link again |
 | `POST /account/forgotPassword` | open | Sends a code to reset the password |
 | `POST /account/resetPassword` | open | Resets it with that code |
 | `POST /account/manage/2fa` | signed in | Turns two-factor on or off, and makes recovery codes |
+| `POST /account/authenticator` | signed in | A key for a new authenticator app, and a proposal the browser keeps. Nothing changes on the account |
+| `POST /account/authenticator/confirm` | signed in | With the new app's first code, puts it in the old one's place, ends the old app, its recovery codes and the other sign-ins, and gives ten new codes |
 | `GET /account/manage/info` | signed in | The account's email and whether it is confirmed |
 | `POST /account/manage/info` | signed in | Changes the email or the password |
 | `GET /account/me` | signed in | Who the person is |
@@ -281,17 +289,22 @@ a provider or signs in with a passkey has no sign-in cookie of ours yet.
 | `POST /account/logout` | signed in | Signs them out |
 | `DELETE /account` | signed in | Deletes the account |
 | `GET /account/providers` | open | The outside sign-ins this site offers |
+| `GET /account/tenants` | signed in | The person's own tenants for this product, each with its id, name and whether it is the chosen one. A paused one is left out |
+| `PUT /account/tenant` | signed in | Chooses one of their own tenants. Any other id is a 404 |
 | `GET /account/external/{provider}` | open | Sends the person to a provider to sign in |
 | `GET /account/external/callback` | open | Where the provider sends them back |
 | `POST /account/external/code` | open | Takes the second step's code after a provider |
 | `DELETE /account/external/{provider}` | signed in | Unlinks a provider |
 | `POST /account/password` | signed in | Sets a first password on an account made through a provider |
-| `POST /account/passkeys/options` | signed in | The options to make a passkey |
-| `POST /account/passkeys` | signed in | Adds the passkey made |
+| `POST /account/passkeys/options` | signed in | The options to make a passkey. A 400 when the account has `Accounts:MaxPasskeys` of them: take one off first |
+| `POST /account/passkeys` | signed in | Adds the passkey made. The same 400 at the limit |
 | `GET /account/passkeys` | signed in | The person's passkeys |
 | `DELETE /account/passkeys/{id}` | signed in | Removes one |
 | `POST /account/passkeys/request-options` | open | The options to sign in with a passkey |
 | `POST /account/passkeys/login` | open | Signs in with one |
+
+At an address no product lists, every route under `/account` answers 404. Its `detail` is `NoProductHere`, and it names
+no address.
 
 ## The site's own API
 

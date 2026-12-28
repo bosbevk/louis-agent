@@ -148,7 +148,7 @@ public partial class ChatShell : IAsyncDisposable
         _modules = new ChatModules(JS);
         _preferences = new ChatPreferences(_modules.Preferences, Text);
         _languages = new ChatLanguages(Api, _modules.Preferences, VoicePrefix, DefaultLanguage);
-        Runner.Changed += Redraw;
+        Runner.Changed += OnRunnerChanged;
         Runner.SessionOpened += id => Nav.NavigateTo($"{ChatPath}/{id}");
         Currency.Changed += Redraw;
         if (!Store.Loaded) await Store.LoadAsync();
@@ -176,6 +176,7 @@ public partial class ChatShell : IAsyncDisposable
         // A site's page redraws for its own reasons, which sets these again: only a new address opens another chat.
         if (SessionId == _shownSession) return;
         _shownSession = SessionId;
+        _arrival?.Dismiss();
 
         var chat = Store.Find(SessionId);
         Runner.Chat = chat;
@@ -211,7 +212,7 @@ public partial class ChatShell : IAsyncDisposable
     /// </summary>
     public async ValueTask DisposeAsync()
     {
-        Runner.Changed -= Redraw;
+        Runner.Changed -= OnRunnerChanged;
         Currency.Changed -= Redraw;
         await Runner.DisposeAsync();
         await _modules.DisposeAsync();
@@ -244,12 +245,10 @@ public partial class ChatShell : IAsyncDisposable
         EventCallback.Factory.Create<string>(this, SetDraftAsync),
         EventCallback.Factory.Create<string>(this, Suggest));
 
-    /// <summary>Something the frame shows changed, so draw again.</summary>
-    private void Redraw() => InvokeAsync(StateHasChanged);
-
     /// <summary>Goes back to an empty chat.</summary>
     private void NewChat()
     {
+        _arrival?.Dismiss();
         Runner.Notice = null;
         Nav.NavigateTo(ChatPath);
     }

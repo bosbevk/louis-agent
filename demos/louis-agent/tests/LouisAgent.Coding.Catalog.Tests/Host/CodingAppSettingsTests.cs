@@ -1,13 +1,17 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Tenancy;
+using LouisAgent.Choices;
 using LouisAgent.CodingAcp;
 using LouisAgent.CodingApi;
 using LouisAgent.CodingCli;
 using LouisAgent.CodingMcp;
 using LouisAgent.Core.Hosting.Builder;
+using LouisAgent.Identities.Coding;
 using LouisAgent.Testing.Containers;
 using LouisAgent.Testing.Secrets;
 using LouisAgent.Testing.Settings;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 
 namespace LouisAgent.Coding.Tests.Host;
@@ -37,6 +41,28 @@ public class CodingAppSettingsTests
     [Test]
     public void TheMcpAppSettings_HoldEverySettingAtItsDefault() =>
         AssertMatches("LouisAgent.CodingMcp", ConsoleBuilder(), CodingMcpComposition.Compose);
+
+    /// <summary>
+    /// The coding API is one product for the operator, its own agent's, reached on this machine: its evals call it at
+    /// 127.0.0.1.
+    /// </summary>
+    [Test]
+    public void TheApisProduct_IsTheOperators_AndTheEvalsAddressNamesIt()
+    {
+        var products = new ConfigurationBuilder().AddJsonFile(FileOf("LouisAgent.CodingApi")).Build()
+            .GetSection(ProductOptions.Section).Get<Dictionary<string, ProductOptions>>();
+        var hosts = ProductHosts.Of(products);
+        var coding = products?.GetValueOrDefault("coding");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(hosts.ProductOf("127.0.0.1:5082"), Is.EqualTo("coding"));
+            Assert.That(hosts.ProductOf("localhost:5081"), Is.EqualTo("coding"));
+            Assert.That(coding?.Audience, Is.EqualTo(ProductAudience.Operator));
+            Assert.That(coding?.Identity, Is.EqualTo(CodingIdentityName.LouisAgent.Wire()));
+            Assert.That(coding?.Tenant, Is.EqualTo("operator"));
+        });
+    }
 
     /// <summary>A blank any coding program's file holds means none, read as if the key weren't there.</summary>
     [Test]

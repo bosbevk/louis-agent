@@ -15,27 +15,28 @@ public class ChatStoreLoadTests
     /// <summary>
     /// A browser that answers a read of its storage only when the test lets it, as a real one is slow.
     /// </summary>
-    private sealed class SlowStorage : IJSRuntime
+    /// <param name="answering">Done once every read waiting, and every later one, may answer.</param>
+    private sealed class SlowStorage(Task answering) : IJSRuntime
     {
-        private readonly TaskCompletionSource _open = new();
-
         /// <summary>How many times the admin key was read.</summary>
         public int AdminKeyReads { get; private set; }
 
-        /// <summary>Lets every read waiting, and every later one, answer.</summary>
-        public void Answer() => _open.SetResult();
-
-        /// <summary>Waits to be let, then answers the admin key with the key and anything else with nothing.</summary>
+        /// <summary>Waits to be let, then answers either key with that key and anything else with nothing.</summary>
         public async ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
         {
-            bool adminKey = args is [string key] && key == ChatStore.AdminKeyKey;
-            if (adminKey) AdminKeyReads++;
-            await _open.Task;
-            return adminKey ? (TValue)(object)AdminKey : default!;
+            object? kept = (identifier, args) switch
+            {
+                ("localStorage.getItem", [ChatStore.AdminKeyKey]) => AdminKey,
+                ("localStorage.getItem", [ChatStore.ApiKeyKey]) => "a-chat-key",
+                _ => null
+            };
+            if (kept is AdminKey) AdminKeyReads++;
+            await answering;
+            return (TValue)kept!;
         }
 
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken,
-            object?[]? args) => InvokeAsync<TValue>(identifier, args);
+            object?[]? args) => throw new NotSupportedException();
     }
 
     /// <summary>What every page and card does before it asks the API: load the keys unless they are loaded.</summary>
@@ -49,14 +50,15 @@ public class ChatStoreLoadTests
     [Test]
     public async Task TwoWhoAskAtOnce_BothWaitForTheOneRead_AndBothHaveTheKey()
     {
-        var browser = new SlowStorage();
+        var answer = new TaskCompletionSource();
+        var browser = new SlowStorage(answer.Task);
         var settings = new ChatSettings();
         var store = new ChatStore(browser, settings);
 
         var first = KeyOnceLoadedAsync(store, settings);
         var second = KeyOnceLoadedAsync(store, settings);
         bool secondWentOnWithoutTheKey = second.IsCompleted;
-        browser.Answer();
+        answer.SetResult();
 
         Assert.Multiple(async () =>
         {
@@ -68,12 +70,38 @@ public class ChatStoreLoadTests
         });
     }
 
+    /// <summary>
+    /// Keys taken away while the browser is being read, the admin's and the chat's, don't come back with that read, nor
+    /// with another store's on the page. One typed after that is kept as ever.
+    /// </summary>
+    [Test]
+    public async Task AKeyTakenAwayDuringARead_StaysAway_UntilOneIsTyped()
+    {
+        var answer = new TaskCompletionSource();
+        var browser = new SlowStorage(answer.Task);
+        var settings = new ChatSettings();
+        var store = new ChatStore(browser, settings);
+        var widgets = new ChatStore(browser, settings, "widget.chats");
+
+        var reading = store.LoadAsync();
+        var forgetting = store.ForgetKeysAsync();
+        answer.SetResult();
+        await Task.WhenAll(reading, forgetting);
+        var afterTheRead = (settings.AdminKey, settings.ApiKey);
+        await widgets.LoadAsync();
+        var afterTheWidgets = (settings.AdminKey, settings.ApiKey);
+        await store.SaveAdminKeyAsync(AdminKey);
+        await store.LoadAsync();
+
+        (string?, string?) none = (null, null);
+        Assert.That((afterTheRead, afterTheWidgets, settings.AdminKey), Is.EqualTo((none, none, AdminKey)));
+    }
+
     /// <summary>A load asked for after the keys were read reads them again, as a reset of the browser does.</summary>
     [Test]
     public async Task ALoadAfterTheKeysWereRead_ReadsThemAgain()
     {
-        var browser = new SlowStorage();
-        browser.Answer();
+        var browser = new SlowStorage(Task.CompletedTask);
         var store = new ChatStore(browser, new ChatSettings());
 
         await store.LoadAsync();

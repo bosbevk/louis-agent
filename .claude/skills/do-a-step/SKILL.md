@@ -70,7 +70,10 @@ A step that changes behaviour starts with its test (ADR 0014).
    `docker run --rm -v "<repo>/<test project>/bin/Debug/net11.0:/t:ro" mcr.microsoft.com/dotnet/sdk:11.0 bash -c
    'cp -r /t /w && dotnet test /w/<Project>.dll --filter "FullyQualifiedName~MyTests"'`, with `MSYS_NO_PATHCONV=1`
    in Git Bash. When Docker isn't running or no WSL distro is there, say so, and rely on CI's Linux job as the
-   test's first run.
+   test's first run. A test that looks for the repository's root (`TestPaths.RepoRoot`) finds none beside that copy,
+   so give it an empty solution file above it: `bash -c 'mkdir /r && touch /r/louis-agent-solution.sln && cp -r /t
+   /r/w && dotnet test /r/w/<Project>.dll --filter "FullyQualifiedName~MyTests"'`. The marker holds no repository
+   file, so a test that reads one needs it copied in too.
 3. **Write the code until it passes.** Then run the project's whole suite, not only the filter, and tidy with
    everything green.
 
@@ -81,6 +84,10 @@ pass beside each one proves the comparison was made.
 
 A guard test that passes from the start is still seen failing: put the fault in, see it caught, then restore the file
 from a copy made before and compare the two.
+
+A compose file gets one test in which Docker's own compose reads it (`StarterComposeTests`), since a test that only
+reads the text passes on a file compose refuses. `config --variables` stops on YAML it can't parse, not on a key it
+doesn't know, which `config -q` stops on.
 
 A fake fails the way the real thing does, at the point the test is about, so read the real one's source before you
 write it. A fake stdin's read blocks and ignores its token, as .NET's `Console.In` does, and a fake model takes its
@@ -121,6 +128,8 @@ suite".
   of those rules, which goes stale when a rule is added. So a test added under a demo's `tests/` is checked against
   them before it is committed: FX386's test of a demo's message enums, put in a `Messages/` folder beside what it
   tested, failed that rule, and moved to its project's root it made seven files there.
+- **A new or removed route** needs its row in `src/docs/catalogue` in the same step (`CatalogueTests`). That file is
+  the technical writer's, so the builder names the route in the hand-back.
 - **Every project that reads a shared file.** What you touch is every project that reads the file, not the folder
   the file is in. A name added to the framework's colour list,
   `src/web/LouisAgent.Web/Styles/web/settings/_colours.scss`, is tested twice outside the framework. Each theme must

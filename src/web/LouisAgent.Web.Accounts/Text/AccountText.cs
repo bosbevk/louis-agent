@@ -63,6 +63,10 @@ public sealed record AccountText
 
     public string SomethingWentWrong { get; init; } = "Something went wrong. Try again in a moment.";
 
+    /// <summary>Said on the profile, where somebody is taken when signing out got no answer.</summary>
+    public string SignOutFailed { get; init; } =
+        "We couldn't sign you out, so you're still signed in. Try again in a moment.";
+
     // The profile.
     public string Profile { get; init; } = "Your profile";
     public string ProfileIntro { get; init; } = "What we call you, and how you sign in.";
@@ -152,6 +156,64 @@ public sealed record AccountText
 
     public string DeleteConfirmField { get; init; } = "Your email, to confirm";
     public string Delete { get; init; } = "Delete it";
+
+    // Which home or company: picking one.
+    public string WhichOne { get; init; } = "Which home or company?";
+    public string WhichOneIntro { get; init; } = "You belong to more than one. Pick the one to use now.";
+    public string AlsoInOtherTabs { get; init; } = "This also changes your other open tabs.";
+    public string Loading { get; init; } = "Loading…";
+    public string Opening { get; init; } = "Opening…";
+    public string HereNow { get; init; } = "You're here now";
+    public string TakenAway { get; init; } = "You can't use that one any more.";
+    public string SignedInAs { get; init; } = "You signed in as {0}.";
+
+    // Which home or company: somebody with none here.
+    public string NoAccess { get; init; } = "You're signed in, but you don't have access to this yet";
+    public string NoAccessIntro { get; init; } = "Ask the person who invited you, or whoever runs it for you.";
+    public string GiveThemThisEmail { get; init; } = "You signed in as {0}. Give them this email.";
+    public string TryAgain { get; init; } = "Try again";
+    public string Checking { get; init; } = "Checking…";
+    public string StillNoAccess { get; init; } = "Still no access.";
+    public string SignOutForAnother { get; init; } = "Sign out and use another account";
+
+    // Which home or company: where they are, and the way to another. {0} is its name.
+    public string SwitchTenant { get; init; } = "Switch home or company";
+    public string UsingNow { get; init; } = "You're using {0}.";
+    public string Switch { get; init; } = "Switch";
+    public string Switched { get; init; } = "You're now using {0}.";
+    public string SwitchedByItself { get; init; } = "You're now using {0}. What you had typed wasn't sent.";
+
+    // The admin: the way to it, and the operator's sign-in in an admin page's place.
+    public string Admin { get; init; } = "Admin";
+    public string OperatorSignIn { get; init; } = "Operator sign-in";
+
+    public string OperatorSignInIntro { get; init; } =
+        "The admin asks for a second step: a passkey, or your password and a code.";
+
+    public string CodeOrRecoveryCode { get; init; } = "Code from your app, or a recovery code";
+    public string WrongPasswordOrCode { get; init; } = "Wrong password or code.";
+    public string MayNotSignInYet { get; init; } = "This account may not sign in yet.";
+
+    public string NoSecondStep { get; init; } =
+        "This account has no second step. Set one up with the operator setting off.";
+
+    public string NoSecondStepYet { get; init; } =
+        "No second step yet? Set one up with the operator setting off.";
+
+    public string HowToBecomeTheOperator { get; init; } = "How to become the operator";
+
+    // The operator's new second step, after a recovery code. How long there is for it is a setting of the host's.
+    public string SetUpSecondStep { get; init; } =
+        "Set up a new second step, then sign in with it. You have a limited time from your recovery code.";
+
+    public string OldAppUntilThen { get; init; } =
+        "With a new app, your old app and recovery codes work until the new app's first code is right. With a passkey, the old app stays until you turn it off in your profile.";
+
+    public string SetUpAnApp { get; init; } = "Set up an authenticator app";
+    public string UseAPasskey { get; init; } = "Use a passkey";
+    public string SignInWithIt { get; init; } = "Sign in with it";
+    public string SetUpTooLate { get; init; } = "The time is over. Sign in with a recovery code to start again.";
+
     public string SignOut { get; init; } = "Sign out";
     public string Guest { get; init; } = "Guest";
     public string NeedsSignIn { get; init; } = "Sign in to chat.";

@@ -4,7 +4,9 @@ using LouisAgent.Web.Messages.Holes;
 
 namespace LouisAgent.Web.Messages;
 
-/// <summary>What the framework's web says when a site is set up wrong.</summary>
+/// <summary>
+/// What the framework's web says when a site is set up wrong, or when a page can send nothing more.
+/// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0009-message-text-as-enum-templates.md">ADR 0009: message text as enum templates</seealso>
 public enum WebErrorMessage
 {
@@ -34,5 +36,11 @@ public enum WebErrorMessage
         The comparison's row '{Topic}' has {Cells} cells, but the comparison has {Columns} columns: give the row one cell under each column.
         """)]
     [Holes(typeof(ComparisonRowShortHoles))]
-    ComparisonRowShort
+    ComparisonRowShort,
+
+    [Description(
+        """
+        You can't use that home or company any more. Load the page again to choose another.
+        """)]
+    ChoiceGone
 }

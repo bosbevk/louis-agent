@@ -1,7 +1,8 @@
 @* One button for the whole row, named by what it holds. A label of its own would hide the row's end from a screen
    reader. *@
-<button type="button" class="row-link d-flex gap-3 align-items-start w-100 text-start bg-transparent"
-        data-part="@Part" disabled="@Disabled" @onclick="PressAsync">
+<button @ref="_button" type="button"
+        class="row-link d-flex gap-3 align-items-center w-100 text-start @(Current ? "is-current" : "bg-transparent")"
+        data-part="@Part" aria-current="@(Current ? "true" : null)" disabled="@Disabled" @onclick="PressAsync">
     <span class="row-link-body d-flex flex-column flex-grow-1">
         <span class="row-link-heading">@Heading</span>
         @if (!string.IsNullOrEmpty(SecondLine))
@@ -11,6 +12,6 @@
     </span>
     @if (End is not null)
     {
-        <span class="row-link-end flex-shrink-0">@End</span>
+        <span class="row-link-end flex-shrink-0 d-flex align-items-center">@End</span>
     }
 </button>

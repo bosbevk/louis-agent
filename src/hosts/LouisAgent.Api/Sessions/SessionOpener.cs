@@ -1,27 +1,30 @@
 using System.Security.Claims;
 using LouisAgent.Abstractions.Sessions;
-using LouisAgent.Accounts.Contracts;
+using LouisAgent.Api.Endpoints.Routing;
 
 namespace LouisAgent.Api.Sessions;
 
 /// <summary>
-/// Who opened a session, when a signed-in person did (F61.2): their id and tenant, read from the cookie's claims.
-/// A session a key opened has none. The ledger row with these on it is F43's.
+/// Who opened a session, when a signed-in person did: their id, and the tenant their request was for, which is empty
+/// where the host has no accounts to say. A session a key opened has no opener.
 /// </summary>
-/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0088-a-tenant-on-every-account.md">ADR 0088: a tenant on every account</seealso>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0147-one-account-many-tenants-the-host-names-the-product.md">ADR 0147: one account, many tenants</seealso>
 public sealed record SessionOpener(string UserId, string TenantId)
 {
     /// <summary>The account this person is, as the audit record names it: their tenant and their user.</summary>
     public TurnPrincipal Principal => new(PrincipalKind.Account, $"{TenantId}/{UserId}");
 
-    /// <summary>The opener the request's principal names, or null for a call with a key and no person.</summary>
-    public static SessionOpener? Of(ClaimsPrincipal? principal)
+    /// <summary>
+    /// The person the key gate took this request for; none for any other call, a cookie the gate didn't count among
+    /// them.
+    /// </summary>
+    public static SessionOpener? Of(HttpContext context)
     {
-        if (principal?.Identity?.IsAuthenticated != true) return null;
+        if (!AgentKeyGate.IsSignedIn(context)) return null;
 
-        string? user = principal.FindFirstValue(ClaimTypes.NameIdentifier);
+        string? user = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(user)) return null;
 
-        return new SessionOpener(user, principal.FindFirstValue(AccountClaims.Tenant) ?? "");
+        return new SessionOpener(user, AgentKeyGate.ScopeOf(context)?.Tenant ?? "");
     }
 }

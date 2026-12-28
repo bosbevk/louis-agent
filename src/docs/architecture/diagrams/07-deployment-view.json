@@ -10,15 +10,17 @@
       ] },
       { "cards": [
         { "id": "code", "icon": "code", "title": "The code-review stack",
-          "text": "The API, Rider's door, MCP and the CLI on the SDK image, with the repo mounted; Ollama by profile." },
+          "text": "The API, Rider's door, MCP and the CLI, with the repo mounted. A sign-in keys volume only the API mounts." },
         { "id": "puls", "icon": "users", "title": "Puls's stack",
           "text": "One Puls container with its SQL, Mongo, search and browser beside it." },
         { "id": "sites", "icon": "browser", "title": "The two sites",
-          "text": "louis-agent.dev and the framework's own site, locally and as Azure Container Apps." }
+          "text": "louis-agent.dev and the framework's own site, locally and as Azure Container Apps." },
+        { "id": "starter", "icon": "box", "title": "The starter's stack",
+          "text": "Its API with accounts, SQL Server and MongoDB, the sign-in keys in a volume of the API's own." }
       ] },
       { "cards": [
         { "id": "dash", "icon": "chart", "title": "The dashboard",
-          "text": "One Aspire dashboard that every stack sends its logs and traces to." },
+          "text": "One Aspire dashboard the code-review stack and the sites send their logs and traces to." },
         { "id": "release", "icon": "branch", "title": "A merge releases",
           "text": "A GitHub workflow signs in to Azure without a password and releases both sites." }
       ] }
@@ -26,7 +28,8 @@
     "links": [
       { "from": "dep", "to": "code" },
       { "from": "dep", "to": "puls" },
-      { "from": "dep", "to": "sites" }
+      { "from": "dep", "to": "sites" },
+      { "from": "dep", "to": "starter" }
     ]
   }
 }

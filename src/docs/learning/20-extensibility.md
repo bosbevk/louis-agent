@@ -408,8 +408,10 @@ type (`AccountUser : IdentityUser`, a tenant and a name on Identity's columns), 
 (`AccountUserStore : UserStore<AccountUser>`, three methods overridden so a lookup is within the request's tenant,
 Template Method), and the mail sender (`IEmailSender<AccountUser>`, the log today, a service tomorrow, Null Object).
 Its managers, its routes and its migrations machinery stay Microsoft's. The one thing Identity has no seam for,
-which tenant a request is in, is a seam of ours: `ITenantResolver` (Strategy), by host today, by a path or a header
-on a business site later, with `CurrentTenant` as the scoped answer every part reads.
+which tenant a request is in, was a seam of ours: `ITenantResolver` (Strategy), by host, with `CurrentTenant` as the
+scoped answer every part read. Today an address names only the product, a person's tenant is a membership, and the
+store overrides just the making of an account
+([ADR 0147](../adr/0147-one-account-many-tenants-the-host-names-the-product.md)).
 
 The lesson for the goal's skill 20 is the same as the renderers' and the search providers': find where the library
 expects to be extended, extend it there, and put a seam of your own only where it has none. The alternative, our own

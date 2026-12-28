@@ -54,7 +54,7 @@ public static class BudgetsWords
         BudgetsPart.Cancel => "Cancel",
         BudgetsPart.NotANumber => "The limit and each warning are numbers.",
         BudgetsPart.CardNone => "No budgets yet.",
-        BudgetsPart.CardNotRead => "Not read. Check the admin key, or the API.",
+        BudgetsPart.CardNotRead => "Not read. You may not have access, or the API didn't answer.",
         BudgetsPart.AsksTitle => "Asks to go on",
         BudgetsPart.ColumnChat => "Chat",
         BudgetsPart.ColumnBudget => "Budget",

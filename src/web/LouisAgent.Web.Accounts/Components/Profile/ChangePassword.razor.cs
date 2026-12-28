@@ -38,7 +38,7 @@ public partial class ChangePassword
             _isError = false;
             _current = _password = _again = "";
         }
-        catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
             _notice = AccountErrors.Of(ex, Text);
             _isError = true;

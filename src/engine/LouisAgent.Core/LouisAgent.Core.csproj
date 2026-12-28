@@ -46,6 +46,8 @@
       <InternalsVisibleTo Include="LouisAgent.Core.IntegrationTests" />
       <!-- The API's file browser applies the same workspace and secret-file rules as the agent's tools. -->
       <InternalsVisibleTo Include="LouisAgent.Api" />
+      <!-- The accounts' part holds the sign-in keys' folder against the workspace, as the audit record's is held. -->
+      <InternalsVisibleTo Include="LouisAgent.Accounts.Hosting" />
       <!-- The orchestrator runs git and dotnet against the service it watches without a shell, like the tools do. -->
       <InternalsVisibleTo Include="LouisAgent.Orchestrator" />
       <InternalsVisibleTo Include="LouisAgent.Orchestrator.Tests" />

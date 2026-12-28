@@ -1,4 +1,26 @@
 @inherits LayoutComponentBase
-@* The layout a framework's admin page names: it draws the page inside the layout the site set. *@
+@implements IAsyncDisposable
+@using LouisAgent.Web.Access
+@* The layout a framework's admin page names: once it is known what stands before the admin, it draws the page inside
+   the layout the site set, or in the page's place what asks for a second step. Nothing of the admin before that, or for
+   somebody it isn't there for. Where no answer comes, a quiet line says so and offers to ask again. *@
 
-<LayoutView Layout="@Frames.Admin">@Body</LayoutView>
+@switch (_door)
+{
+    case AdminDoor.Key or AdminDoor.Open:
+        <LayoutView @key="_door" Layout="@Frames.Admin">@Body</LayoutView>
+        break;
+    case AdminDoor.SecondStep when SignIn is { } signIn:
+        <LayoutView @key="_door" Layout="@Frames.Admin">
+            <DynamicComponent Type="signIn"/>
+        </LayoutView>
+        break;
+    case AdminDoor.NotKnown when _hasAsked:
+        <EmptyStart Title="" Main="true" Class="start-page">
+            <Hint>
+                <QuietLine Text="This page couldn't be loaded."/>
+                <ActionButton Text="@Words.TryAgain" OnClick="TryAgainAsync"/>
+            </Hint>
+        </EmptyStart>
+        break;
+}

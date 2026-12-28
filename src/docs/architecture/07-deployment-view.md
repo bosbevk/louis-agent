@@ -4,14 +4,14 @@
 > websites in Azure. **Elsewhere:** the settings in [Setup](../SETUP.md); the Azure how-to in
 > [Deploy the sites](../guides/deploy-the-sites.md).
 
-![The deployment view: four stacks on a developer's machine, and the two sites in Azure](diagrams/07-deployment-view.svg)
+![The deployment view: the stacks on a developer's machine, and the two sites in Azure](diagrams/07-deployment-view.svg)
 
 ## On a developer's machine
 
 Everything runs in Docker, in a few separate stacks, each with its own compose file. The code-review stack is the
-coding agent in all its doors. The framework's two websites have a second. And one
-dashboard collects the logs and traces of all of them. Every port is bound to `127.0.0.1` only, because these agents
-can run shell commands and write files.
+coding agent in all its doors. The framework's two websites have a second, and the starter has a third. One dashboard
+collects the logs and traces of the first two. Every port is bound to `127.0.0.1` only, because these agents can run
+shell commands and write files.
 
 ### The code-review stack
 
@@ -44,7 +44,11 @@ the one volume. The skills are the API's alone. They live in a named volume,
 `/skills`. The API plants the demo's `skills/` into it once from a copy in its image, and the other three services
 ask the API for every skill over `/v1/skills`, with the API's own key ([ADR 0141](../adr/0141-one-process-owns-the-skills.md)).
 Whatever the agent starts in any of the four services, a script, git or a build, runs as `skill-runner`, a user each
-image makes with a home of its own, which can read the volume but not write it. No secrets file lies in what a
+image makes with a home of its own, which can read the volume but not write it.
+
+The API has one more volume of its own, `sign-in-keys`, at `/sign-in-keys`, which no other service mounts. It holds
+the keys behind every sign-in once accounts are on. The image makes that folder root's alone, so `skill-runner` can't
+reach it ([the accounts' doc](../projects/LouisAgent.Accounts.md#3-the-cookie)). No secrets file lies in what a
 service mounts. Compose runs each program as `Docker`, so it reads its `appsettings.json` and then its
 `appsettings.Docker.json`, with the model profile `LLM_PROFILE` picks as its `Llm:Profile`. Its secrets come from
 `secrets.env`, which `docker/settings.ps1` writes from the developer's user secrets into the folder `config/.env`
@@ -57,7 +61,8 @@ pwsh demos/louis-agent/docker/up.ps1 up -d --build api
 ```
 
 The API opens the guide to visitors without a sign-in (`Api:Door:Identities`), up to 50 sessions a day. It refuses
-to start without `Api:ApiKey`, unless `Api:Auth` set to `off` says so on purpose.
+to start without `Api:ApiKey`, unless `Api:Auth` set to `off` says so on purpose. The door and accounts can't both be
+on, so turning accounts on in this stack means emptying `Api:Door:Identities`.
 
 `Dockerfile.orchestrator` builds the orchestrator on the SDK image too, since it replays requests with `dotnet run`,
 runs the watched service's tests and checks commits with git. No compose file starts it, so the image sets its own
@@ -87,10 +92,30 @@ has no port on the PC: only the two sites reach it, over the compose network, wh
 `sessions-mongo` volume, so it survives the container being made again. A release that changes how a chat is stored
 drops its two collections, as [the deploy guide](../guides/deploy-the-sites.md#a-release-that-changes-how-a-chat-is-stored) says.
 
+### The starter's stack
+
+`demos/starter/docker/docker-compose.yml` runs the starter with its accounts on, three services in all. `api` is the
+starter's API on `127.0.0.1:${STARTER_PORT:-5102}`, the only port on your PC. `sql` is SQL Server 2025 Developer
+edition, which keeps the people, and `mongo` is `mongo:7.0`, which keeps their chats. Both databases are reached only
+on the compose network, each with a password of its own, and the API waits until both answer. The API's image runs on
+the smaller ASP.NET image, since the starter names no pack, and whatever the agent starts runs as `skill-runner`.
+
+What lasts is in named volumes: `accounts` and `chats` for the databases, `audit` for the API's audit record, and
+`sign-in-keys` for the keys behind every sign-in, which only `api` mounts. The logs go to `demos/starter/logs/` on your
+PC. Each service reads a secrets file of its own, which `settings.ps1` writes, and you start the stack through
+`up.ps1`:
+
+```bash
+pwsh demos/starter/docker/up.ps1 up -d --build
+```
+
+The secrets and the first run are in [Setup](../SETUP.md#secrets).
+
 ### The dashboard
 
 `demos/louis-agent/docker/docker-compose.observability.yml` starts the Aspire dashboard, once, beside the other
-stacks. The code-review stack and the two sites send their logs and traces to it over OTLP on port 4317, and so do Rider's
+stacks. The starter's stack sends it nothing. The code-review stack and the two sites send their logs and traces to it
+over OTLP on port 4317, and so do Rider's
 runs when `OTEL_EXPORTER_OTLP_ENDPOINT` is set in the run's environment. Its page is at
 `http://127.0.0.1:18888`. It keeps everything in memory, so a restart forgets it.
 

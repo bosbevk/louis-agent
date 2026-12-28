@@ -1,0 +1,31 @@
+@* Setting a new second step up after a recovery code: an authenticator app or a passkey, in the profile's own parts,
+   then on to signing in with it. Drawn with the framework's controls (ADR 0125). *@
+
+<QuietLine Text="@Text.SetUpSecondStep"/>
+
+@if (!_isDone)
+{
+    <QuietLine Text="@Text.OldAppUntilThen"/>
+    <ButtonRow>
+        <ActionButton Text="@Text.SetUpAnApp" OnClick="UseApp"/>
+        <ActionButton Text="@Text.UseAPasskey" OnClick="UsePasskey"/>
+    </ButtonRow>
+}
+
+@if (_way == SecondStepWay.App)
+{
+    <TwoFactorSection @key="_appTries" Me="Me" IsStartingOver="true" OnTurnedOn="Done" OnFailed="CheckTimeAsync"/>
+}
+else if (_way == SecondStepWay.Passkey && !_isDone)
+{
+    <PasskeyList OnAdded="Done" OnFailed="CheckTimeAsync"/>
+}
+
+@if (_isDone)
+{
+    @if (_way == SecondStepWay.Passkey)
+    {
+        <QuietLine Text="@Text.PasskeyAdded"/>
+    }
+    <ActionButton Text="@Text.SignInWithIt" OnClick="() => OnDone.InvokeAsync()"/>
+}

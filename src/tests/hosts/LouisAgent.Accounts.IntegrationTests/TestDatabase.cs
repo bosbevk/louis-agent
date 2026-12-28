@@ -2,6 +2,7 @@ using LouisAgent.Accounts.Store;
 using LouisAgent.Accounts.Users;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace LouisAgent.Accounts.IntegrationTests;
 
@@ -24,11 +25,16 @@ internal static class TestDatabase
     public static void Needed() =>
         Outside.Tool(!string.IsNullOrEmpty(Url), $"{Setting} isn't set: the accounts database isn't tested here");
 
-    /// <summary>The context on the fixture's database: the server from the setting, the database its own.</summary>
-    public static AccountsDbContext Open(string database)
+    /// <summary>
+    /// The context on the fixture's database: the server from the setting, the database its own, and whatever a test
+    /// puts between the two.
+    /// </summary>
+    public static AccountsDbContext Open(string database, params IInterceptor[] between)
     {
         var address = new SqlConnectionStringBuilder(Url) { InitialCatalog = database };
-        return new AccountsDbContext(AccountsDbContextFactory.Options(address.ConnectionString));
+        var options = new DbContextOptionsBuilder<AccountsDbContext>(
+            AccountsDbContextFactory.Options(address.ConnectionString));
+        return new AccountsDbContext(options.AddInterceptors(between).Options);
     }
 
     /// <summary>Builds the fixture's database from nothing with the migrations, with these tenants in it.</summary>
@@ -50,9 +56,9 @@ internal static class TestDatabase
     }
 
     /// <summary>A user as Identity's manager would make it: the normalised columns filled in upper case.</summary>
-    public static AccountUser User(string tenant, string email)
+    public static AccountUser User(string email)
     {
-        var user = AccountUser.New(tenant, email, Now);
+        var user = AccountUser.New(email, Now);
         user.NormalizedUserName = email.ToUpperInvariant();
         user.NormalizedEmail = email.ToUpperInvariant();
         return user;

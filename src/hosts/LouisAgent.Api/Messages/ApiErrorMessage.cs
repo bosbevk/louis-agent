@@ -72,6 +72,16 @@ public enum ApiErrorMessage
     [Holes(typeof(SiteAddressNotASitesHoles))]
     SiteAddressNotASites,
 
+    [Description("""
+                 This host has accounts, and the visitors' door can't be open beside them: leave Api:Door:Identities empty, or turn the accounts off.
+                 """)]
+    AccountsWithTheVisitorsDoor,
+
+    [Description("""
+                 This host has accounts, and with the key check off every call would be the operator's: set Api:ApiKey, and leave Api:Auth at required, or turn the accounts off.
+                 """)]
+    AccountsWithTheKeyCheckOff,
+
     [Description("Turn {Number} of {Session} is already kept; a turn is written once.")]
     [Holes(typeof(KeptTurnHoles))]
     TurnAlreadyKept,

@@ -23,7 +23,8 @@ public sealed record RolesReply(
 public sealed record IdentitiesReply(IReadOnlyList<IdentityRow> Identities);
 
 /// <summary>
-/// One identity: its name, the voice a session opens in, the packs it uses, and whether it is the host's default.
+/// One identity: its name, the voice a session opens in, the packs it uses, and whether it is the host's default. A
+/// host with accounts gives another program no voice and no packs, whatever the identity has.
 /// </summary>
 public sealed record IdentityRow(string Name, string? Voice, IReadOnlyList<string> Packs, bool Default);
 

@@ -1,0 +1,26 @@
+{
+  "kind": "flow",
+  "type": "activity",
+  "title": "Becoming the operator",
+  "caption": "Two starts: the first to make your account, the second once the settings name it.",
+  "flow": {
+    "nodes": [
+      { "id": "first", "label": "Start the program", "icon": "play", "tone": "blue", "shape": "terminal" },
+      { "id": "register", "label": "Register at the\noperator's address", "icon": "user", "tone": "green" },
+      { "id": "step", "label": "Set up the\nsecond step", "icon": "shield", "tone": "green" },
+      { "id": "signin", "label": "Sign in\nwith it", "icon": "phone", "tone": "green" },
+      { "id": "id", "label": "Read your\naccount's id", "icon": "search", "tone": "green" },
+      { "id": "name", "label": "Accounts:Operators\nnames the id", "icon": "settings", "tone": "amber", "shape": "data" },
+      { "id": "again", "label": "Start again:\nthe admin opens", "icon": "checks", "tone": "blue", "shape": "terminal" }
+    ],
+    "edges": [
+      { "from": "first", "to": "register" },
+      { "from": "register", "to": "step" },
+      { "from": "step", "to": "signin" },
+      { "from": "signin", "to": "id" },
+      { "from": "id", "to": "name" },
+      { "from": "name", "to": "again" }
+    ],
+    "direction": "down"
+  }
+}

@@ -1,0 +1,4 @@
+@use "web/tools/surface";
+
+/* Each row is alone in its list item, so the line between two rows is drawn from here. */
+::deep li:not(:last-child) > .row-link { @include surface.rule(bottom); }

@@ -40,7 +40,7 @@
       },
       {
         "id": "folders",
-        "label": "Mounted folders\nthe workspace, logs, your repositories,\nand the skills volume, the API's alone",
+        "label": "Mounted folders\nthe workspace, logs, your repositories,\nand two volumes the API's alone:\nthe skills and the sign-in keys",
         "icon": "folder",
         "tone": "amber",
         "shape": "data"

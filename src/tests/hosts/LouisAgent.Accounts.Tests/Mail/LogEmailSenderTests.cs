@@ -8,7 +8,7 @@ namespace LouisAgent.Accounts.Tests.Mail;
 public class LogEmailSenderTests
 {
     private const string Link = "https://example.test/account/confirmEmail?userId=1&code=abc";
-    private static readonly AccountUser Ann = AccountUser.New("home", "ann@example.com", DateTimeOffset.UnixEpoch);
+    private static readonly AccountUser Ann = AccountUser.New("ann@example.com", DateTimeOffset.UnixEpoch);
 
     /// <summary>Runs the sender with the log in this mode, then puts the process-wide mode back.</summary>
     private static async Task<string> LineIn(LogContentMode mode, Func<LogEmailSender, Task> send)

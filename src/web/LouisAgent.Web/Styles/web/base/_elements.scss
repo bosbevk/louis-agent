@@ -170,6 +170,8 @@ a { color: var(--bs-link-color); text-decoration-thickness: 1px; text-underline-
 
 /* A quieter line of text, anywhere: a hint, a count, a date. */
 .muted { color: var(--bs-secondary-color); }
+/* A bold part of one, such as an email, stands out in the theme's own word colour, in light and in dark. */
+.muted strong { color: var(--bs-body-color); }
 
 /* A page of slides settles on a section every time it scrolls (F118, Louis: "all of the page must scroll the same,
    middled and centered"): the browser rolls the nearest section into place under the header, each section saying

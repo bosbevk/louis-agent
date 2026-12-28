@@ -19,14 +19,21 @@ public class TwoFactorSectionTests
     private const string OnQuiet =
         """{"sharedKey":"ABCDEFGHIJKLMNOP","recoveryCodesLeft":7,"recoveryCodes":null,"isTwoFactorEnabled":true,"isMachineRemembered":false}""";
 
+    private const string OffWithANewKey =
+        """{"sharedKey":"QRSTUVWXYZ234567","recoveryCodesLeft":7,"recoveryCodes":null,"isTwoFactorEnabled":false,"isMachineRemembered":false}""";
+
     /// <summary>
-    /// The API as scripted: a body that enables answers on with the codes; otherwise the state given.
+    /// The API as scripted: a body that enables answers on with the codes, one that asks for a new key answers off
+    /// with it; otherwise the state given.
     /// </summary>
     private static HttpResponseMessage Answer(HttpRequestMessage request, string state)
     {
         string body = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult() ?? "";
-        return body.Contains("\"enable\":true", StringComparison.Ordinal)
-            ? AccountTestContext.Reply(HttpStatusCode.OK, On)
+        if (body.Contains("\"enable\":true", StringComparison.Ordinal))
+            return AccountTestContext.Reply(HttpStatusCode.OK, On);
+
+        return body.Contains("\"resetSharedKey\":true", StringComparison.Ordinal)
+            ? AccountTestContext.Reply(HttpStatusCode.OK, OffWithANewKey)
             : AccountTestContext.Reply(HttpStatusCode.OK, state);
     }
 
@@ -97,10 +104,30 @@ public class TwoFactorSectionTests
         using var _ = ctx;
         var cut = Render(ctx);
         cut.WaitForAssertion(() => Assert.That(cut.Markup, Does.Contain("7 recovery codes left.")));
+        Assert.That(cut.FindAll(".code-lines"), Is.Empty, "no codes without a call that made them");
 
         cut.FindAll("button").Single(b => b.TextContent == "Turn off").Click();
 
         cut.WaitForAssertion(() => Assert.That(handler.Requests.Last().Body, Does.Contain("\"enable\":false")));
-        Assert.That(cut.FindAll(".code-lines"), Is.Empty, "no codes without a call that made them");
+    }
+
+    /// <summary>Turning it off asks for a new key in the same call, and the page shows the one in the reply.</summary>
+    [Test]
+    public async Task TurningItOff_AsksForANewKey_AndShowsIt()
+    {
+        var (ctx, handler) = AccountTestContext.New(request => Answer(request, OnQuiet));
+        using var _ = ctx;
+        var cut = Render(ctx);
+        cut.WaitForAssertion(() => Assert.That(cut.Markup, Does.Contain("7 recovery codes left.")));
+
+        await cut.FindAll("button").Single(b => b.TextContent == "Turn off").ClickAsync(new());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(handler.Requests.Last().Body,
+                Does.Contain("\"enable\":false").And.Contain("\"resetSharedKey\":true"));
+            Assert.That(cut.FindAll(".code-lines li").Select(li => li.TextContent),
+                Is.EqualTo(new[] { "qrst uvwx yz23 4567" }));
+        });
     }
 }

@@ -148,8 +148,9 @@ public static class TrustFacts
             ChecklistFact.OperatorAgreement => new(TileStatus.Open, "An operator agreement under POPIA",
                 "A written agreement for when we process your customers' data on your behalf."),
             ChecklistFact.TenantIsolation => new(TileStatus.Open, "Tested tenant isolation",
-                "Every account already carries its business, but no test yet proves one business can't reach " +
-                "another's data.", "src/docs/adr/0088-a-tenant-on-every-account.md"),
+                "A person has one account and can belong to more than one business, but no test yet proves " +
+                "one business can't reach another's data.",
+                "src/docs/adr/0147-one-account-many-tenants-the-host-names-the-product.md"),
             ChecklistFact.Encryption => new(TileStatus.Done, "Encryption on the way and at rest",
                 "Every visit is https, and Azure encrypts what the site stores. Where it runs, above, has the detail.",
                 AzureHowTo),

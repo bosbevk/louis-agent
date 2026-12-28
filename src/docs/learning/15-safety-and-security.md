@@ -119,6 +119,8 @@ than a flag that loosens the gate for everyone.
 **What was built.** The framework's accounts: ASP.NET Core Identity in `LouisAgent.Accounts`, signing in with a
 cookie, a tenant on every account from the host name, SQL Server behind EF Core ([ADR 0087](../adr/0087-identity-is-the-identity-server.md),
 [ADR 0088](../adr/0088-a-tenant-on-every-account.md)). Skill 15, and skill 9's first half: who a session belongs to.
+The tenant from the host name has since given way to one account with memberships
+([ADR 0147](../adr/0147-one-account-many-tenants-the-host-names-the-product.md)).
 
 **Where the credential lives is the whole question.** A bearer token the browser keeps in its storage is readable by
 any script on the page, including one an attacker slips into a markdown answer. A cookie marked HttpOnly never
@@ -179,7 +181,7 @@ No token is saved (`SaveTokens = false`), since nothing of ours calls a provider
 **A new account starts from a proved email.** Each provider says by its own rule which emails it proves
 (`FindProvedEmail`). A proved email that's new makes a confirmed account. When the email already has an account, or
 isn't proved, the person signs in or registers with it first, then adds the provider on their profile. One Google
-account links in one tenant only, since Identity keys a login by provider and id across the table.
+account links to one account only, since Identity keys a login by provider and id across the table.
 
 **Linking checks it's still you.** The challenge for a link carries the signed-in person's id in the state the
 provider echoes back (`XsrfId`), and the callback refuses a link whose state names someone else: otherwise a page
@@ -752,7 +754,7 @@ worth, so the name comes from the place the check happened. The console, a one-s
 name the person at this machine by the operating-system account, since whoever started them is at the keyboard. The
 API's key gate marks on the request what it checked, and `SessionCaller` reads only those marks: the key alone is a
 shared key named by its setting, a signed-in person is their account, and a request bringing both names the account
-while keeping the key's rights. The MCP server does the same through a call filter, the key over HTTP, the person over
+with the key's rights on a host without accounts and the person's own on a host with them. The MCP server does the same through a call filter, the key over HTTP, the person over
 stdio. The orchestrator has no caller at all, so it names no one and gives the error it triages as each turn's cause.
 
 The first design had the gate name the open door's visitor too, and it was dropped. The engine already makes every
@@ -943,6 +945,36 @@ suites. The builders and the pattern behind them are in
 *Decided in:* [ADR 0145](../adr/0145-each-craft-builds-its-own-files.md). *Read at the source on 2026-12-20:* NIST,
 [least privilege](https://csrc.nist.gov/glossary/term/least_privilege), and Claude Code's
 [Hooks](https://code.claude.com/docs/en/hooks) and [Sub-agents](https://code.claude.com/docs/en/sub-agents).
+
+## Closed doors, and a second step (F209.1, 2026-12-28)
+
+Once a program has accounts, the question for every route is who may come in. The easy way is to protect each route you
+remember to protect. The better way is *closed by default*: a route that says nothing answers only the operator, the
+person the settings name to run the host. Every other route says who it's for, in one mark: anyone, signed in, member,
+operator, or another of our programs with the key. A test walks the running program's own routes and fails on one that
+nobody marked. So forgetting is loud, and the safe answer is what you get meanwhile. In OWASP's words this is deny by
+default.
+
+The answers are quiet on purpose. Somebody who isn't signed in is told to sign in. Somebody who is signed in but not
+allowed is told the thing isn't there, in the same words as a thing that never was.
+
+The operator needs more than a password. They need a second step, a code from an authenticator app or a passkey, and it
+goes stale after a set time. A recovery code is for getting back in when the phone is gone, so it isn't a second step.
+
+Then comes the part that is easy to miss. If a second step can be changed by whoever knows the password, it isn't much
+of a second step. So the operator's second step is changed only by a sign-in that did one, or for a short while after a
+recovery code. It also means the very first operator sets up the second step while still an ordinary account, and is
+named in the settings afterwards. A new authenticator app is only a proposal until its first code, so stopping halfway
+leaves what you had. Every change is a line in the log, with the account and what changed, and no secret.
+
+The page follows the same rule. It asks the API what stands before the admin and draws that. With accounts on it keeps
+no key in the browser, neither the admin's nor the chat's, and sends none. The page isn't what guards anything, though. The server checks again on every call, whatever the page
+draws.
+
+Concept: *15 Safety and security* in the [goal](../GOAL.md): deny by default, and protect the way a guard is changed as
+well as the guard. The routes are listed in [Hosts and the API](../catalogue/hosts-and-api.md), each feature and its
+tests in [Safety](../catalogue/safety.md#accounts), and the other half of this work, the tenants, in
+[the sessions write-up](09-sessions-and-state.md#one-account-several-homes-f2091-2026-12-28).
 
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md)

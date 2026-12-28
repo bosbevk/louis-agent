@@ -32,6 +32,8 @@
     <!-- F140.2: the stage tests build a host with the evals and the budgets, as the sites' programs do. -->
     <ProjectReference Include="..\..\..\..\src\hosts\LouisAgent.Api.Evals\LouisAgent.Api.Evals.csproj" />
     <ProjectReference Include="..\..\..\..\src\hosts\LouisAgent.Api.Budgets\LouisAgent.Api.Budgets.csproj" />
+    <!-- A host with accounts and no product, or with the visitors' door open, is refused before it starts. -->
+    <ProjectReference Include="..\..\..\..\src\hosts\LouisAgent.Accounts.Hosting\LouisAgent.Accounts.Hosting.csproj" />
     <!-- The public eval pages, drawn by the host from a run in its web root, as a site that publishes one is. -->
     <ProjectReference Include="..\..\..\..\src\web\LouisAgent.Web.Evals.Public\LouisAgent.Web.Evals.Public.csproj" />
   </ItemGroup>

@@ -1,3 +1,4 @@
+using System.Net;
 using LouisAgent.Api.Contracts.Budgets;
 using LouisAgent.Api.Contracts.Budgets.Asks;
 using LouisAgent.Api.Contracts.Budgets.Replies;
@@ -45,13 +46,31 @@ public class BudgetsCardTests
         });
     }
 
+    /// <summary>A read the API refuses leaves the card saying why it may be.</summary>
+    [Test]
+    public void ARefusedRead_SaysItMayBeAccessOrTheApi()
+    {
+        using var ctx = new BunitContext();
+
+        var card = Draw(ctx, _ => new HttpResponseMessage(HttpStatusCode.Forbidden));
+
+        card.WaitForState(() => !card.Markup.Contains("Loading"), TimeSpan.FromSeconds(10));
+        Assert.That(card.Find(".admin-card-body .muted").TextContent,
+            Is.EqualTo("Not read. You may not have access, or the API didn't answer."));
+    }
+
     /// <summary>The card over the stub, as the admin's home draws it.</summary>
-    private static IRenderedComponent<BudgetsCard> Render(BunitContext ctx, BudgetsApiStub api)
+    private static IRenderedComponent<BudgetsCard> Render(BunitContext ctx, BudgetsApiStub api) =>
+        Draw(ctx, api.Answer);
+
+    /// <summary>The card over an API that answers as told.</summary>
+    private static IRenderedComponent<BudgetsCard> Draw(BunitContext ctx,
+        Func<HttpRequestMessage, HttpResponseMessage> answer)
     {
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         var settings = new ChatSettings();
         var agentApi = new AgentApi(
-            new HttpClient(new StubHandler(api.Answer)) { BaseAddress = new Uri("http://localhost/") }, settings);
+            new HttpClient(new StubHandler(answer)) { BaseAddress = new Uri("http://localhost/") }, settings);
         ctx.Services.AddSingleton(new ChatStore(ctx.JSInterop.JSRuntime, settings));
         ctx.Services.AddSingleton(agentApi);
         ctx.Services.AddSingleton(new BudgetsApi(agentApi));

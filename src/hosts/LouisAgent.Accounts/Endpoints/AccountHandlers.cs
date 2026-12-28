@@ -1,10 +1,10 @@
 using System.Security.Claims;
-using LouisAgent.Abstractions.Messages;
 using LouisAgent.Accounts.Contracts;
 using LouisAgent.Accounts.External;
 using LouisAgent.Accounts.Messages;
-using LouisAgent.Choices;
+using LouisAgent.Accounts.Messages.Holes.Endpoints;
 using LouisAgent.Accounts.Users;
+using LouisAgent.Choices;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Info = Microsoft.AspNetCore.Http.HttpResults.Results<
@@ -33,36 +33,35 @@ namespace LouisAgent.Accounts.Endpoints;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0051-flat-conditionals-and-named-endpoints.md">ADR 0051: flat conditionals and named endpoints</seealso>
 public static class AccountHandlers
 {
-    /// <summary>The longest name a person may go by, as the column allows.</summary>
+    /// <summary>The longest name a person may go by, as the column allows; the longest of a passkey too.</summary>
     public const int MaxDisplayName = 256;
 
     /// <summary>Who the cookie says, with what the profile page shows.</summary>
-    public static async Task<Info> Me(ClaimsPrincipal principal, UserManager<AccountUser> users)
+    public static async Task<Info> Me(HttpContext context, UserManager<AccountUser> users, AccountInfoReader reader)
     {
-        var user = await users.GetUserAsync(principal);
+        var user = await users.GetUserAsync(context.User);
         if (user is null) return TypedResults.Unauthorized();
 
-        return TypedResults.Json(await InfoOf(user, users), AccountJson.Web);
+        return TypedResults.Json(await reader.ReadAsync(context, user), AccountJson.Web);
     }
 
     /// <summary>Changes the name the person goes by; blank clears it.</summary>
-    public static async Task<Changed> UpdateProfile(ClaimsPrincipal principal, ProfileBody body,
-        UserManager<AccountUser> users)
+    public static async Task<Changed> UpdateProfile(HttpContext context, ProfileBody body,
+        UserManager<AccountUser> users, AccountInfoReader reader)
     {
-        var user = await users.GetUserAsync(principal);
+        var user = await users.GetUserAsync(context.User);
         if (user is null) return TypedResults.Unauthorized();
 
         string? name = string.IsNullOrWhiteSpace(body.DisplayName) ? null : body.DisplayName.Trim();
         if (name?.Length > MaxDisplayName)
-            return TypedResults.ValidationProblem(new Dictionary<string, string[]>
-            {
-                [nameof(ProfileBody.DisplayName)] =
-                    [MessageText.Format(AccountUserText.DisplayNameTooLong, new { Max = MaxDisplayName })]
-            });
+        {
+            var tooLong = new DisplayNameTooLongHoles(MaxDisplayName);
+            return AccountProblems.Of(nameof(ProfileBody.DisplayName), AccountUserText.DisplayNameTooLong, tooLong);
+        }
 
         user.DisplayName = name;
         await users.UpdateAsync(user);
-        return TypedResults.Json(await InfoOf(user, users), AccountJson.Web);
+        return TypedResults.Json(await reader.ReadAsync(context, user), AccountJson.Web);
     }
 
     /// <summary>Ends the sign-in: the cookie is cleared.</summary>
@@ -90,14 +89,4 @@ public static class AccountHandlers
             new ProvidersReply(providers.Select(p => new ProviderInfo(p.Name.Wire(), p.Label, p.IsConfigured))
                 .ToList()),
             AccountJson.Web);
-
-    /// <summary>The account as the browser sees it.</summary>
-    private static async Task<AccountInfo> InfoOf(AccountUser user, UserManager<AccountUser> users) => new(
-        user.Id,
-        user.TenantId,
-        user.Email ?? "",
-        user.DisplayName,
-        user.EmailConfirmed,
-        (await users.GetLoginsAsync(user)).Select(login => login.LoginProvider).ToList(),
-        await users.HasPasswordAsync(user));
 }

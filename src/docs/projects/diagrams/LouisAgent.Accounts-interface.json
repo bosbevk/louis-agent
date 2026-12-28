@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Accounts: the interface design",
-  "caption": "ASP.NET Identity per tenant: the host's address names the tenant, every user is stored under it, and each outside sign-in is a provider of its own.",
+  "caption": "One account a person: the address names the product, a membership puts a new account in its open tenant, one class says which tenants are a person's own, and each outside sign-in is a provider.",
   "classes": {
     "types": [
       {
@@ -18,8 +18,17 @@
         "name": "AccountsOptions",
         "kind": "record",
         "members": [
-          "+SqlUrl, DefaultTenant, CookieDomain",
+          "+SqlUrl, CopyTakenBefore",
           "+Google, Microsoft, LinkedIn ProviderKeys?"
+        ]
+      },
+      {
+        "id": "atstart",
+        "name": "AccountsMigrator, ProductTenants",
+        "kind": "static, run as the host starts",
+        "members": [
+          "+MigrateAsync(db, copyTakenBefore, log)",
+          "+AddMissingAsync(db, ProductHosts, now)"
         ]
       },
       {
@@ -28,36 +37,40 @@
         "kind": "static",
         "members": [
           "+MapAccountRoutes(account)",
-          "/me /profile /logout /providers, passkeys"
+          "/me /profile /logout /providers, passkeys",
+          "/tenants, /tenant"
+        ]
+      },
+      {
+        "id": "itenantaccess",
+        "name": "ITenantAccess",
+        "kind": "interface, what the API asks",
+        "members": [
+          "+FindScopeAsync(product, person, chosen) TenantScope?"
+        ]
+      },
+      {
+        "id": "tenantaccess",
+        "name": "TenantAccess",
+        "kind": "class, which tenants are a person's own",
+        "members": [
+          "+ListAsync(product, person)"
         ]
       },
       {
         "id": "middleware",
-        "name": "TenantMiddleware",
+        "name": "CurrentProductMiddleware",
         "kind": "static",
         "members": [
-          "+UseTenant(app)"
+          "+UseCurrentProduct(app, ProductHosts)"
         ]
-      },
-      {
-        "id": "iresolver",
-        "name": "ITenantResolver",
-        "kind": "interface",
-        "members": [
-          "+ResolveAsync(host) string"
-        ]
-      },
-      {
-        "id": "resolver",
-        "name": "HostTenantResolver",
-        "kind": "implements ITenantResolver"
       },
       {
         "id": "current",
-        "name": "CurrentTenant",
+        "name": "CurrentProduct",
         "kind": "scoped, one per request",
         "members": [
-          "+Id",
+          "+Id, OpenTenant",
           "+IsSet"
         ]
       },
@@ -66,7 +79,7 @@
         "name": "AccountUserStore",
         "kind": "a UserStore<AccountUser>",
         "members": [
-          "+FindByEmailAsync, FindByNameAsync, CreateAsync in the tenant"
+          "+CreateAsync, with its membership"
         ]
       },
       {
@@ -80,8 +93,35 @@
         "name": "AccountUser",
         "kind": "an IdentityUser",
         "members": [
-          "+TenantId, DisplayName, CreatedAt",
-          "+New(tenantId, email, now) (static)"
+          "+DisplayName, CreatedAt",
+          "+New(email, now) (static)"
+        ]
+      },
+      {
+        "id": "membership",
+        "name": "Membership",
+        "kind": "class",
+        "members": [
+          "+AccountId, TenantId",
+          "+Role: member or owner"
+        ]
+      },
+      {
+        "id": "tenant",
+        "name": "Tenant",
+        "kind": "class",
+        "members": [
+          "+Id, Name",
+          "+State: active or paused"
+        ]
+      },
+      {
+        "id": "tenantproduct",
+        "name": "TenantProduct",
+        "kind": "class",
+        "members": [
+          "+TenantId, ProductId",
+          "+Since, Until?"
         ]
       },
       {
@@ -100,15 +140,22 @@
     ],
     "relations": [
       { "from": "startup", "to": "options", "kind": "uses", "word": "takes" },
+      { "from": "startup", "to": "atstart", "kind": "uses", "word": "runs" },
+      { "from": "atstart", "to": "db", "kind": "uses", "word": "upgrades, adds tenants" },
       { "from": "startup", "to": "iprovider", "kind": "uses", "word": "adds each with keys" },
-      { "from": "middleware", "to": "iresolver", "kind": "uses", "word": "asks for the tenant" },
       { "from": "middleware", "to": "current", "kind": "uses", "word": "sets" },
-      { "from": "resolver", "to": "db", "kind": "holds" },
       { "from": "store", "to": "current", "kind": "holds" },
       { "from": "store", "to": "db", "kind": "holds" },
       { "from": "db", "to": "user", "kind": "holds" },
+      { "from": "db", "to": "tenantproduct", "kind": "holds" },
+      { "from": "membership", "to": "user", "kind": "uses", "word": "joins" },
+      { "from": "membership", "to": "tenant", "kind": "uses", "word": "joins" },
+      { "from": "tenantproduct", "to": "tenant", "kind": "uses" },
       { "from": "providers", "to": "iprovider", "kind": "implements" },
-      { "from": "routes", "to": "store", "kind": "uses", "word": "through UserManager" }
+      { "from": "routes", "to": "store", "kind": "uses", "word": "through UserManager" },
+      { "from": "routes", "to": "tenantaccess", "kind": "uses", "word": "lists, checks a choice" },
+      { "from": "tenantaccess", "to": "itenantaccess", "kind": "implements" },
+      { "from": "tenantaccess", "to": "db", "kind": "holds" }
     ]
   }
 }

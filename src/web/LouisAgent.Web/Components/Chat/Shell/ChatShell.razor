@@ -54,6 +54,8 @@
         {
             @Background
         }
+        @* Where they are now, after a change of home or company: under the top bar, above the messages. *@
+        <ArrivalNotice @ref="_arrival" OnClose="CloseArrival" Class="arrival-notice mx-2 mx-md-auto mt-lg-2"/>
         <MessageList Chat="Runner.Chat" Streaming="Runner.Streaming" Currency="Currency.Current" Content="ViewContent"
                      UserActions="UserActionsOf" AnswerActions="AnswerActionsOf" GoOn="Runner.CarryOnAsync"
                      StartNew="LeaveForNewChatAsync" Answered="Runner.AnswerApprovalAsync"

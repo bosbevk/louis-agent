@@ -11,3 +11,4 @@
    since the card is narrow. Everything else inside is the controls', each with its own look. ---- */
 ::deep .account-card h1 { font-size: 22px; font-weight: 800; letter-spacing: -.3px; margin: 0; color: var(--bs-emphasis-color); }
 ::deep .account-card p { margin: 0; color: var(--bs-secondary-color); }
+::deep .account-card .page-head p { margin-top: 4px; }

@@ -12,6 +12,14 @@ public sealed class ChatSettings
     /// <summary>The admin portal's key, kept apart so saving it never replaces the chat's.</summary>
     public string? AdminKey { get; set; }
 
+    /// <summary>Whether there is any key to send.</summary>
+    internal bool HasKey => !string.IsNullOrWhiteSpace(AdminKey) || !string.IsNullOrWhiteSpace(ApiKey);
+
+    /// <summary>
+    /// Whether the keys were taken out of this browser on this page, so no later read brings them back.
+    /// </summary>
+    internal bool AreKeysForgotten { get; set; }
+
     /// <summary>
     /// Whether a message that answers a card or a form the turn before drew is a bubble too. Off by default,
     /// since the folded card already shows the answer; a site that wants both turns it on.
@@ -22,12 +30,14 @@ public sealed class ChatSettings
     public ChatSecrets Secrets { get; } = new();
 
     /// <summary>The key a request to this address carries: the admin key on admin routes, else the chat's.</summary>
-    public string? KeyFor(Uri? uri)
+    public string? KeyFor(Uri? uri) => IsAdmins(uri) && !string.IsNullOrWhiteSpace(AdminKey) ? AdminKey : ApiKey;
+
+    /// <summary>Whether this address is an admin route's.</summary>
+    internal static bool IsAdmins(Uri? uri)
     {
         string path = PathOf(uri).TrimStart('/');
-        bool admin = path == "v1/admin" || path.StartsWith("v1/admin/", StringComparison.Ordinal) ||
-                     path.StartsWith("v1/admin?", StringComparison.Ordinal);
-        return admin && !string.IsNullOrWhiteSpace(AdminKey) ? AdminKey : ApiKey;
+        return path == "v1/admin" || path.StartsWith("v1/admin/", StringComparison.Ordinal) ||
+               path.StartsWith("v1/admin?", StringComparison.Ordinal);
     }
 
     /// <summary>The address's path, whether it came whole or relative to the API.</summary>

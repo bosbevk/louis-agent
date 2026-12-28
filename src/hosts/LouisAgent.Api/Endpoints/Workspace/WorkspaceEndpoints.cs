@@ -1,4 +1,6 @@
+using LouisAgent.Abstractions.Tenancy.Routes;
 using LouisAgent.Api.Config.Limits;
+using LouisAgent.Api.Endpoints.Routing;
 
 namespace LouisAgent.Api.Endpoints.Workspace;
 
@@ -14,7 +16,9 @@ internal static class WorkspaceEndpoints
     {
         var handlers = new WorkspaceHandlers(routes.ServiceProvider.GetRequiredService<ApiLimits>());
 
-        routes.MapGet("/workspace/entries", handlers.GetEntries);
-        routes.MapGet("/workspace/file", handlers.GetFile);
+        // One folder shared by the whole host, so it is no customer's.
+        var workspace = routes.MapGroup("/workspace").WithCallers(RouteCallers.Operator);
+        workspace.MapGet("/entries", handlers.GetEntries);
+        workspace.MapGet("/file", handlers.GetFile);
     }
 }

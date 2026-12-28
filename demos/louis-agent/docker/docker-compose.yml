@@ -126,6 +126,8 @@ services:
       - ../../../:/workspace
       # The skills, the API's alone: a named volume no other service mounts, seeded once from the image's seed.
       - skills:/skills
+      # The keys behind every sign-in, once the accounts are on: a named volume no other service mounts, root's alone.
+      - sign-in-keys:/sign-in-keys
       - ../logs:/logs
       # The audit record, root's, mounted in a place of its own beside the logs, never under a folder the runner can
       # write, so no rename there can move it into the agent's reach.
@@ -244,6 +246,8 @@ volumes:
   ollama_data:
   # The skills the API owns; it outlives a rebuild, and only the API's seed route adds to it from a newer seed.
   skills:
+  # The keys behind every sign-in, the API's alone; without them everyone signs in again.
+  sign-in-keys:
   # The audit record every service writes, one chain, kept apart from the repository and the host's logs folder.
   audit:
 

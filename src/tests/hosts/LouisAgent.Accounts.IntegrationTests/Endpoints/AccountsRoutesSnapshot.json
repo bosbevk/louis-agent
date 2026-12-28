@@ -9,6 +9,9 @@
   "GET /account/me (cookie)",
   "GET /account/passkeys/ (cookie)",
   "GET /account/providers (open)",
+  "GET /account/tenants (cookie)",
+  "POST /account/authenticator/ (cookie)",
+  "POST /account/authenticator/confirm (cookie)",
   "POST /account/external/code (open)",
   "POST /account/forgotPassword (open)",
   "POST /account/login (open)",
@@ -20,9 +23,9 @@
   "POST /account/passkeys/options (cookie)",
   "POST /account/passkeys/request-options (open)",
   "POST /account/password (cookie)",
-  "POST /account/refresh (open)",
   "POST /account/register (open)",
   "POST /account/resendConfirmationEmail (open)",
   "POST /account/resetPassword (open)",
-  "PUT /account/profile (cookie)"
+  "PUT /account/profile (cookie)",
+  "PUT /account/tenant (cookie)"
 ]

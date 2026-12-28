@@ -29,7 +29,10 @@ public sealed class CookieAuthenticationStateProvider : AuthenticationStateProvi
         return new AuthenticationState(PrincipalOf(_state.Me));
     }
 
-    /// <summary>Claims as the server's cookie carries them, so a page reads the same names on both sides.</summary>
+    /// <summary>
+    /// The person's claims, under the names the server uses for theirs, and the tenant they are in now, which only a
+    /// page here reads: the server asks its database.
+    /// </summary>
     public static ClaimsPrincipal PrincipalOf(AccountInfo? me)
     {
         if (me is null) return new ClaimsPrincipal(new ClaimsIdentity());
@@ -37,9 +40,9 @@ public sealed class CookieAuthenticationStateProvider : AuthenticationStateProvi
         [
             new Claim(ClaimTypes.NameIdentifier, me.UserId),
             new Claim(ClaimTypes.Name, me.DisplayName ?? me.Email),
-            new Claim(ClaimTypes.Email, me.Email),
-            new Claim(AccountClaims.Tenant, me.TenantId)
+            new Claim(ClaimTypes.Email, me.Email)
         ], authenticationType: "cookie");
+        if (me.TenantId is not null) identity.AddClaim(new Claim(AccountClaims.Tenant, me.TenantId));
         return new ClaimsPrincipal(identity);
     }
 

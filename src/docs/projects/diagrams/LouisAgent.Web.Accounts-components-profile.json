@@ -53,7 +53,7 @@
         },
         {
           "id": "notice",
-          "name": "AccountNotice",
+          "name": "FormNotice",
           "kind": "general part",
           "tone": "green",
           "note": "a provider that couldn't be linked",

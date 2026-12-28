@@ -5,15 +5,19 @@
     "rows": [
       { "cards": [
         { "id": "accounts", "icon": "users", "title": "Accounts", "code": "LouisAgent.Accounts", "look": "highlight",
-          "text": "Sign-in, registration and a profile, with a tenant on every account from the first day." }
+          "text": "Sign-in, registration and a profile: one account a person, at every product of the host." }
       ] },
       { "cards": [
         { "id": "identity", "icon": "user", "title": "ASP.NET Core Identity",
           "text": "Microsoft's own routes under /account. A person signs in once the mail's link confirms them." },
         { "id": "ours", "icon": "settings", "title": "Our routes beside them",
           "text": "Who you are, your display name, sign-out, and deleting your own account." },
-        { "id": "tenant", "icon": "world", "title": "The tenant",
-          "text": "Read from the host, so a business site is another row, not another deployment." }
+        { "id": "tenant", "icon": "world", "title": "The tenants",
+          "text": "A membership for each one a person is in. A new account joins the product's open tenant." }
+      ] },
+      { "cards": [
+        { "id": "operator", "icon": "shield", "title": "The operator", "code": "Accounts:Operators",
+          "text": "Whoever the settings name, at an address of their own, with a second step that isn't too old." }
       ] }
     ],
     "links": [

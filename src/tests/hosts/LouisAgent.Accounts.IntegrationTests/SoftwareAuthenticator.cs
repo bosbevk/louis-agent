@@ -3,6 +3,7 @@ using System.Formats.Cbor;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Microsoft.AspNetCore.Identity;
 
 namespace LouisAgent.Accounts.IntegrationTests;
 
@@ -18,8 +19,23 @@ internal sealed class SoftwareAuthenticator : IDisposable
     /// <summary>The signature counter: always 0, as a platform authenticator that doesn't count reports it.</summary>
     private const uint Counter = 0;
 
+    /// <summary>
+    /// Whether it checks the person, by a finger or a PIN, as it signs them in; one that doesn't only sees a touch.
+    /// </summary>
+    public bool ChecksThePerson { get; init; } = true;
+
     /// <summary>The credential's id as the browser writes it.</summary>
     public string CredentialId => Base64Url.EncodeToString(_credentialId);
+
+    /// <summary>
+    /// The credential as Identity keeps it once it was made on this site, for an account written without its routes.
+    /// </summary>
+    public UserPasskeyInfo Kept(string rpId, DateTimeOffset madeAt) => new(_credentialId, CoseKey(), madeAt, Counter,
+        ["internal"], isUserVerified: true, isBackupEligible: false, isBackedUp: false,
+        AttestationObject(AuthenticatorData(rpId, flags: 0x45, withCredential: true)), clientDataJson: [])
+    {
+        Name = "Laptop"
+    };
 
     /// <summary>Answers the creation options with a new credential: what <c>navigator.credentials.create()</c> returns, as JSON.</summary>
     public string Create(string creationOptionsJson, string origin)
@@ -46,7 +62,8 @@ internal sealed class SoftwareAuthenticator : IDisposable
         string rpId = options.RootElement.GetProperty("rpId").GetString()!;
 
         byte[] clientData = ClientData("webauthn.get", challenge, origin);
-        byte[] authData = AuthenticatorData(rpId, flags: 0x05, withCredential: false);
+        byte flags = ChecksThePerson ? (byte)0x05 : (byte)0x01;
+        byte[] authData = AuthenticatorData(rpId, flags, withCredential: false);
         byte[] signed = [.. authData, .. SHA256.HashData(clientData)];
         byte[] signature = _key.SignData(signed, HashAlgorithmName.SHA256, DSASignatureFormat.Rfc3279DerSequence);
         return Credential(new

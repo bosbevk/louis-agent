@@ -1,13 +1,20 @@
 using System.Net.Http.Json;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Accounts.Config;
 using LouisAgent.Accounts.Contracts;
+using LouisAgent.Accounts.External;
+using LouisAgent.Accounts.Store;
 using LouisAgent.Accounts.Users;
+using LouisAgent.Testing.Folders;
 using LouisAgent.Testing.Logging;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -20,6 +27,12 @@ namespace LouisAgent.Accounts.IntegrationTests;
 /// </summary>
 internal sealed class AccountsTestHost : IAsyncDisposable
 {
+    /// <summary>
+    /// The sign-in keys' folder of every host here, one of the tests' own, made once for the run: a start outside
+    /// Development needs one.
+    /// </summary>
+    private static string KeysFolder { get; } = RunFolder.Make("accounts-test-keys-");
+
     public WebApplication App { get; }
     public HttpClient Client { get; }
 
@@ -37,27 +50,51 @@ internal sealed class AccountsTestHost : IAsyncDisposable
         Client = NewBrowser();
     }
 
-    /// <summary>Starts the host on the fixture's database, in this default tenant.</summary>
-    public static async Task<AccountsTestHost> StartAsync(string database, string defaultTenant = "home",
-        Action<WebApplication>? map = null)
+    /// <summary>
+    /// Starts the host on the fixture's database, with one product whose new accounts join this open tenant. A test
+    /// about a host that doesn't start gives the log it reads, one about an upgrade the word that a copy was taken,
+    /// one about several products the settings of the others, one about passkeys the most an account may have,
+    /// one about two requests at once what stands between the host and its database, and one about Google's and
+    /// LinkedIn's own handlers what answers in LinkedIn's place.
+    /// </summary>
+    public static async Task<AccountsTestHost> StartAsync(string database, string? openTenant = "home",
+        Action<WebApplication>? map = null, KeptLog? log = null, string? copyTakenBefore = null,
+        IReadOnlyDictionary<string, string?>? otherProducts = null, int? maxPasskeys = null,
+        IInterceptor? between = null, HttpMessageHandler? providers = null)
     {
         var address = new SqlConnectionStringBuilder(TestDatabase.Url) { InitialCatalog = database };
         var mail = new CapturingEmailSender();
-        var log = new KeptLog();
+        log ??= new KeptLog();
 
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
         builder.Logging.AddProvider(log).AddFilter<KeptLog>(null, LogLevel.Trace)
             .AddFilter<KeptLog>("Microsoft.EntityFrameworkCore", LogLevel.Warning);
+        // Accounts belong to a product, so the host names one, at the test server's address.
+        builder.Configuration.AddInMemoryCollection([
+            KeyValuePair.Create<string, string?>("Products:test:Hosts:0", "localhost"),
+            KeyValuePair.Create("Products:test:OpenTenant", openTenant),
+            .. otherProducts ?? new Dictionary<string, string?>()
+        ]);
         var accounts = new AccountsOptions
         {
             SqlUrl = address.ConnectionString,
-            DefaultTenant = defaultTenant
+            CopyTakenBefore = copyTakenBefore,
+            SignInKeysDirectory = KeysFolder,
+            MaxPasskeys = maxPasskeys
         };
+        if (providers is not null)
+        {
+            accounts.Google = accounts.LinkedIn = new ProviderKeys { ClientId = "id", ClientSecret = "secret" };
+            builder.Services.ConfigureAll<OpenIdConnectOptions>(options => options.BackchannelHttpHandler = providers);
+        }
+
         builder.AddLouisAgentAccounts(accounts);
+        if (between is not null)
+            builder.Services.ConfigureDbContext<AccountsDbContext>(db => db.AddInterceptors(between));
         builder.Services.AddSingleton<IEmailSender<AccountUser>>(mail);
         var app = builder.Build();
-        app.UseLouisAgentAccounts();
+        app.UseLouisAgentAccounts(ChildAccount.Host);
         app.MapLouisAgentAccounts();
         map?.Invoke(app);
         await app.StartAsync();
@@ -85,7 +122,7 @@ internal sealed class AccountsTestHost : IAsyncDisposable
     public Task SignInAsync(string email, string password) => SignInAsync(Client, email, password);
 
     /// <summary>Signs in with the password, in this browser.</summary>
-    private static async Task SignInAsync(HttpClient browser, string email, string password)
+    public static async Task SignInAsync(HttpClient browser, string email, string password)
     {
         var login = new LoginBody(email, password);
         using var signedIn = await browser.PostAsJsonAsync("/account/login?useCookies=true", login, AccountJson.Web);

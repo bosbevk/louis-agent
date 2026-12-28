@@ -3,7 +3,8 @@
 **Status:** Accepted · **Date:** 2026-11-04 (Louis: "I need to upload it via admin", "cause they do not release one
 every month", "we need to pick up the corrections"; picked *Packs declare imports*, *a names file by Stats SA's code*,
 *every month in the sheets, the preview lists the corrections* and *an older month fills a gap when read*)
-· **Recorded:** 2026-11-04
+· **Recorded:** 2026-11-04 · **Amended:** 2026-12-27 (F209.1,
+[ADR 0147](0147-one-account-many-tenants-the-host-names-the-product.md))
 
 ## Context
 
@@ -32,7 +33,8 @@ person saw.*
   unless a pack says otherwise; `AgentCatalog.Imports` and `Import(name)` gather them and refuse a name twice.
 - **Admin routes, behind the admin key**: `GET /v1/admin/imports`, `POST /v1/admin/imports/{name}/preview` and
   `/save`, the files as base64 in the JSON body (20 MB at most). A save posts the same files again, so the server
-  keeps no half-done upload between the two calls.
+  keeps no half-done upload between the two calls. On a host with accounts the operator stands where the admin key does
+  ([ADR 0147](0147-one-account-many-tenants-the-host-names-the-product.md)).
 - **The preview is the check** (human in the loop): it lists the new months, the corrected ones with the prices that
   changed, and the unchanged; Save writes the new and the corrected, nothing else, and a second upload of the same
   release changes nothing. No tick to replace a month: what the preview shows is what Save does.

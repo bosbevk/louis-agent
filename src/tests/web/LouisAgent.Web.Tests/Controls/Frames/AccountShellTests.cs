@@ -1,4 +1,5 @@
 using LouisAgent.Web.Controls.Frames;
+using LouisAgent.Web.Testing.Styles.Sheets;
 
 namespace LouisAgent.Web.Tests.Controls.Frames;
 
@@ -25,6 +26,12 @@ public class AccountShellTests
                 Is.EqualTo(new[] { "a", "h1" }), "the brand first, then the page");
         });
     }
+
+    /// <summary>The card takes the space from its lines, so the one under a title is given it back.</summary>
+    [Test]
+    public void TheLineUnderATitle_StandsApartFromIt() =>
+        Assert.That(FoldedSheet.Read("src/web/LouisAgent.Web/Controls/Frames/AccountShell.razor.scss"),
+            Does.Contain("::deep .account-card .page-head p { margin-top: 4px; }"));
 
     [Test]
     public void NoBrand_LeavesNoGap()

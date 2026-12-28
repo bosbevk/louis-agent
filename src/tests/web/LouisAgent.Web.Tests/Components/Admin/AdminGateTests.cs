@@ -1,6 +1,8 @@
+using LouisAgent.Web.Access;
 using LouisAgent.Web.Components.Admin;
 using LouisAgent.Web.Storage;
 using LouisAgent.Web.Api;
+using LouisAgent.Web.Tests.Access;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -49,6 +51,22 @@ public class AdminGateTests
 
         Assert.That(gate.Find("[data-part=admin-gate]").TextContent, Does.Contain("The API said no."));
         Assert.That(gate.Find("input").GetAttribute("type"), Is.EqualTo("password"));
+    }
+
+    /// <summary>With accounts who is signed in opens the admin, so no key is asked for, whatever a page heard.
+    /// </summary>
+    [TestCase(AdminDoor.Open)]
+    [TestCase(AdminDoor.SecondStep)]
+    [TestCase(AdminDoor.NotThere)]
+    [TestCase(AdminDoor.NotKnown)]
+    public void WithAccounts_NoKeyBoxIsDrawn(AdminDoor door)
+    {
+        using var ctx = new BunitContext();
+        ctx.Services.AddSingleton<IAccountAccess>(new ScriptedAccess { AdminDoor = door });
+
+        var (gate, _) = Render(ctx, needsKey: true);
+
+        Assert.That(gate.FindAll("input"), Is.Empty);
     }
 
     /// <summary>A saved key lands in the settings, the box empties, and the page is told to read again.</summary>

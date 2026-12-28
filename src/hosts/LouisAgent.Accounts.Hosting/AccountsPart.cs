@@ -1,5 +1,9 @@
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Accounts.Config;
+using LouisAgent.Accounts.Messages;
+using LouisAgent.Api.Config;
 using LouisAgent.Api.Hosting;
+using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting.Builder;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,8 +30,26 @@ public static class AccountsPart
         // no account service is registered at all.
         SettingsSection.Bind<AccountsOptions, AccountsOptionsChecks>(agent.Services, AccountsOptions.Section);
         agent.Services.AddAccounts(AccountsOptions.From(agent.Configuration));
-        agent.Services.AddSingleton(new HostPart(HostStage.WhoYouAre, stage => stage.App.UseLouisAgentAccounts()));
+        agent.Services.AddSingleton(new HostPart(HostStage.WhoYouAre, UseAccounts));
         agent.Services.AddSingleton(new HostPart(HostStage.Routes, stage => stage.App.MapLouisAgentAccounts()));
         return agent;
+    }
+
+    /// <summary>
+    /// The accounts' middleware, refused first where the API's door for visitors is open beside them, or where the
+    /// sign-in keys' folder lies in the agent's workspace. Both are asked here, before the database is touched.
+    /// </summary>
+    private static void UseAccounts(HostStageContext stage)
+    {
+        var services = stage.App.Services;
+        var accounts = services.GetRequiredService<AccountsOptions>();
+        var agent = services.GetRequiredService<AgentOptions>();
+        if (accounts.Enabled && services.GetService<OpenDoorOptions>() is { Identities.Count: > 0 })
+            throw new InvalidOperationException(MessageText.Format(AccountErrorMessage.AccountsWithTheDoor));
+        if (accounts is { Enabled: true, SignInKeysDirectory: { } keysFolder })
+            SignInKeysWorkspaceGuard.Check(keysFolder, agent.WorkspaceRoot);
+
+        // The sign-in keys are checked against the user the agent's own settings run its programs as.
+        stage.App.UseLouisAgentAccounts(agent.Scripts.Account);
     }
 }

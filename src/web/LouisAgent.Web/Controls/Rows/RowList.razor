@@ -1,0 +1,8 @@
+@* Rows one under the next, as a list a screen reader counts, with nothing between them but a row's line. *@
+@typeparam TItem
+<ul class="row-list list-unstyled m-0">
+    @foreach (var item in Items)
+    {
+        <li @key="item">@ChildContent(item)</li>
+    }
+</ul>

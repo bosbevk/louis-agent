@@ -28,12 +28,15 @@ public sealed record SessionCaller(bool Keyed, string? UserId = null, string? Se
     internal string DescribeRefusal(string reason, ApiUserText plainly) =>
         IsAnonymous ? MessageText.Format(plainly) : reason;
 
-    /// <summary>Who this request is: the key the gate saw, the person its claims name, the secret it sent.</summary>
+    /// <summary>
+    /// Who this request is, from the key gate's marks: the key's, else the person's it took, with the secret it sent.
+    /// The gate marks no key beside a person the accounts know.
+    /// </summary>
     public static SessionCaller Of(HttpContext context)
     {
         if (AgentKeyGate.IsKeyed(context)) return Operator;
         string? secret = context.Request.Headers[ApiHeaders.ChatSecret].FirstOrDefault();
-        return new SessionCaller(false, SessionOpener.Of(context.User)?.UserId, secret);
+        return new SessionCaller(false, SessionOpener.Of(context)?.UserId, secret);
     }
 
     /// <summary>The key, named by the setting that holds it, never by a person.</summary>
@@ -47,7 +50,7 @@ public sealed record SessionCaller(bool Keyed, string? UserId = null, string? Se
     public static TurnPrincipal? PrincipalOf(HttpContext context)
     {
         if (AgentKeyGate.IsOpenMode(context)) return null;
-        if (AgentKeyGate.IsSignedIn(context) && SessionOpener.Of(context.User) is { } person) return person.Principal;
+        if (SessionOpener.Of(context) is { } person) return person.Principal;
         return AgentKeyGate.IsKeyed(context) ? TheKey : null;
     }
 }

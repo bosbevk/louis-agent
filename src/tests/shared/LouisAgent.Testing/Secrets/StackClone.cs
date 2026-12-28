@@ -118,6 +118,9 @@ public sealed class StackClone : IDisposable
     /// <summary>The secrets folders a door handed the stand-in docker, coding's then the sites', with a bar.</summary>
     public string DockerFolders => string.Join("", ReadStandIn("docker-env.txt"));
 
+    /// <summary>The secrets folder the starter's door handed the stand-in docker.</summary>
+    public string DockerStarterFolder => string.Join("", ReadStandIn("docker-starter.txt"));
+
     /// <summary>The repositories folder the stand-in docker was handed, mounted at /repositories.</summary>
     public string DockerRepositories => string.Join("", ReadStandIn("docker-repositories.txt"));
 
