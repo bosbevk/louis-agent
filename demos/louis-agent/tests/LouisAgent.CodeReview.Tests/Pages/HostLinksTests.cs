@@ -41,7 +41,8 @@ public class HostLinksTests
 
     [TestCase(Member, HttpStatusCode.OK, 0, TestName = "AMember_GetsNoLinkToTheHostsScreens")]
     [TestCase("", HttpStatusCode.InternalServerError, 0, TestName = "WhenWhoTheyAreCannotBeRead_ThereAreNoLinks")]
-    [TestCase(Operator, HttpStatusCode.OK, 3, TestName = "TheOperator_GetsTheLinks")]
+    // Files, Changes and Branches, and the framework's own link to the admin at the sidebar's foot.
+    [TestCase(Operator, HttpStatusCode.OK, 4, TestName = "TheOperator_GetsTheLinks")]
     public void BehindAccounts_TheLinksFollowWhoTheyAre(string me, HttpStatusCode status, int links)
     {
         using var ctx = Context();

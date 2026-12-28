@@ -11,8 +11,8 @@ using ChatModel = LouisAgent.Web.Chats.Chat;
 namespace LouisAgent.Web.Components.Chat.Sidebar;
 
 /// <summary>
-/// The chat's sidebar: the brand, a new chat, search, the site's views, the chats, the way to another home or company
-/// for somebody with more than one, and the settings.
+/// The chat's sidebar: the brand, a new chat, search, the site's views, the chats, the ways to another home or company
+/// and to the admin for whoever has them, and the settings.
 /// </summary>
 public partial class ChatSidebar : IAsyncDisposable
 {

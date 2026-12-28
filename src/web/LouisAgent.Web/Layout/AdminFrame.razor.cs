@@ -1,8 +1,11 @@
 using LouisAgent.Web.Access;
 using LouisAgent.Web.Components.Areas;
 using LouisAgent.Web.Components.Frames;
+using LouisAgent.Web.Scripts;
+using LouisAgent.Web.Text;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
 
 namespace LouisAgent.Web.Layout;
 
@@ -24,6 +27,13 @@ public partial class AdminFrame
 {
     private AdminDoor _door = AdminDoor.NotKnown;
     private IAccountAccess _access = NoAccountAccess.Instance;
+    private JsModule? _dialogs;
+
+    /// <summary>The first ask is over, so a door still not known means no answer came.</summary>
+    private bool _hasAsked;
+
+    /// <summary>A second step was asked for here, so the page that opens next takes the focus.</summary>
+    private bool _isSigningIn, _isFocusDue;
 
     /// <summary>The site's layouts, set once by the site.</summary>
     [Inject]
@@ -31,9 +41,12 @@ public partial class AdminFrame
 
     [Inject] private IServiceProvider Services { get; set; } = null!;
     [Inject] private NavigationManager Navigation { get; set; } = null!;
+    [Inject] private IJSRuntime Js { get; set; } = null!;
 
     /// <summary>What asks for a second step, where an area named it.</summary>
     private Type? SignIn => Services.GetService<SiteAreas>()?.OperatorSignIn;
+
+    private ChatText Words => Services.GetService<ChatText>() ?? new ChatText();
 
     /// <summary>Asks what stands before the admin, and follows it from then on.</summary>
     protected override async Task OnInitializedAsync()
@@ -41,6 +54,7 @@ public partial class AdminFrame
         _access = Services.GetService<IAccountAccess>() ?? NoAccountAccess.Instance;
         _access.AdminDoorChanged += OnDoorChanged;
         await _access.ReadAdminDoorAsync();
+        _hasAsked = true;
         Follow();
     }
 
@@ -50,6 +64,31 @@ public partial class AdminFrame
         if (_access.AdminDoor == _door) return;
         _door = _access.AdminDoor;
         if (_door == AdminDoor.NotThere) Navigation.NotFound();
+        if (_door == AdminDoor.SecondStep) _isSigningIn = true;
+        if (_door != AdminDoor.Open || !_isSigningIn) return;
+
+        _isSigningIn = false;
+        _isFocusDue = true;
+    }
+
+    /// <summary>
+    /// After a sign-in, or a try that got an answer, the focus goes to the heading of the page that took its place.
+    /// </summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_isFocusDue) return;
+
+        _isFocusDue = false;
+        _dialogs ??= new JsModule(Js, FrameworkScripts.Dialogs);
+        await _dialogs.InvokeVoidAsync("focusHeading");
+    }
+
+    private async Task TryAgainAsync()
+    {
+        await _access.ReadAdminDoorAnewAsync();
+        Follow();
+        // An answer draws a page where the pressed button was.
+        _isFocusDue = _door is not (AdminDoor.NotKnown or AdminDoor.NotThere);
     }
 
     private void OnDoorChanged() => _ = InvokeAsync(() =>
@@ -59,5 +98,9 @@ public partial class AdminFrame
     });
 
     /// <summary>Stops following, since what accounts say outlives the page.</summary>
-    public void Dispose() => _access.AdminDoorChanged -= OnDoorChanged;
+    public ValueTask DisposeAsync()
+    {
+        _access.AdminDoorChanged -= OnDoorChanged;
+        return _dialogs?.DisposeAsync() ?? ValueTask.CompletedTask;
+    }
 }

@@ -2,7 +2,6 @@ using LouisAgent.Accounts.Contracts;
 using LouisAgent.Web.Accounts.Client;
 using LouisAgent.Web.Accounts.Text;
 using Microsoft.AspNetCore.Components;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Web.Accounts.Components.Operators;
 
@@ -16,9 +15,6 @@ public partial class OperatorSetUp
 
     [Inject] private AccountApi Api { get; set; } = null!;
     [Inject] private AccountText Text { get; set; } = null!;
-    [Inject] private IServiceProvider Services { get; set; } = null!;
-
-    private OperatorSignInWords Words => Services.GetService<OperatorSignInWords>() ?? new OperatorSignInWords();
 
     /// <summary>Who is setting it up.</summary>
     [Parameter, EditorRequired]

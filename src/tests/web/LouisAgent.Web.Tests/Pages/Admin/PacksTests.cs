@@ -110,6 +110,8 @@ public class PacksTests
             TimeSpan.FromSeconds(10));
         Assert.Multiple(() =>
         {
+            Assert.That(quiet.Find(".admin-card-body .muted").TextContent,
+                Is.EqualTo("Not read. You may not have access, or the API didn't answer."));
             Assert.That(card.Find(".admin-card-title").TextContent, Is.EqualTo("Packs"));
             Assert.That(card.FindAll(".figure-value").Select(value => value.TextContent),
                 Is.EqualTo(new[] { "1", "1" }));

@@ -9,7 +9,7 @@ namespace LouisAgent.Web.Controls.Frames;
 /// </summary>
 public partial class EmptyStart
 {
-    /// <summary>The start's title.</summary>
+    /// <summary>The start's title; empty for a start that is only a quiet line.</summary>
     [Parameter, EditorRequired] public string Title { get; set; } = "";
 
     /// <summary>The lines that type out in turn, the last with a cursor after it; none for none.</summary>

@@ -17,21 +17,28 @@ namespace LouisAgent.Web.Tests.Components.Chat.Sidebar;
 public class SidebarSwitchTests
 {
     [Test]
-    public void WithSeveral_TheFootNamesTheirs_AndLeadsToTheChooser_AboveTheSettings()
+    public void WithSeveral_TheFootSaysWhereTheyAre_AndLeadsOn_AboveTheSettings()
     {
-        using var ctx = Context(FakeAccountMenu.InOneOfTwo("Wobbly Teapot House"));
+        var menu = FakeAccountMenu.InOneOfTwo("Wobbly Teapot House");
+        menu.ShowsAdmin = true;
+        using var ctx = Context(menu);
 
         var cut = Render(ctx);
 
         var foot = cut.Find(".side-footer").Children.ToList();
         Assert.Multiple(() =>
         {
-            Assert.That(cut.Find(".side-footer .sidebar-label").TextContent, Is.EqualTo("Wobbly Teapot House"));
+            var line = cut.FindAll(".side-footer > .muted");
+            Assert.That(line.Select(part => part.TextContent),
+                Is.EqualTo(new[] { "You're using Wobbly Teapot House." }));
+            Assert.That(line.SelectMany(part => part.ClassList), Does.Contain("text-break"));
             var link = cut.Find(".side-footer a[href=choose]");
             Assert.That(link.TextContent.Trim(), Is.EqualTo("Switch home or company"));
             Assert.That(link.QuerySelectorAll(".i-user"), Has.Count.EqualTo(1));
-            Assert.That(foot.Select(part => part.ClassName),
-                Is.EqualTo(new[] { "sidebar-label", "side-nav", "sidebar-settings" }));
+            Assert.That(cut.FindAll(".side-footer a.side-link").Select(way => way.GetAttribute("href")),
+                Is.EqualTo(new[] { "choose", "admin" }));
+            Assert.That(foot.Select(part => part.ClassList.First()),
+                Is.EqualTo(new[] { "muted", "side-nav", "side-nav", "sidebar-settings" }));
         });
     }
 
@@ -48,7 +55,7 @@ public class SidebarSwitchTests
         Assert.Multiple(() =>
         {
             Assert.That(cut.FindAll("a[href=choose]"), Is.Empty);
-            Assert.That(cut.FindAll(".side-footer .sidebar-label"), Is.Empty);
+            Assert.That(cut.FindAll(".side-footer > .muted"), Is.Empty);
         });
     }
 
@@ -62,7 +69,7 @@ public class SidebarSwitchTests
         Assert.Multiple(() =>
         {
             Assert.That(cut.FindAll("a[href=choose]"), Is.Empty);
-            Assert.That(cut.FindAll(".side-footer .sidebar-label"), Is.Empty);
+            Assert.That(cut.FindAll(".side-footer > .muted"), Is.Empty);
         });
     }
 

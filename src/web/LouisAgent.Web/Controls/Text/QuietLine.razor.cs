@@ -19,4 +19,9 @@ public partial class QuietLine
 
     /// <summary>The whole of the words, shown on a hover where the line is cut short; none for none.</summary>
     [Parameter] public string? Title { get; set; }
+
+    /// <summary>Layout classes from where it stands, such as its margins; none for none.</summary>
+    [Parameter] public string? Class { get; set; }
+
+    private string Classes => Class is null ? "muted" : $"muted {Class}";
 }

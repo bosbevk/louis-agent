@@ -1,6 +1,7 @@
 using LouisAgent.Web.Access;
 using LouisAgent.Web.Components.Arrival;
 using LouisAgent.Web.Tests.Access;
+using LouisAgent.Web.Text;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Web.Tests.Components.Arrival;
@@ -58,6 +59,17 @@ public class ArrivalNoticeTests
             Assert.That(cut.FindAll(".notice"), Is.Empty);
             Assert.That(closed, Is.EqualTo(1));
         });
+    }
+
+    [Test]
+    public void TheClosingButton_IsNamedInTheSitesWords()
+    {
+        using var ctx = Context(new ScriptedAccess(isGone: false, Arrival));
+        ctx.Services.AddSingleton(new ChatText { Close = "Shut it" });
+
+        var cut = ctx.Render<ArrivalNotice>();
+
+        Assert.That(cut.Find(".notice button").GetAttribute("aria-label"), Is.EqualTo("Shut it"));
     }
 
     private static BunitContext Context(ScriptedAccess access)

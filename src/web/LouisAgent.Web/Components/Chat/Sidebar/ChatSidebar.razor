@@ -61,14 +61,19 @@
     </ChildContent>
     <Footer>
         @Profile
-        @* The way to another home or company, on every site with accounts, for somebody with more than one. *@
+        @* Where they are and the way to another home or company, on every site with accounts, for somebody with more
+           than one. Then the way to the admin, there only for whoever runs the host. *@
         @if (_menu.HasSeveralTenants)
         {
-            @if (_menu.TenantName is { } tenant)
+            @if (_menu.UsingNow is { } where)
             {
-                <SideLabel Text="@tenant"/>
+                <QuietLine Text="@where" Class="d-block mx-1 px-2 pt-3 text-break"/>
             }
             <SideLink Text="@_menu.SwitchLabel" Href="choose" Icon="user"/>
+        }
+        @if (_menu is { Enabled: true, ShowsAdmin: true })
+        {
+            <SideLink Text="@_menu.AdminLabel" Href="admin" Icon="sliders"/>
         }
         <Disclosure Name="sidebar-settings" Summary="@Text.Settings">
             @Settings

@@ -134,7 +134,7 @@ public class OperatorSetUpTests
         Assert.Multiple(() =>
         {
             Assert.That(cut.Find(".form-notice").TextContent.Trim(),
-                Is.EqualTo("The hour is over. Sign in with a recovery code to start again."));
+                Is.EqualTo("The time is over. Sign in with a recovery code to start again."));
             Assert.That(cut.FindAll("input[type=password]"), Has.Count.EqualTo(1));
         });
     }

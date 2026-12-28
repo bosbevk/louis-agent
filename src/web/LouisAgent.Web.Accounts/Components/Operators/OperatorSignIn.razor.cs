@@ -5,7 +5,6 @@ using LouisAgent.Web.Accounts.Client.Errors;
 using LouisAgent.Web.Accounts.Client.TwoFactor;
 using LouisAgent.Web.Accounts.Text;
 using Microsoft.AspNetCore.Components;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Web.Accounts.Components.Operators;
 
@@ -29,9 +28,6 @@ public partial class OperatorSignIn
     [Inject] private AccountState State { get; set; } = null!;
     [Inject] private AccountText Text { get; set; } = null!;
     [Inject] private NavigationManager Navigation { get; set; } = null!;
-    [Inject] private IServiceProvider Services { get; set; } = null!;
-
-    private OperatorSignInWords Words => Services.GetService<OperatorSignInWords>() ?? new OperatorSignInWords();
 
     /// <summary>This page's address, for a provider to send the person back to.</summary>
     private string Here => Navigation.ToBaseRelativePath(Navigation.Uri);
@@ -93,9 +89,8 @@ public partial class OperatorSignIn
 
     private AccountErrorView Refusal(Exception failure) => failure switch
     {
-        AccountApiException { Problem.Detail: "Failed" } => new AccountErrorView(Words.Failed, []),
-        AccountApiException { Problem.Detail: "LockedOut" } => new AccountErrorView(Words.LockedOut, []),
-        AccountApiException { Problem.Detail: "NotAllowed" } => new AccountErrorView(Words.NotAllowed, []),
+        AccountApiException { Problem.Detail: "Failed" } => new AccountErrorView(Text.WrongPasswordOrCode, []),
+        AccountApiException { Problem.Detail: "NotAllowed" } => new AccountErrorView(Text.MayNotSignInYet, []),
         _ => AccountErrors.Of(failure, Text)
     };
 
@@ -110,7 +105,7 @@ public partial class OperatorSignIn
     private void StartAgain()
     {
         _mayChange = false;
-        _said = new AccountErrorView(Words.TooLate, []);
+        _said = new AccountErrorView(Text.SetUpTooLate, []);
         _isError = true;
     }
 }

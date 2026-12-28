@@ -11,7 +11,7 @@ internal sealed class FakeAccountMenu : IAccountMenu
     public string? Email { get; set; }
     public string? TenantName { get; set; }
     public bool HasSeveralTenants { get; set; }
-    public bool ShowsAdmin { get; init; }
+    public bool ShowsAdmin { get; set; }
     public string AdminLabel => "Admin";
     public string? UsingNow => TenantName is null ? null : $"You're using {TenantName}.";
     public string SignInLabel => "Sign in";

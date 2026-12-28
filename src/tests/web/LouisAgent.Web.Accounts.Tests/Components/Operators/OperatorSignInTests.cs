@@ -4,6 +4,7 @@ using LouisAgent.Web.Accounts.Client;
 using LouisAgent.Web.Accounts.Tests.Access;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Components.Chat.Shell;
+using LouisAgent.Web.Scripts;
 using LouisAgent.Web.Storage;
 using LouisAgent.Web.Text;
 using LouisAgent.Web.Usage;
@@ -112,7 +113,7 @@ public class OperatorSignInTests
     }
 
     [Test]
-    public void WhenTheApiFailsToAnswer_NothingOfTheAdminIsDrawn()
+    public void WhenTheApiFailsToAnswer_AQuietLineOffersToTryAgain_WithNoWordOfAnAdmin()
     {
         using var host = new OperatorHost { Providers = (HttpStatusCode.InternalServerError, "") };
 
@@ -120,9 +121,77 @@ public class OperatorSignInTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(cut.Markup.Trim(), Is.Empty);
+            Assert.That(cut.FindAll(".hint .muted").Select(line => line.TextContent),
+                Is.EqualTo(new[] { "This page couldn't be loaded." }));
+            Assert.That(cut.FindAll("button").Select(button => button.TextContent.Trim()),
+                Is.EqualTo(new[] { "Try again" }));
+            Assert.That(cut.Markup, Does.Not.Contain("admin").IgnoreCase.And.Not.Contain("operator").IgnoreCase);
+            Assert.That(cut.FindAll("h1, [role=alert], .admin-layout"), Is.Empty);
             Assert.That(host.NotFound, Is.Zero);
         });
+    }
+
+    [Test]
+    public async Task TryAgain_ReadsAnew_AndOpensThePage()
+    {
+        using var host = new OperatorHost
+        {
+            Me = OperatorHost.Ready,
+            Providers = (HttpStatusCode.InternalServerError, "")
+        };
+        var cut = host.OpenAdmin();
+        host.Providers = (HttpStatusCode.OK, """{"providers":[]}""");
+
+        await cut.Find("button").ClickAsync();
+
+        Assert.That(cut.FindAll(Page), Has.Count.EqualTo(1));
+    }
+
+    [TestCase(true, TestName = "AfterTryAgain_TheAdminPagesHeadingGetsTheFocus")]
+    [TestCase(false, TestName = "AfterTryAgain_TheSignInsHeadingGetsTheFocus")]
+    public async Task AfterTryAgain_TheHeadingGetsTheFocus(bool isReady)
+    {
+        using var host = new OperatorHost
+        {
+            Me = isReady ? OperatorHost.Ready : OperatorHost.Waiting,
+            Providers = (HttpStatusCode.InternalServerError, "")
+        };
+        var dialogs = host.Context.JSInterop.SetupModule(FrameworkScripts.Dialogs);
+        var cut = host.OpenAdmin();
+
+        await cut.Find("button").ClickAsync();
+        Assert.That(dialogs.Invocations, Is.Empty, "with still no answer, the focus stays on the button");
+
+        host.Providers = (HttpStatusCode.OK, """{"providers":[]}""");
+        await cut.Find("button").ClickAsync();
+
+        Assert.That(dialogs.Invocations.Select(call => call.Identifier), Is.EqualTo(new[] { "focusHeading" }));
+    }
+
+    [Test]
+    public async Task AfterTheSignIn_ThePagesHeadingGetsTheFocus()
+    {
+        using var host = new OperatorHost { After = OperatorHost.Ready };
+        var dialogs = host.Context.JSInterop.SetupModule(FrameworkScripts.Dialogs);
+        var cut = host.OpenAdmin();
+        cut.Find("input[type=password]").Input("Pass!1word");
+        cut.Find("input[autocomplete=one-time-code]").Change("123456");
+
+        await cut.Find("form").SubmitAsync();
+
+        cut.WaitForState(() => cut.FindAll(Page).Count == 1);
+        Assert.That(dialogs.Invocations.Select(call => call.Identifier), Is.EqualTo(new[] { "focusHeading" }));
+    }
+
+    [Test]
+    public void APageThatOpensAtOnce_LeavesTheFocusWhereItIs()
+    {
+        using var host = new OperatorHost { Me = OperatorHost.Ready };
+        var dialogs = host.Context.JSInterop.SetupModule(FrameworkScripts.Dialogs);
+
+        host.OpenAdmin();
+
+        Assert.That(dialogs.Invocations, Is.Empty);
     }
 
     [Test]

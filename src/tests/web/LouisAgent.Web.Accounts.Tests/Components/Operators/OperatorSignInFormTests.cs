@@ -45,7 +45,7 @@ public class OperatorSignInFormTests
     [TestCase("RequiresTwoFactor",
         "Now the code from your authenticator app, or one of your recovery codes.")]
     [TestCase("Failed", "Wrong password or code.")]
-    [TestCase("LockedOut", "Five wrong tries. Wait five minutes, then try again.")]
+    [TestCase("LockedOut", "Too many tries: this account is locked for a while.")]
     [TestCase("NotAllowed", "This account may not sign in yet.")]
     public async Task ARefusal_IsSaidInPlainWords(string detail, string words)
     {
