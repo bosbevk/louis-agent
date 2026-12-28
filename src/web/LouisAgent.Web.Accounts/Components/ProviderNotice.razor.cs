@@ -45,7 +45,7 @@ public partial class ProviderNotice
             var reply = await Api.ProvidersAsync();
             return reply.Providers.FirstOrDefault(provider => provider.Name == Provider)?.Label;
         }
-        catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
             return null;
         }

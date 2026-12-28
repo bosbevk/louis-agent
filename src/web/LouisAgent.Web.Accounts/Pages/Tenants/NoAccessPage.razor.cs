@@ -51,7 +51,7 @@ public partial class NoAccessPage
             // Given and taken again between the two calls.
             Say(Text.StillNoAccess);
         }
-        catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
             Say(Text.SomethingWentWrong, failed: true);
         }
@@ -90,7 +90,7 @@ public partial class NoAccessPage
         {
             await Api.LogoutAsync();
         }
-        catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
             Say(Text.SomethingWentWrong, failed: true);
             return;

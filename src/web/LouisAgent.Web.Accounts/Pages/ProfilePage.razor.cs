@@ -20,9 +20,15 @@ public partial class ProfilePage
     [Inject] private AccountText Text { get; set; } = null!;
     [Inject] private NavigationManager Navigation { get; set; } = null!;
 
-    /// <summary>The API sends the browser back here with <c>?failed=link</c> when a provider couldn't be linked.</summary>
+    /// <summary>
+    /// What didn't work before the browser came here: <c>?failed=link</c> from the API when a provider couldn't be
+    /// linked, <c>?failed=signout</c> from the profile's menu, which has no place to say it.
+    /// </summary>
     [Parameter, SupplyParameterFromQuery]
     public string? Failed { get; set; }
+
+    /// <summary>What the sign-out button says when it got no answer.</summary>
+    private string? _notSignedOut;
 
     /// <summary>Reads who is signed in; a guest goes to the sign-in page and comes back here.</summary>
     protected override async Task OnInitializedAsync()
@@ -37,7 +43,17 @@ public partial class ProfilePage
 
     private async Task SignOutAsync()
     {
-        await Api.LogoutAsync();
+        _notSignedOut = null;
+        try
+        {
+            await Api.LogoutAsync();
+        }
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
+        {
+            _notSignedOut = Text.SomethingWentWrong;
+            return;
+        }
+
         State.Clear();
         // The next person on this tab hears nothing of this one's.
         await Note.ForgetAsync();

@@ -51,7 +51,7 @@ public partial class ResetPasswordPage
             await Api.ResetPasswordAsync(body);
             _done = true;
         }
-        catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
             _error = AccountErrors.Of(ex, Text);
         }

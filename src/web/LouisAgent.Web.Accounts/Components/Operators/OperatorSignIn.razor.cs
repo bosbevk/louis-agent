@@ -65,7 +65,7 @@ public partial class OperatorSignIn
             await State.LoadAsync();
             await FollowSignInAsync();
         }
-        catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
             _said = Refusal(ex);
             _isError = ex is not AccountApiException { Problem.Detail: "RequiresTwoFactor" };

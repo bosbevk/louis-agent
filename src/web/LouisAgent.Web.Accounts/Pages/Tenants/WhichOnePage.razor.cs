@@ -33,7 +33,9 @@ public partial class WhichOnePage
     [Parameter, SupplyParameterFromQuery]
     public string? ReturnUrl { get; set; }
 
-    /// <summary>Where they go from here; signing in from this page names it as the way back, so that one is home.</summary>
+    /// <summary>
+    /// Where they go from here; signing in from this page names it as the way back, so that one is home.
+    /// </summary>
     private string Back => ReturnUrl == Address ? SafeReturn.Home : SafeReturn.Of(ReturnUrl);
 
     /// <summary>Somebody who is already in one came to switch.</summary>
@@ -100,7 +102,7 @@ public partial class WhichOnePage
         {
             GoToSignIn();
         }
-        catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
             _notice = Text.SomethingWentWrong;
         }
@@ -138,7 +140,7 @@ public partial class WhichOnePage
         {
             GoToSignIn();
         }
-        catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
             _notice = Text.SomethingWentWrong;
             // The only one has no row yet, and gets one to try again with.
@@ -171,7 +173,7 @@ public partial class WhichOnePage
         {
             await Api.LogoutAsync();
         }
-        catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
             _notice = Text.SomethingWentWrong;
             return;

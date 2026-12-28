@@ -40,6 +40,12 @@ internal sealed class TenantsHost : IDisposable
     /// <summary>The key each call carried, in the order of <see cref="Asked"/>; null for a call without one.</summary>
     public List<string?> Keys { get; } = [];
 
+    /// <summary>What answers in this host's place, for the calls it has an answer for.</summary>
+    public Func<HttpRequestMessage, HttpResponseMessage?>? Instead { get; set; }
+
+    /// <summary>Ends once the page let an exception through, which the app shows as its error bar.</summary>
+    public Task<Exception> Broke => _context.Renderer.UnhandledException;
+
     /// <summary>A page over this tab's storage, or a tab of its own.</summary>
     public TenantsHost(TabStorage? tab = null)
     {
@@ -95,7 +101,12 @@ internal sealed class TenantsHost : IDisposable
             $$"""{"id":"{{name}}","name":"{{name}}","chosen":{{(at == 0 ? "true" : "false")}}}"""))}}]}""");
 
     /// <summary>Draws this page, or one part of a page, in this load.</summary>
-    public void Draw<TComponent>() where TComponent : IComponent => _context.Render<TComponent>();
+    public IRenderedComponent<TComponent> Draw<TComponent>(
+        Action<ComponentParameterCollectionBuilder<TComponent>>? parameters = null)
+        where TComponent : IComponent => _context.Render(parameters);
+
+    /// <summary>Puts this address in the browser, as a link to it does.</summary>
+    public void GoTo(string address) => _context.Services.GetRequiredService<NavigationManager>().NavigateTo(address);
 
     /// <summary>Opens a page as the router does: inside the layout it names.</summary>
     public IRenderedComponent<RouteView> Open(Type page) => _context.Render<RouteView>(parameters => parameters
@@ -107,6 +118,8 @@ internal sealed class TenantsHost : IDisposable
     private HttpResponseMessage Answer(HttpRequestMessage request)
     {
         Keys.Add(request.Headers.TryGetValues("x-api-key", out var sent) ? sent.Single() : null);
+        if (Instead?.Invoke(request) is { } instead) return instead;
+
         return request.RequestUri!.AbsolutePath switch
         {
             "/account/me" => AccountTestContext.Reply(Me.Status, Me.Json),

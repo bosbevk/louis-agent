@@ -41,7 +41,7 @@ public partial class DeleteAccount
             State.Clear();
             await OnDeleted.InvokeAsync();
         }
-        catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
             _error = Text.SomethingWentWrong;
         }

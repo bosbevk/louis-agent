@@ -43,7 +43,7 @@ public partial class LinkedLogins
         {
             _providers = (await Api.ProvidersAsync()).Providers;
         }
-        catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
             _providers = [];
         }
@@ -62,7 +62,7 @@ public partial class LinkedLogins
             await Api.UnlinkAsync(provider);
             State.Set(await Api.MeAsync());
         }
-        catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
             _notice = AccountErrors.Of(ex, Text);
         }

@@ -45,7 +45,7 @@ public partial class RegisterForm
             await Api.RegisterAsync(new RegisterBody(email, _password));
             await OnRegistered.InvokeAsync(email);
         }
-        catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
             _error = AccountErrors.Of(ex, Text);
         }

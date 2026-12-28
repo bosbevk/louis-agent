@@ -34,7 +34,7 @@ public partial class ForgotPasswordPage
             await Api.ForgotPasswordAsync(new ForgotPasswordBody(Email));
             _sent = true;
         }
-        catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
             _error = Text.SomethingWentWrong;
         }

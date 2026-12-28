@@ -10,10 +10,14 @@ internal sealed class TabStorage(bool isBlocked = false) : IJSRuntime
     /// <summary>What the tab keeps now.</summary>
     public Dictionary<string, string> Kept { get; } = [];
 
+    /// <summary>Whether this browser can do passkeys, and hands one over when asked.</summary>
+    public bool HasPasskeys { get; init; }
+
     public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
     {
         if (isBlocked) throw new JSException("The storage is blocked.");
-        string key = (string)args![0]!;
+        // A call about an element, such as giving it the keyboard, has no key and no answer.
+        string key = args![0] as string ?? "";
         object? answer = null;
         switch (identifier)
         {
@@ -27,7 +31,7 @@ internal sealed class TabStorage(bool isBlocked = false) : IJSRuntime
                 Kept.Remove(key);
                 break;
             case "import":
-                answer = new QuietModule();
+                answer = new QuietModule(HasPasskeys);
                 break;
         }
 
@@ -38,11 +42,19 @@ internal sealed class TabStorage(bool isBlocked = false) : IJSRuntime
     public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken,
         object?[]? args) => throw new NotSupportedException();
 
-    /// <summary>A script a page loads, which answers every call with nothing: a browser without passkeys.</summary>
-    private sealed class QuietModule : IJSObjectReference
+    /// <summary>A script a page loads, which answers with nothing but what a browser with passkeys says.</summary>
+    private sealed class QuietModule(bool hasPasskeys) : IJSObjectReference
     {
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) =>
-            ValueTask.FromResult(default(TValue)!);
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
+        {
+            object? answer = identifier switch
+            {
+                "supported" when hasPasskeys => true,
+                "create" or "get" when hasPasskeys => "credential",
+                _ => default(TValue)
+            };
+            return ValueTask.FromResult((TValue)answer!);
+        }
 
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken,
             object?[]? args) => throw new NotSupportedException();

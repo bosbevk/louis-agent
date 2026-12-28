@@ -51,7 +51,7 @@ public partial class PasskeyList : IAsyncDisposable
         {
             _passkeys = (await Api.PasskeysAsync()).Passkeys;
         }
-        catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
             _notice = AccountErrors.Of(ex, Text);
             _isError = true;
@@ -80,7 +80,7 @@ public partial class PasskeyList : IAsyncDisposable
             _notice = new AccountErrorView(Text.PasskeyCancelled, []);
             _isError = true;
         }
-        catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
             _notice = AccountErrors.Of(ex, Text);
             _isError = true;
@@ -101,7 +101,7 @@ public partial class PasskeyList : IAsyncDisposable
             await Api.RemovePasskeyAsync(id);
             await LoadAsync();
         }
-        catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
             _notice = AccountErrors.Of(ex, Text);
             _isError = true;

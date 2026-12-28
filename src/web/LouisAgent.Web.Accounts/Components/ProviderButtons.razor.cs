@@ -28,7 +28,7 @@ public partial class ProviderButtons
         {
             _providers = (await Api.ProvidersAsync()).Providers.Where(p => p.Enabled).ToList();
         }
-        catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
             _providers = [];
         }

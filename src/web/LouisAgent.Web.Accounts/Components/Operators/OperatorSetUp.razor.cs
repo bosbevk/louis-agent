@@ -45,7 +45,7 @@ public partial class OperatorSetUp
         {
             await OnTooLate.InvokeAsync();
         }
-        catch (HttpRequestException)
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
             // The part has already said that the call didn't arrive.
         }

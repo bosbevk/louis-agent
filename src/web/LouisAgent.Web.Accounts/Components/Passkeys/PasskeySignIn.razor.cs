@@ -50,7 +50,7 @@ public partial class PasskeySignIn : IAsyncDisposable
         {
             _error = new AccountErrorView(Text.PasskeyCancelled, []);
         }
-        catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
             _error = AccountErrors.Of(ex, Text);
         }

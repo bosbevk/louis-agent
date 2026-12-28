@@ -29,6 +29,7 @@ public partial class ProfileMenu : IAsyncDisposable
 
     [Inject] private ChatText Text { get; set; } = null!;
     [Inject] private IServiceProvider Services { get; set; } = null!;
+    [Inject] private NavigationManager Navigation { get; set; } = null!;
 
     [Parameter] public EventCallback<string> OnComingSoon { get; set; }
 
@@ -51,7 +52,22 @@ public partial class ProfileMenu : IAsyncDisposable
         await _menu.LoadAsync();
     }
 
-    private Task SignOutAsync() => _menu.SignOutAsync();
+    /// <summary>
+    /// Signs out. Where that fails they are still signed in, and the profile page says so, since the menu has no place
+    /// to.
+    /// </summary>
+    private async Task SignOutAsync()
+    {
+        try
+        {
+            await _menu.SignOutAsync();
+        }
+        catch (Exception)
+        {
+            // Every kind, since the accounts' own failures are types the framework's web doesn't see.
+            Navigation.NavigateTo("profile?failed=signout");
+        }
+    }
 
     public ValueTask DisposeAsync()
     {

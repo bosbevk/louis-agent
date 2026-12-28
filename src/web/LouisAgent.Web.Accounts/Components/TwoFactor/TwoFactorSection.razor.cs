@@ -83,7 +83,7 @@ public partial class TwoFactorSection
             _notice = done is null ? null : new AccountErrorView(done, []);
             _isError = false;
         }
-        catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
         {
             _notice = AccountErrors.Of(ex, Text);
             _isError = true;
