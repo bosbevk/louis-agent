@@ -65,11 +65,12 @@ one is going. The state then keeps whatever was begun last, and lets go of an ol
 The state is also where an old admin key leaves the browser. A host without accounts opens its admin with a key, which
 the browser keeps. Once that host has accounts, a sign-in opens the admin and the key has no more use. Every way to
 learn that there are accounts ends in the state, whichever page opened first, so the state has the store forget the key
-right there. A store that reads the browser later doesn't bring it back either. Some pages ask nothing of the accounts,
-such as a landing page that only draws the arrival notice, or a page that only calls the API. Those ask once when the
-browser still keeps an admin key, and a visitor without one costs no extra call. A host without accounts keeps its key,
-and so does one that gives no answer, since nothing is known then. The calls of the web's client carry no admin key
-until it's known that there are no accounts.
+right there. A store that reads the browser later doesn't bring it back either. Some pages ask nothing of the accounts:
+the ones for registering, confirming an email and a forgotten password, a landing page that only draws the arrival
+notice, or a page that only calls the API. For those the accounts' own frame (`AccountFrame`), the notice and the API's
+client have the accounts read, but only when the browser still keeps an admin key, so a visitor without one costs no
+extra call. A host without accounts keeps its key, and so does one that gives no answer, since nothing is known then.
+The calls of the web's client carry no admin key until it's known that there are no accounts.
 
 `AccountServices.AddLouisAgentAccounts()` registers all of this, plus the seams the framework's web asks, plus the
 English `AccountText`, unless the site registered its own words first.
@@ -123,7 +124,8 @@ exists. That way the dependency points the same way the libraries ship.
 The pages, in `Pages/`, are framework pages on `AccountFrame`. That frame draws inside the layout the site named in
 `.Accounts(layout)`, which the area builder keeps in `SiteFrames.Account`. It is the same Bridge the admin's frame
 uses: a page's layout is fixed when it's compiled, and a page in the framework can't name a layout in a site. `AccountShell` is the frame itself: one centred card
-with the site's brand.
+with the site's brand. `AccountFrame` is also what has the accounts read while the browser still keeps an old admin key,
+as part 1 tells. The page is drawn meanwhile and never waits for the answer.
 
 The forms (`Components/`) and the profile's sections (`Components/Profile/`, `Passkeys/`, `TwoFactor/`) each do one
 thing over the client. The sign-in buttons for Google and the other providers draw each provider's own logo
@@ -278,8 +280,10 @@ script.
 The authenticator key shows as text and a link, with no QR code to scan. A passkey can be added and removed, but its
 name can't be changed after it's made.
 
-An old admin key goes once a page of the site learns of the accounts. A page that asks nothing of the accounts, calls no
-API and draws no arrival notice leaves it where it is, unused, until the next page that does.
+An old admin key goes once a page of the site learns of the accounts, and every account page does. A site's own page
+outside `AccountFrame` that asks nothing of the accounts, calls no API and draws no arrival notice leaves it where it is,
+unused, until a page that does. An API that gives no answer leaves it too, until the accounts are read again, at the
+latest when the next such page loads.
 
 ## Related docs
 

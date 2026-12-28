@@ -1221,8 +1221,8 @@ follows the answer while the page is open. On a host without accounts, and for t
 done, it draws the page. An operator who still has to give that step gets the sign-in the accounts brought, in the
 page's place. Once they have, the page draws and its heading gets the focus. For anybody else the site says what it says
 of any address it doesn't have. While the answer is on its way nothing is drawn. When no answer comes, a quiet line says
-so and offers to try again, without a word about an admin. This only decides what is drawn. The API refuses the same
-calls by itself.
+so and offers to try again, without a word about an admin. After a "Try again" that worked, the heading of what is then
+drawn gets the focus too. This only decides what is drawn. The API refuses the same calls by itself.
 
 **Every card reads the same way.** Each card reads, on a host without accounts with the key the browser keeps. When the
 API refuses, the card tells the home, so the home says it once for all of them. The cards share a base class for that
@@ -1751,8 +1751,9 @@ The chat's logic has `ChatRunnerTests`, `TurnStreamTests`, `DelegationTests`, `W
 `ChoiceGoneMessageTests` that words written for a home or company that is gone are sent once and stay nowhere.
 `ChoiceGoneCallsTests`, in `Access/`, hold which calls are asked about, and that none leaves the page after it.
 `AdminCallsTests`, beside them, hold which call carries which key, and that a refused admin call has the door read anew.
-`AdminFrameTests`, in `Layout/`, hold what the admin draws for each answer, and `AdminGateTests` where a key is asked
-for. `ArrivalNoticeTests`, `ChatArrivalTests` and `SidebarSwitchTests` hold what a page says of where a person is.
+`OperatorSignInTests`, in the accounts' `Components/Operators/`, hold what the admin draws for each answer,
+`AdminFrameTests`, in `Layout/`, the layout it draws in, and `AdminGateTests` where a key is asked for.
+`ArrivalNoticeTests`, `ChatArrivalTests` and `SidebarSwitchTests` hold what a page says of where a person is.
 `FullChatTests` in `Controls/Widget/Door/Full/` holds the same in the guide's widget: the button, the day's cap, a
 proxy's 429 and a reload. Its views have `TurnViewTests`, `BlocksViewTests`, `DelegationCardTests` and
 `CurrencySwitcherTests`, and `DrawnCardTests` in `Controls/Graphs/` and `OfferCardsTests` in `Controls/Questions/`. The frames have
