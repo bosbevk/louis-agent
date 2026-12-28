@@ -6,8 +6,10 @@ using LouisAgent.Web.Accounts.Client.Tenants;
 using LouisAgent.Web.Accounts.Tests.Components;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Components.Chat.Header.Menu;
+using LouisAgent.Web.Components.Frames;
 using LouisAgent.Web.Storage;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
 
@@ -43,6 +45,7 @@ internal sealed class TenantsHost : IDisposable
     {
         (_context, _handler) = AccountTestContext.New(Answer);
         _context.Services.AddSingleton<IJSRuntime>(tab ?? new TabStorage());
+        _context.Services.AddSingleton(new SiteFrames(typeof(SiteLayout), typeof(SiteLayout)));
         _context.Services.AddSingleton(services => new AgentApi(
             new HttpClient(_handler) { BaseAddress = new Uri("http://localhost/") },
             services.GetRequiredService<ChatSettings>(), services.GetRequiredService<IAccountAccess>()));
@@ -94,6 +97,13 @@ internal sealed class TenantsHost : IDisposable
     /// <summary>Draws this page, or one part of a page, in this load.</summary>
     public void Draw<TComponent>() where TComponent : IComponent => _context.Render<TComponent>();
 
+    /// <summary>Opens a page as the router does: inside the layout it names.</summary>
+    public IRenderedComponent<RouteView> Open(Type page) => _context.Render<RouteView>(parameters => parameters
+        .Add(view => view.RouteData, new RouteData(page, new Dictionary<string, object?>())));
+
+    /// <summary>Puts this in the place of one of the page's services, before anything has asked for it.</summary>
+    public void Use<TService>(TService instead) where TService : class => _context.Services.AddSingleton(instead);
+
     private HttpResponseMessage Answer(HttpRequestMessage request)
     {
         Keys.Add(request.Headers.TryGetValues("x-api-key", out var sent) ? sent.Single() : null);
@@ -112,4 +122,10 @@ internal sealed class TenantsHost : IDisposable
     }
 
     public void Dispose() => _context.Dispose();
+
+    /// <summary>A site's layout with nothing of its own, which asks the API nothing.</summary>
+    private sealed class SiteLayout : LayoutComponentBase
+    {
+        protected override void BuildRenderTree(RenderTreeBuilder builder) => builder.AddContent(0, Body);
+    }
 }

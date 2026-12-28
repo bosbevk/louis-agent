@@ -1,10 +1,12 @@
 using System.Net;
 using LouisAgent.Web.Access;
+using LouisAgent.Web.Accounts.Client;
 using LouisAgent.Web.Accounts.Pages;
-using LouisAgent.Web.Accounts.Pages.Tenants;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Components.Arrival;
 using LouisAgent.Web.Storage;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Accounts.Tests.Access.Keys;
 
@@ -17,31 +19,33 @@ public class KeptAdminKeyTests
 {
     private const string Kept = "kept-key";
 
+    private const string Landing = "the landing page", ChatsMenu = "the chat's menu", AdminsDoor = "the admin's door";
+
+    /// <summary>Every page this library routes to, found by its route, so a new one can't be left out.</summary>
+    private static Type[] Pages =>
+    [
+        .. typeof(LoginPage).Assembly.GetTypes()
+            .Where(type => type.IsDefined(typeof(RouteAttribute), inherit: false))
+            .OrderBy(type => type.Name)
+    ];
+
     /// <summary>What opens first in a browser.</summary>
-    public enum FirstOpened
-    {
-        Login,
-        Profile,
-        Choose,
-        NoAccess,
-        Landing,
-        ChatsMenu,
-        Admin
-    }
+    private static IEnumerable<string> WaysIn => [.. Pages.Select(page => page.Name), Landing, ChatsMenu, AdminsDoor];
 
     /// <summary>
     /// With accounts it goes, from the browser and from this page. A host without them keeps it, and so does one that
     /// gave no answer, since nothing is known then.
     /// </summary>
     [Test]
-    public async Task AKeptKey_GoesOnceThereAreAccounts_WhicheverPageOpened([Values] FirstOpened first,
+    public async Task AKeptKey_GoesOnceThereAreAccounts_WhicheverPageOpened(
+        [ValueSource(nameof(WaysIn))] string first,
         [Values(HttpStatusCode.OK, HttpStatusCode.NotFound, HttpStatusCode.InternalServerError)]
         HttpStatusCode accounts,
         [Values] bool isStoreReadFirst)
     {
         var browser = BrowserWithAKey();
         using var page = new TenantsHost(browser) { Accounts = accounts };
-        if (first is not (FirstOpened.Login or FirstOpened.Landing)) page.Me = TenantsHost.Person("ann", "own");
+        if (!IsOpenedByAGuest(first)) page.Me = TenantsHost.Person("ann", "own");
         if (isStoreReadFirst) await page.Store.LoadAsync();
 
         await OpenAsync(page, first);
@@ -50,6 +54,19 @@ public class KeptAdminKeyTests
 
         string? left = accounts == HttpStatusCode.OK ? null : Kept;
         Assert.That(() => (InTheBrowser(browser), page.Settings.AdminKey), Is.EqualTo((left, left)).After(500, 10));
+        Assert.That(page.Keys, Is.All.Null, "no call carries it");
+    }
+
+    /// <summary>The frame's question holds no page back: with no answer yet, the form is there to fill in.</summary>
+    [Test]
+    public void WhileTheAccountsDoNotAnswer_ThePageIsDrawnAllTheSame()
+    {
+        using var page = new TenantsHost(BrowserWithAKey());
+        page.Use(new AccountApi(new HttpClient(new SilentHandler()) { BaseAddress = new Uri("http://localhost/") }));
+
+        var cut = page.Open(typeof(ForgotPasswordPage));
+
+        Assert.That(cut.FindAll("form"), Has.Count.EqualTo(1));
     }
 
     /// <summary>
@@ -75,6 +92,7 @@ public class KeptAdminKeyTests
         await page.Store.LoadAsync();
 
         page.Draw<ArrivalNotice>();
+        page.Open(typeof(ForgotPasswordPage));
         await page.Api.GetTextAsync("v1/model");
 
         Assert.That(page.Asked, Is.EqualTo(new[] { "v1/model" }));
@@ -183,19 +201,27 @@ public class KeptAdminKeyTests
         });
     }
 
+    /// <summary>A guest opens the landing page and every page that asks for no sign-in.</summary>
+    private static bool IsOpenedByAGuest(string first) => first == Landing ||
+        Pages.Any(page => page.Name == first && !page.IsDefined(typeof(AuthorizeAttribute), inherit: true));
+
     /// <summary>Opens what is opened first: a page, the menu that every chat draws, or the admin's door.</summary>
-    private static async Task OpenAsync(TenantsHost page, FirstOpened first)
+    private static async Task OpenAsync(TenantsHost page, string first)
     {
         switch (first)
         {
-            case FirstOpened.Login: page.Draw<LoginPage>(); break;
-            case FirstOpened.Profile: page.Draw<ProfilePage>(); break;
-            case FirstOpened.Choose: page.Draw<WhichOnePage>(); break;
-            case FirstOpened.NoAccess: page.Draw<NoAccessPage>(); break;
-            case FirstOpened.Landing: page.Draw<ArrivalNotice>(); break;
-            case FirstOpened.ChatsMenu: await page.Menu.LoadAsync(); break;
-            default: await page.Access.ReadAdminDoorAsync(); break;
+            case Landing: page.Draw<ArrivalNotice>(); break;
+            case ChatsMenu: await page.Menu.LoadAsync(); break;
+            case AdminsDoor: await page.Access.ReadAdminDoorAsync(); break;
+            default: page.Open(Pages.Single(routed => routed.Name == first)); break;
         }
+    }
+
+    /// <summary>An API that never answers.</summary>
+    private sealed class SilentHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+            CancellationToken cancellationToken) => new TaskCompletionSource<HttpResponseMessage>().Task;
     }
 
     /// <summary>Calls the admin, the chat's routes and the opening of a chat, one after another.</summary>

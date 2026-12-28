@@ -1,4 +1,6 @@
+using System.Net;
 using LouisAgent.Web.Accounts.Layout;
+using LouisAgent.Web.Accounts.Tests.Components;
 using LouisAgent.Web.Components.Frames;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
@@ -15,7 +17,8 @@ public class AccountFrameTests
     [Test]
     public void AnAccountPage_DrawsInTheSitesAccountLayout()
     {
-        using var ctx = new BunitContext();
+        var (context, _) = AccountTestContext.New(HttpStatusCode.NotFound);
+        using var ctx = context;
         ctx.Services.AddSingleton(new SiteFrames(typeof(AdminSiteLayout), typeof(AccountSiteLayout)));
 
         var cut = ctx.Render<RouteView>(parameters => parameters
