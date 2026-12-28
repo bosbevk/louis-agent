@@ -964,10 +964,11 @@ goes stale after a set time. A recovery code is for getting back in when the pho
 Then comes the part that is easy to miss. If a second step can be changed by whoever knows the password, it isn't much
 of a second step. So the operator's second step is changed only by a sign-in that did one, or for a short while after a
 recovery code. It also means the very first operator sets up the second step while still an ordinary account, and is
-named in the settings afterwards. Every change is a line in the log, with the account and what changed, and no secret.
+named in the settings afterwards. A new authenticator app is only a proposal until its first code, so stopping halfway
+leaves what you had. Every change is a line in the log, with the account and what changed, and no secret.
 
-The page follows the same rule. It asks the API what stands before the admin and draws that, and keeps no admin key in
-the browser. The page isn't what guards anything, though. The server checks again on every call, whatever the page
+The page follows the same rule. It asks the API what stands before the admin and draws that. With accounts on it keeps
+no key in the browser, neither the admin's nor the chat's, and sends none. The page isn't what guards anything, though. The server checks again on every call, whatever the page
 draws.
 
 Concept: *15 Safety and security* in the [goal](../GOAL.md): deny by default, and protect the way a guard is changed as

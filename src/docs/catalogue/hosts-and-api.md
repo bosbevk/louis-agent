@@ -261,7 +261,7 @@ pushes, pulls or rebases.
 | The person | `/account/me`, `PUT /account/profile`, `/account/password`, `/account/logout`, and `DELETE /account` to delete it | `LouisAgent.Accounts/Endpoints/AccountRoutes.cs` |
 | Sign in elsewhere | Google, Microsoft and LinkedIn (through OpenID Connect), linked and unlinked at `/account/external/{provider}` | `LouisAgent.Accounts/` |
 | Passkeys | Add, list and remove passkeys, and sign in with one, under `/account/passkeys`. An account can have `Accounts:MaxPasskeys` of them, 10 by default | `LouisAgent.Accounts/Endpoints/AccountRoutes.cs` |
-| Two-factor | An authenticator app (TOTP) and recovery codes | `src/web/LouisAgent.Web.Accounts` |
+| Two-factor | An authenticator app (TOTP) and recovery codes. A new app takes the old one's place only with its first code | `src/web/LouisAgent.Web.Accounts`, `LouisAgent.Accounts/Endpoints/TwoFactor/` |
 | Tenants | A person has one account, and a membership says which tenant they are in. The address names only the product, and a new account joins the product's open tenant when it names one. A person chooses among their own, and every signed-in call to an agent route checks it | `LouisAgent.Accounts/Tenants/` |
 | Migrations | The database is brought up to date as the host starts. One that holds accounts waits for your word, `Accounts:CopyTakenBefore`, that a copy was taken | `LouisAgent.Accounts/Store/AccountsMigrator.cs` |
 | Mail | A sender behind Identity's `IEmailSender`; the one shipped logs the mail instead of sending it | `LouisAgent.Accounts/Mail/LogEmailSender.cs` |
@@ -280,6 +280,8 @@ a provider or signs in with a passkey has no sign-in cookie of ours yet.
 | `POST /account/forgotPassword` | open | Sends a code to reset the password |
 | `POST /account/resetPassword` | open | Resets it with that code |
 | `POST /account/manage/2fa` | signed in | Turns two-factor on or off, and makes recovery codes |
+| `POST /account/authenticator` | signed in | A key for a new authenticator app, and a proposal the browser keeps. Nothing changes on the account |
+| `POST /account/authenticator/confirm` | signed in | With the new app's first code, puts it in the old one's place, ends the old app, its recovery codes and the other sign-ins, and gives ten new codes |
 | `GET /account/manage/info` | signed in | The account's email and whether it is confirmed |
 | `POST /account/manage/info` | signed in | Changes the email or the password |
 | `GET /account/me` | signed in | Who the person is |
@@ -300,6 +302,9 @@ a provider or signs in with a passkey has no sign-in cookie of ours yet.
 | `DELETE /account/passkeys/{id}` | signed in | Removes one |
 | `POST /account/passkeys/request-options` | open | The options to sign in with a passkey |
 | `POST /account/passkeys/login` | open | Signs in with one |
+
+At an address no product lists, every route under `/account` answers 404. Its `detail` is `NoProductHere`, and it names
+no address.
 
 ## The site's own API
 

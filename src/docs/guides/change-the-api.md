@@ -60,7 +60,8 @@ A host with accounts needs its key check on, and then each route also says who m
    A program outside this repository does the same for each route it maps itself, with
    `using LouisAgent.Abstractions.Tenancy.Routes;` and `using LouisAgent.Api.Endpoints.Routing;`. With accounts on, it
    also needs `Accounts:Operators` for its admin ([the operator](../SETUP.md#the-operator)), its key check on and no
-   visitors' door. Whatever it ran with the admin key needs the operator's sign-in instead.
+   visitors' door. Whatever it ran with the admin key needs the operator's sign-in instead. Reload any admin tab that was
+   open before you turned accounts on.
 5. **Regenerate the route golden** (`LOUIS_UPDATE_GOLDEN=1 dotnet test src/tests/hosts/LouisAgent.Api.Tests --filter
    ApiRoutesSnapshotTests`) and review its diff: one line per route, with its method and who may call it.
    `ApiRouteRuleTests` checks the rule on the real table.

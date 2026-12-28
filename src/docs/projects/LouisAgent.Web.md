@@ -351,8 +351,9 @@ only `http(s)` and `mailto`. Images load only from the shops' own image hosts, o
 in the same turn. So a model-written image can't send the chat's data elsewhere.
 
 **Nothing is kept on the server.** `ChatStore` keeps chats in the browser's `localStorage`, each visitor's chat with
-its secret, and the API key and the admin key there too. On a site with accounts no admin key is kept, and one from
-before there were accounts is taken out as soon as the page knows of them.
+its secret, and the API key and the admin key there too. On a site with accounts a sign-in does what the two keys did:
+no call carries either, and the ones from before there were accounts are taken out as soon as the page knows of them.
+The sidebar's settings have a field for the API key only once it's known that there are no accounts.
 
 #### The same chat, in a corner of any page
 
@@ -1259,11 +1260,11 @@ The same interface says what stands between a person and the admin, as an `Admin
 `Key`: the pages draw, and the key is asked for once the API refuses. With accounts, who is signed in decides. The
 admin is `Open` to the operator, or it waits for their `SecondStep`, and to anybody else it is `NotThere`. While
 nobody knows yet it is `NotKnown`, and nothing of the admin is drawn. `AgentApi` goes by the same answer, through
-`CallAccess`: an admin call carries a key only where the door is a `Key`. A browser that still keeps an admin key has the
-door read with its first call, whichever call that is, since the key has to go once there are accounts. When the API
-refuses an admin call, it has the door read anew, and `AdminDoorChanged` tells the page. The component that asks for the
-operator's second step comes from an area, as `SiteArea.OperatorSignIn`, and the admin finds it in `SiteAreas`. So this
-library names the place and never the sign-in.
+`CallAccess`: a call carries a key, the admin's or the chat's, only where the door is a `Key`. A browser that still
+keeps one has the door read with its first call, whichever call that is, since both have to go once there are accounts.
+When the API refuses an admin call, it has the door read anew, and `AdminDoorChanged` tells the page. The component that
+asks for the operator's second step comes from an area, as `SiteArea.OperatorSignIn`, and the admin finds it in
+`SiteAreas`. So this library names the place and never the sign-in.
 
 Every call to the API still says it is the app's own, with an `X-Requested-With` header. That is what lets a
 signed-in person's cookie count in place of a key.

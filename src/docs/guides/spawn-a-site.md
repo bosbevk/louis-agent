@@ -87,6 +87,8 @@ sign-in, or it doesn't start. [Setup](../SETUP.md#the-keys-behind-every-sign-in)
 With accounts off and no product named, there is nothing to set. Remove the copied entries then, because a named
 product limits the addresses even without accounts.
 
+Reload any admin tab that was open before you turned accounts on.
+
 ## When somebody belongs to more than one
 
 One account can belong to several homes or companies, and the person uses one at a time. A new account joins your
@@ -166,9 +168,10 @@ A second step counts for twelve hours, which `Accounts:SecondStepMaxAge` changes
 again. No browser is remembered for an
 operator, at any address, so each sign-in with the password asks for the code.
 
-**If an account was named too early**, without a second step, or the way back below broke off halfway, finish it through
-the settings. Take the id out of `Accounts:Operators`, start the program, set the second step up on `/profile`, put the
-id back, and start again. The start's warning and the refusal on the profile both say this.
+**If an account was named too early**, without a second step, or you broke off the way back below after your last
+recovery code, finish it through the settings. Take the id out of `Accounts:Operators`, start the program, set the
+second step up on `/profile`, put the id back, and start again. The start's warning and the refusal on the profile both
+say this.
 
 ### If you lose your second step
 
@@ -178,10 +181,15 @@ admin closed, and gives you a limited time to set up a new second step:
 1. Sign in at `/login` with your password, and type a recovery code where the code is asked for.
 2. In that same browser, open `/admin`. The page offers a new second step: set up an authenticator app, adding the key
    it shows to your new phone, or add a passkey. Don't sign in with your password again in between.
-3. Press **Sign in with it**, and sign in with the new code or the new passkey.
+3. With an app, type its first code. That ends the old app, the old recovery codes and your other sign-ins, and gives you
+   ten new codes, so keep them. With a passkey, the old app stays until you turn it off on `/profile`.
+4. Press **Sign in with it**, and sign in with the new code or the new passkey.
+
+Stopping before that first code leaves you what you had: the old app and the recovery codes you haven't used keep
+working. The code you signed in with stays used.
 
 `Accounts:RecoveryMaxAge` sets how long you have: `01:00:00`, an hour, by default, from `00:05:00` to `1.00:00:00`. If it
-takes longer, sign in with another recovery code, or go through the settings as above.
+takes longer, sign in with another recovery code. With none left, go through the settings as above.
 
 Somebody with only a passkey has no recovery codes, since those come with the app's code. So add a second passkey or
 the code beside it, and when you replace one, add the new one before you remove the old.

@@ -49,8 +49,10 @@ accounts, no `/account` route. With it, here's what you get.
 
 Accounts belong to products, so a host that turns them on has to name at least one in its `Products` section
 ([what a product holds](LouisAgent.Api.md#configuration)), or it stops before it touches the database. Under
-`/account`, an address no product lists gets a bare 404, whoever calls, and that is asked first, so such a request
-reaches no database either. The same part refuses a start with accounts on and the API's door for visitors open
+`/account`, an address no product lists gets a 404, whoever calls, and that is asked first, so such a request
+reaches no database either. The 404 says one thing, `NoProductHere`: the host has accounts, and no product at this
+address. The web goes by that, since without accounts it would ask for the admin's key. Which addresses there are, it
+doesn't say. The same part refuses a start with accounts on and the API's door for visitors open
 (`Api:Door:Identities`): a host has one or the other. That check lives in `LouisAgent.Accounts.Hosting`, so it comes
 before the database is touched. A program that wires the accounts and the API by hand doesn't pass there, and is
 stopped by the API's own key check instead (`UseLouisAgentKey`), which asks the same.
@@ -74,7 +76,8 @@ in the same words on every route.
 
 The first thing it asks is whether what the route can't do without is there. Registering, signing in, a forgotten
 password, a reset and a confirmation sent again all need an email address, and one that is empty or only spaces is none.
-Registering and signing in need a password, a reset needs its code, and a passkey needs its credential. What a route can
+Registering and signing in need a password, a reset needs its code, a passkey needs its credential, and a new
+authenticator app its proposal and its first code. What a route can
 do without stays its own affair: `manage/info` with no new address says who the person is, and a passkey's options are
 given without an address too. An empty password, or a missing new one, is there for Identity's own password rules to
 answer. A body that leaves one of Identity's own required fields out altogether never gets this far: ASP.NET Core can't
@@ -110,10 +113,11 @@ A few routes are ours, in `Endpoints/AccountHandlers`, as named static methods. 
 `AccountInfo` the profile shows. `PUT /account/profile` changes the display name. `POST /account/logout` signs out.
 `DELETE /account` lets a person delete their own account, as POPIA asks. And `GET /account/providers` lists the
 sign-in providers this instance has keys for. Two more, in `Endpoints/Tenants/TenantHandlers`, are for choosing a
-tenant: `GET /account/tenants` and `PUT /account/tenant` (part 4). Each route says who may call it, as the API's do:
-anyone, or whoever is signed in. Identity's own get theirs from whether Identity asks for the sign-in there. The whole
-table is pinned in
-`AccountsRoutesSnapshot.json`.
+tenant: `GET /account/tenants` and `PUT /account/tenant` (part 4). And two, in
+`Endpoints/TwoFactor/AuthenticatorHandlers`, put a new authenticator app in the old one's place:
+`POST /account/authenticator` and `POST /account/authenticator/confirm` (part 9). Each route says who
+may call it, as the API's do: anyone, or whoever is signed in. Identity's own get theirs from whether Identity asks for
+the sign-in there. The whole table is pinned in `AccountsRoutesSnapshot.json`.
 
 *Decided in:* [ADR 0051](../adr/0051-flat-conditionals-and-named-endpoints.md).
 
@@ -404,7 +408,26 @@ sign-ins themselves end when Identity next looks at the account, at most half an
 write this browser's sign-in anew, so the person signs in again here too by then. An operator's account is the
 exception, and it has rules of its own for all of this ([who may change it](#who-may-change-an-operators-second-step)).
 
-After that, the password alone answers 401 `RequiresTwoFactor`, and `login` takes `twoFactorCode` or
+**A new app in the old one's place** goes another way, because turning the code off first would leave somebody who stops
+in the middle with no second step at all. `POST /account/authenticator` answers with a key for the new app and a
+proposal, and changes nothing. The person puts the key in their app, and `POST /account/authenticator/confirm` takes the
+proposal back with the first code the app shows. Only then does the new app count. The old app, its recovery codes and
+the person's other sign-ins end in that same save, and the answer has ten new recovery codes. So there is never a moment
+without a second step, and a save that fails leaves the old app as it was.
+
+The database holds nothing of a proposal. The browser keeps it, sealed by the host with the keys that also protect the
+sign-in's cookie (`Endpoints/TwoFactor/ProposedAuthenticator`). In it are the new key, whose account it is for, the
+account's security stamp and the time. So it works for that account only. Confirming it renews the stamp, and so does a
+new password or turning the code on or off, which makes it work once and not after such a change. It lasts as long as a
+recovery code's way back, `Accounts:RecoveryMaxAge`, an hour unless the settings say otherwise. Identity has sealed
+tokens of its own, and they don't fit here: Identity writes what a token is for in its debug log, which would be the
+key, and lets one last a day.
+
+Confirming counts wrong codes as signing in does, towards the same lockout, and a locked account confirms nothing. A
+proposal that no longer counts is a 400 named `AuthenticatorProposalGone`, and a wrong code one named
+`AuthenticatorCodeWrong`. Neither changes the app that is there.
+
+Once the code is on, the password alone answers 401 `RequiresTwoFactor`, and `login` takes `twoFactorCode` or
 `twoFactorRecoveryCode` beside it. A recovery code works once. The key goes to the person as text and as an
 `otpauth://` link; there's no QR code yet.
 
@@ -533,17 +556,18 @@ can still let people sign in with a passkey, but there no passkey counts as a se
 The second step is what the admin routes rest on, so changing it asks for as much as using it. On the account of
 somebody `Accounts:Operators` names, only a sign-in that did a second step may change one: with the app's code, or with
 a passkey, not longer ago than `Accounts:SecondStepMaxAge`. It is the same at every address. That covers the code
-(reading its key, turning it on or off, new recovery codes) and the passkeys (adding one, removing one). The list of
-passkeys can still be read, and everybody else changes their own second step as ever.
+(reading its key, turning it on or off, a new app, new recovery codes) and the passkeys (adding one, removing one). The
+list of passkeys can still be read, and everybody else changes their own second step as ever.
 
 `Endpoints/SecondStepGuard` holds this. It is a filter on the whole `/account` group, and acts on the routes that carry
 the mark `SecondStepChange`, Identity's `manage/2fa` among them. This is step-up authentication: a sign-in is enough
 for most things, and one thing asks for a stronger, recent one. NIST asks the same of adding a way to sign in, that the
 person first signs in as strongly as the account can. The refusal is a 400 whose words say what to do, and the profile
-page shows them as they are.
+page shows them as they are. It carries the name `SecondStepNeeded` too (`AccountRefusal`, in the contracts), so a page
+can tell it from a wrong code and from a failure of the host's own.
 
 When a change succeeds, the sign-in that made it goes on, also where the change ends the account's others, as turning
-the code on or off does. So an operator can turn the code off and set up a new app without signing in between.
+the code on or off and confirming a new app do.
 
 **The first second step comes before the settings.** Somebody the settings name can't set up their first one, since no
 sign-in of theirs could have done it. So a new operator sets it up while their account is still like any other:
@@ -558,17 +582,18 @@ of the people the settings name have no second step, and what to do. It gives no
 passkey counts there only on a host where it counts as a second step.
 
 **An operator who lost their second step** signs in with another passkey, which is a second step like any, or with a
-recovery code. A recovery code opens no admin route. What it does give is time to set up a new second step: turn the
-code off, set the app up again, or add a passkey. `Accounts:RecoveryMaxAge` says how long: an hour, and anything from
-five minutes to a day. It works in that same browser with no other sign-in between, and once the new step is there it is
-over. Then sign out and sign in with the new code. When the recovery code was used is a note of its own in the sealed
-cookie (`SignInNotes.Recovery`), beside the one of the second step and never read as one.
+recovery code. A recovery code opens no admin route. What it does give is time to set up a new second step: put a new
+app in the old one's place, as part 9 tells, or add a passkey. `Accounts:RecoveryMaxAge` says how long: an hour, and
+anything from five minutes to a day. It works in that same browser with no other sign-in between, and once the new step
+is there it is over. Then sign out and sign in with the new code. When the recovery code was used is a note of its own
+in the sealed cookie (`SignInNotes.Recovery`), beside the one of the second step and never read as one.
 
-If the way back stops halfway, with the code off and no new step yet, the path through the settings above finishes it. It
-is also the one for somebody who only had a passkey and lost it: they have no recovery codes, since those come with the
-app's code. Where the code is still on, and neither the app nor a recovery code is left, nobody can sign in to that
-account with its password. Then they register another account, set up its second step, put its id in the old one's place,
-and start again.
+If the way back stops halfway, nothing has changed but the one recovery code, which is used. The old app and the codes
+that are left still work, so the operator starts again with the next one. Somebody who turned the code off themselves
+and stopped there takes the path through the settings above. It is also the one for somebody who only had a passkey and
+lost it: they have no recovery codes, since those come with the app's code. Where the code is still on, and neither the
+app nor a recovery code is left, nobody can sign in to that account with its password. Then they register another
+account, set up its second step, put its id in the old one's place, and start again.
 
 **The log tells of it.** Each of these leaves a warning with the account's id and what was done: a recovery code used,
 the code turned on or off, new recovery codes, a passkey added or removed (`Operators/SecondStepNotice`). No code, no key
@@ -609,7 +634,8 @@ src/hosts/LouisAgent.Accounts/
 ├── Endpoints/           # AccountHandlers (named static methods), AccountInfoReader (who is signed in, as the browser is told), AccountRoutes (the map), AccountProblems (a refusal in Identity's shape),
 │                        # AccountRequestGuard (what a request must carry, asked before its route), SecondStepGuard (who may change an operator's second step); Addresses/ (AddressLimit: what an email address can be),
 │                        # Confirmation/ (the link's landing), External/ (ExternalLoginHandlers: the challenge, the callback, the second step's code, unlink, a first password; SignInPage; LocalPath),
-│                        # Passkeys/ (the options, add, list, remove, sign in), Tenants/ (TenantHandlers: a person's own tenants, and the choice)
+│                        # Passkeys/ (the options, add, list, remove, sign in), Tenants/ (TenantHandlers: a person's own tenants, and the choice),
+│                        # TwoFactor/ (AuthenticatorHandlers: a new app proposed, then confirmed; ProposedAuthenticator: what the browser keeps of it, sealed)
 ├── External/            # IExternalProvider, ExternalProvider (the wire names), ProviderKeys, ExternalProviders, ProviderFailure (back without a sign-in), SaidEmail (the email a provider named, and its mark); Providers/ (Google, Microsoft, LinkedIn)
 ├── Mail/                # LogEmailSender behind Identity's IEmailSender
 ├── Messages/            # AccountErrorMessage, AccountLogMessage, AccountUserText (ADR 0009)
@@ -620,7 +646,7 @@ src/hosts/LouisAgent.Accounts/
 ├── Store/               # AccountsDbContext, AccountUserStore, AccountQueue (one request at a time for an account), AccountsMigrator, WireNameConverter, the design-time factory (names Identity's schema version 3); Faults/ (DatabaseFault: which errors are the database's), Locks/ (FirstKeyLock: one copy at a time makes the first sign-in key)
 ├── Tenants/             # Membership, MembershipRole, TenantProduct, ProductTenants (the tenants the products name, made as the host starts), TenantAccess (which are a person's own now), ChosenTenant (the choice, in the sign-in's notes)
 └── Users/               # AccountUser, AccountSignInManager (Identity's sign-in, with a passkey's failures told apart and a second step noted), Tenant, TenantState
-src/hosts/LouisAgent.Accounts.Contracts/   # AccountInfo, ProfileBody, ProviderInfo, ExternalCodeBody, the Identity bodies (two-factor's too), the passkey bodies, AccountNames (AccountClaims, SignInNotes, AccountPages, LoginQuery), AccountJson; Operators/ (OperatorState: how far an operator's sign-in is); Tenants/ (TenantChoice, its reply and the body that chooses)
+src/hosts/LouisAgent.Accounts.Contracts/   # AccountInfo, ProfileBody, ProviderInfo, ExternalCodeBody, the Identity bodies (two-factor's too), the passkey bodies, AccountNames (AccountClaims, SignInNotes, AccountPages, LoginQuery), AccountJson; Operators/ (OperatorState: how far an operator's sign-in is); Refusals/ (AccountRefusal: the refusals a page tells by name); Tenants/ (TenantChoice, its reply and the body that chooses); TwoFactor/ (a new app's proposal, and the body that confirms it)
 src/tests/hosts/LouisAgent.Accounts.Tests/             # pure: the options, the model, the cookie, the JSON pins
 src/tests/hosts/LouisAgent.Accounts.IntegrationTests/ # against the Docker SQL Server (ACCOUNTS_SQL_TEST_URL)
 ```
@@ -652,7 +678,7 @@ its own.
 | `Accounts:MaxPasskeys` | the program's `appsettings.json`, as `10` | The most passkeys an account may have, from 1 to 50. A value outside the range, or one that is no whole number, stops the start; empty is ten. Who has more already keeps them (part 8) |
 | `Accounts:Operators` | where the host runs, or the program's `appsettings.json`, which has `[]` | The ids of the accounts whose people run this host. Empty, nobody does, and the start says so. An id no account has makes nothing, with a warning. Put an id here once its account has a second step (part 12) |
 | `Accounts:SecondStepMaxAge` | the program's `appsettings.json`, as `12:00:00` | How long a second step opens the operator's doors, from `00:05:00` to `1.00:00:00`, a day. A value outside the range, or one that is no time, stops the start; empty is twelve hours (part 12) |
-| `Accounts:RecoveryMaxAge` | the program's `appsettings.json`, as `01:00:00` | How long after signing in with a recovery code an operator may set up a new second step, from `00:05:00` to `1.00:00:00`, a day. A value outside the range, or one that is no time, stops the start; empty is an hour (part 12) |
+| `Accounts:RecoveryMaxAge` | the program's `appsettings.json`, as `01:00:00` | How long after signing in with a recovery code an operator may set up a new second step, and how long anybody's proposal of a new app lasts, from `00:05:00` to `1.00:00:00`, a day. A value outside the range, or one that is no time, stops the start; empty is an hour (part 12) |
 | `Products` | the program's `appsettings.json` | The products and their addresses; at least one when accounts are on |
 | `Products:{product}:OpenTenant` | the program's `appsettings.json` | The tenant whoever registers there joins, as a member; unset, they join none (the starter's is `site`). Never an operator's product's tenant |
 | `Products:{product}:Tenant` | the program's `appsettings.json` | The tenant an operator's product has of its own (the coding demo's is `operator`, and so is the starter's) |
@@ -718,6 +744,8 @@ beside a sign-in. `SecondStepTests` moves the clock and the account: a step that
 recovery code, the code turned off and set up anew, a new password, a passkey taken away. `ChangingTheSecondStepTests`
 asks for every change after every kind of sign-in: the password alone, a password just reset, a provider, the code, a
 passkey, a recovery code, and a step that got old. It walks the way back to its end, and reads what the log said.
+`NewAppTests`, in `WayBack/`, does the same with a new app, and holds that an operator who walks away in the middle
+keeps the old one.
 `OperatorStartTests` starts hosts on one database with odd ids, with somebody taken off the list, and three at once, and
 follows a first operator from registering to the admin routes, named in time and named too early.
 
@@ -734,7 +762,9 @@ themselves (`SoftwareAuthenticator`: an ES256 key, a "none" attestation, and the
 once, to one copy of the host and to two: the first save is held until SQL Server says the other request waits behind
 it, so the two always overlap. `PasskeyRefusalTests` sends both routes every credential that can't be taken, takes the
 passkey or the account away before each question a sign-in asks the database, and lets the database fail. Two-factor is
-proved with a TOTP of the tests' own (`Endpoints/TwoFactor/Totp`, RFC 6238).
+proved with a TOTP of the tests' own (`Endpoints/TwoFactor/Totp`, RFC 6238). `AuthenticatorTests`, beside it, hold what
+a proposal is good for: it changes nothing until the first code, two confirmations at once leave one app, a save that
+fails leaves the old one, wrong codes lock the account, and the log holds no key and no code.
 
 ## Limits and plans
 

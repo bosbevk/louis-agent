@@ -39,7 +39,10 @@ change, and each section asks the account API for its own data.
 
 `AccountApi`, in `Client/`, talks to the API's `/account` routes, both Identity's and ours. Every call is marked as
 the app's own with `X-Requested-With`. That marker is what lets a signed-in person's cookie count instead of a key.
-When the API says no, the client throws an `AccountApiException` carrying the route's `AccountProblem`.
+When the API says no, the client throws an `AccountApiException` carrying the route's `AccountProblem`. Two refusals are
+told by their name, with `AccountProblem.Is`: `SecondStepNeeded`, when an operator's sign-in may not or no longer change
+their second step, and `NoProductHere`. A server error names neither. An answer that holds nothing where something was
+promised is no answer, like one that isn't JSON.
 
 A person can belong to several tenants, such as two households. `ReadTenantsAsync` gives their own for this product and
 says which one they are in, and `ChooseTenantAsync` picks another. The two pages about homes and companies call them,
@@ -54,7 +57,9 @@ project's own development server or a static host, answers every address with it
 hosting guide asks of it. The account routes always answer JSON, so the client treats a reply that isn't JSON the way
 it treats the 404: nobody is signed in, the instance has no accounts, and it offers no sign-in providers. The login
 page then draws without an error, instead of failing on a page it tried to read as JSON. Any other refusal, such as a
-server error, says nothing about accounts, so the client never takes it for "no accounts".
+server error, says nothing about accounts, so the client never takes it for "no accounts". One 404 says the opposite: a
+host with accounts, asked at an address of none of its products, answers `NoProductHere`. There are accounts then, and
+nobody is signed in, so no key is asked for, none goes along, and nothing of the admin is drawn.
 
 `AccountState` is the one truth about who's signed in. The pages, the menu and Blazor's `AuthorizeView` (through
 `CookieAuthenticationStateProvider`) all follow its `Changed` event. Its `Loaded` says whether what it holds is what
@@ -62,15 +67,15 @@ the API last said. A read that gets no answer sets it to false and throws nothin
 when nobody was known yet, and the next part that asks reads again. Reads can overlap, and somebody can sign out while
 one is going. The state then keeps whatever was begun last, and lets go of an older answer that comes in after it.
 
-The state is also where an old admin key leaves the browser. A host without accounts opens its admin with a key, which
-the browser keeps. Once that host has accounts, a sign-in opens the admin and the key has no more use. Every way to
-learn that there are accounts ends in the state, whichever page opened first, so the state has the store forget the key
-right there. A store that reads the browser later doesn't bring it back either. Some pages ask nothing of the accounts:
-the ones for registering, confirming an email and a forgotten password, a landing page that only draws the arrival
-notice, or a page that only calls the API. For those the accounts' own frame (`AccountFrame`), the notice and the API's
-client have the accounts read, but only when the browser still keeps an admin key, so a visitor without one costs no
-extra call. A host without accounts keeps its key, and so does one that gives no answer, since nothing is known then.
-The calls of the web's client carry no admin key until it's known that there are no accounts.
+The state is also where the old keys leave the browser. A host without accounts can ask for a key, one for its chat and
+one for its admin, and the browser keeps both. Once that host has accounts, a sign-in does what the keys did, and they
+have no more use. Every way to learn that there are accounts ends in the state, whichever page opened first, so the
+state has the store forget both right there. A store that reads the browser later doesn't bring them back either. Some
+pages ask nothing of the accounts: the ones for registering, confirming an email and a forgotten password, a landing
+page that only draws the arrival notice, or a page that only calls the API. For those the accounts' own frame
+(`AccountFrame`), the notice and the API's client have the accounts read, but only when the browser still keeps a key,
+so a visitor without one costs no extra call. A host without accounts keeps its keys, and so does one that gives no
+answer, since nothing is known then. The calls of the web's client carry no key until it's known that there are no accounts.
 
 `AccountServices.AddLouisAgentAccounts()` registers all of this, plus the seams the framework's web asks, plus the
 English `AccountText`, unless the site registered its own words first.
@@ -82,7 +87,8 @@ menu. It asks: are there accounts, who's signed in, which home or company are th
 is the way to the admin shown, and what are the labels. It also gives the whole sentence that names where they are,
 "You're using X.", and none while the name isn't known. It offers load, changed and sign out. This library implements
 it, in `Client/Menu/AccountMenu`, over the state, the client, the person's own tenants, the access below and the words.
-A read that fails shows nothing and is tried again the next time a part asks.
+A read that fails shows nothing and is tried again the next time a part asks. A sign-out that gets no answer signs
+nobody out, and the menu has no place to say so, so it takes the person to their profile, which does.
 
 The second is `IAccountAccess`, in the web's `Access/`, about what a person may do here. `AccountAccess`, in `Access/`,
 answers its four questions from what the API says of the person:
@@ -124,7 +130,7 @@ exists. That way the dependency points the same way the libraries ship.
 The pages, in `Pages/`, are framework pages on `AccountFrame`. That frame draws inside the layout the site named in
 `.Accounts(layout)`, which the area builder keeps in `SiteFrames.Account`. It is the same Bridge the admin's frame
 uses: a page's layout is fixed when it's compiled, and a page in the framework can't name a layout in a site. `AccountShell` is the frame itself: one centred card
-with the site's brand. `AccountFrame` is also what has the accounts read while the browser still keeps an old admin key,
+with the site's brand. `AccountFrame` is also what has the accounts read while the browser still keeps an old key,
 as part 1 tells. The page is drawn meanwhile and never waits for the answer.
 
 The forms (`Components/`) and the profile's sections (`Components/Profile/`, `Passkeys/`, `TwoFactor/`) each do one
@@ -179,8 +185,13 @@ on its heading. An operator whose account has no second step reads how to set on
 A recovery code signs in but is no second step. It does let the operator set a new one up, for as long as the host
 allows (`Accounts:RecoveryMaxAge`). The API alone knows whether a sign-in may still do that, so the page asks it, and
 shows `OperatorSetUp` on a yes. That offers an authenticator app or a passkey, with the profile's own two sections, and
-says first that the old app's codes stop working. When it's done, one button leads back to signing in with the new
-step. When the time runs out half way, the page says so and starts again at the sign-in.
+says first how long the old app and its recovery codes go on working (part 6). The app's button asks for a new key with
+each press, so it also helps when a key didn't arrive or no longer counts. When it's done, one button leads back to
+signing in with the new step.
+
+When a part fails, the set-up asks the API whether this sign-in may still change the second step. Only a refusal named
+`SecondStepNeeded` means that the time has run out, and then the page says so and starts again at the sign-in. After any
+other failure the person stays where they are and can try again.
 
 *Decided in:* [ADR 0147](../adr/0147-one-account-many-tenants-the-host-names-the-product.md).
 
@@ -202,9 +213,11 @@ does the form after a provider's sign-in. Both read it the same way (`SecondStep
 anything else is a recovery code.
 
 On the profile, `TwoFactorSection` turns the app on and off and gives new recovery codes. The operator's set-up draws
-the same section with `IsStartingOver`: it then makes a new key at once and new recovery codes with the first code, and
-offers nothing to change after that. It says when the first code turned the app on (`OnTurnedOn`), and when a change was
-refused or got no answer (`OnFailed`).
+the same section with `IsStartingOver`: it then shows a new app's key at once, and that app takes the old one's place
+only with its first code, which also brings the new recovery codes. Whoever stops before that keeps the old app
+([what the API does](LouisAgent.Accounts.md#9-two-factor)). It offers nothing to change after that. The section tells
+whoever draws it when the first code turned the app on (`OnTurnedOn`), and when a change was refused or got no answer
+(`OnFailed`).
 
 ### 7. Words and styles
 
@@ -266,8 +279,9 @@ interop in strict mode. `AccountMenuTests` covers the menu's real side, and `Acc
 `Access/` holds what a person may do, over `TenantsHost`, one load of a page whose API answers a test changes as it
 goes. `ChoiceGoneTests` hold when somebody is taken to choose and that it happens once, `MaySeeHostTests` who may see
 what belongs to the host, `AdminDoorTests` what stands before the admin for each person and when the menu shows the way
-there, and `ArrivalNoticeTests` what the next page says. `KeptAdminKeyTests`, in `Access/Keys/`, hold that an old admin
-key goes once there are accounts, for each way into a site, that it stays without them, and that no call carries it.
+there, and `ArrivalNoticeTests` what the next page says. `KeptAdminKeyTests`, in `Access/Keys/`, hold that the old keys,
+the admin's and the chat's, go once there are accounts, for each way into a site, that they stay without them, and that
+no call carries one.
 `WhichOnePageTests` and `NoAccessPageTests` hold the two pages, and `Components/Operators/` the operator's sign-in and
 set-up. `AccountStateTests`, in `Client/`, hold which answer is kept when two reads overlap.
 
@@ -280,10 +294,10 @@ script.
 The authenticator key shows as text and a link, with no QR code to scan. A passkey can be added and removed, but its
 name can't be changed after it's made.
 
-An old admin key goes once a page of the site learns of the accounts, and every account page does. A site's own page
-outside `AccountFrame` that asks nothing of the accounts, calls no API and draws no arrival notice leaves it where it is,
-unused, until a page that does. An API that gives no answer leaves it too, until the accounts are read again, at the
-latest when the next such page loads.
+The old keys go once a page of the site learns of the accounts, and every account page does. A site's own page
+outside `AccountFrame` that asks nothing of the accounts, calls no API and draws no arrival notice leaves them where
+they are, unused, until a page that does. An API that gives no answer leaves them too, until the accounts are read
+again, at the latest when the next such page loads.
 
 ## Related docs
 

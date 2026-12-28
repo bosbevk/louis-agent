@@ -204,6 +204,11 @@ go into `Accounts:Operators`. An operator who lost it signs in with a recovery c
 `Accounts:RecoveryMaxAge`, `01:00:00` by default, from `00:05:00` to `1.00:00:00`, to set up a new one in that browser.
 Both ways, and what to do when they don't work, are in [Spawn a site](guides/spawn-a-site.md#become-the-operator).
 
+`Accounts:RecoveryMaxAge` also sets how long a new authenticator app waits for its first code, for anybody's account.
+Until that code, the old app and the recovery codes left keep working.
+
+Reload any admin tab that was open before you turned accounts on.
+
 A host without accounts keeps `Api:Admin:Key` and reads neither setting.
 
 ### The keys behind every sign-in
