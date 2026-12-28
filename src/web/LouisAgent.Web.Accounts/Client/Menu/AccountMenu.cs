@@ -1,3 +1,4 @@
+using LouisAgent.Web.Access;
 using LouisAgent.Web.Accounts.Client.Navigation;
 using LouisAgent.Web.Accounts.Client.Tenants;
 using LouisAgent.Web.Accounts.Text;
@@ -8,7 +9,7 @@ namespace LouisAgent.Web.Accounts.Client.Menu;
 
 /// <summary>
 /// The chat menu's view of accounts on a site that has them: who the state says is signed in, which of their tenants
-/// they are in, the site's words for the links, and sign out through the API. Registered by
+/// they are in, whether they run the host, the site's words for the links, and sign out through the API. Registered by
 /// <see cref="AccountServices.AddLouisAgentAccounts"/> in place of the menu's "no accounts".
 /// </summary>
 public sealed class AccountMenu(
@@ -16,6 +17,7 @@ public sealed class AccountMenu(
     AccountApi api,
     OwnTenants tenants,
     TenantChangeNote note,
+    IAccountAccess access,
     AccountText text,
     NavigationManager navigation) : IAccountMenu
 {
@@ -30,6 +32,9 @@ public sealed class AccountMenu(
     public string? TenantName => tenants.CurrentName;
 
     public bool HasSeveralTenants => tenants.HasSeveral;
+
+    /// <summary>Whoever runs the host sees it before their second step too, since the page asks for that.</summary>
+    public bool ShowsAdmin => access.AdminDoor is AdminDoor.Key or AdminDoor.SecondStep or AdminDoor.Open;
 
     public string SignInLabel => text.SignIn;
 

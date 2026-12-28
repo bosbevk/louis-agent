@@ -20,6 +20,10 @@ namespace LouisAgent.Web.Components.Areas;
 /// <param name="Theme">
 /// The theme the area brings, for a theme's package (F151.1); the first one named is the default.
 /// </param>
+/// <param name="OperatorSignIn">
+/// The component that asks whoever runs the host for their second step, for the accounts area; the admin draws it in
+/// place of its key box.
+/// </param>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0084-every-site-is-built-on-the-frameworks-web.md">ADR 0084: every site is built on the framework's web</seealso>
 public sealed record SiteArea(
     string Name,
@@ -28,7 +32,8 @@ public sealed record SiteArea(
     Type? AdminLinks = null,
     Type? AccountLayout = null,
     Type? AdminCard = null,
-    SiteTheme? Theme = null)
+    SiteTheme? Theme = null,
+    Type? OperatorSignIn = null)
 {
     /// <summary>Whether the area plugs into the admin's frame (F144): it brings links or a card to it.</summary>
     public bool InTheAdmin => AdminLinks is not null || AdminCard is not null;

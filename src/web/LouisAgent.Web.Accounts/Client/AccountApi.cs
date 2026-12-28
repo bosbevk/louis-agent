@@ -34,12 +34,15 @@ public sealed class AccountApi(HttpClient http)
     }
 
     /// <summary>
-    /// Whether this instance has accounts at all: the providers' list answers, or there's no such route.
+    /// Whether this instance has accounts at all: the providers' list answers, or there's no such route (a 404, or the
+    /// host's own page). Any other refusal says neither, and is thrown.
     /// </summary>
     public async Task<bool> EnabledAsync()
     {
         using var response = await SendAsync(HttpMethod.Get, "account/providers", refuse: false);
-        return response.IsSuccessStatusCode && IsFromTheAccountRoutes(response);
+        if (response.StatusCode is HttpStatusCode.NotFound) return false;
+        await ThrowIfRefusedAsync(response);
+        return IsFromTheAccountRoutes(response);
     }
 
     /// <summary>

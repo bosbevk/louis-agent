@@ -31,8 +31,8 @@ namespace LouisAgent.Web.Api;
 /// <param name="access">What accounts say of the person; a site without them leaves it out.</param>
 public sealed class AgentApi(HttpClient http, ChatSettings settings, IAccountAccess? access = null)
 {
-    /// <summary>What accounts say of the person, or a site's answers without them.</summary>
-    private readonly IAccountAccess _access = access ?? NoAccountAccess.Instance;
+    /// <summary>What accounts have to do with each call, or a site's answers without them.</summary>
+    private readonly CallAccess _access = new(settings, access ?? NoAccountAccess.Instance);
 
     /// <summary>
     /// Whether the home or company the person chose is no longer theirs, so this page sends nothing more.
@@ -60,12 +60,12 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings, IAccountAcc
     }
 
     /// <summary>
-    /// When this browser holds the admin key, tells the API the new session is the admin's own, so the
-    /// overview can tell the admin's talks from visitors'. A visitor's browser holds no key and says nothing.
+    /// When whoever uses this browser runs the host, tells the API the new session is the admin's own, so the
+    /// overview can tell the admin's talks from visitors'. A visitor's browser says nothing.
     /// </summary>
     private async Task MarkMineAsync(string sessionId)
     {
-        if (string.IsNullOrWhiteSpace(settings.AdminKey)) return;
+        if (!await _access.IsAdminsBrowserAsync()) return;
         try
         {
             using var _ =
@@ -244,7 +244,7 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings, IAccountAcc
 
         // The admin portal's requests carry its own key, the chat's carry the chat's, and a call to a visitor's chat
         // its secret; every request says it is the app's own, which lets a signed-in person's cookie count as a key.
-        if (settings.KeyFor(request.RequestUri) is { } key && !string.IsNullOrWhiteSpace(key))
+        if (await _access.FindKeyAsync(request.RequestUri) is { } key && !string.IsNullOrWhiteSpace(key))
             request.Headers.Add("x-api-key", key);
         if (settings.Secrets.For(request.RequestUri) is { } secret)
             request.Headers.Add(ApiHeaders.ChatSecret, secret);
@@ -260,18 +260,10 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings, IAccountAcc
             string message = error?.Message ?? response.ReasonPhrase ?? response.StatusCode.ToString();
             // A type that is none of the API's, as a gateway may send in the same shape, leaves the kind unsaid.
             SettingChoice.TryParse(error?.Type, out ApiErrorKind? kind);
-            bool isChoiceGone = await IsAboutTheChoiceAsync(request, response.StatusCode);
+            bool isChoiceGone = await _access.IsAboutTheChoiceAsync(request, response.StatusCode);
             throw new AgentApiException(response.StatusCode, message) { Kind = kind, IsChoiceGone = isChoiceGone };
         }
     }
-
-    /// <summary>
-    /// Whether a call wasn't found because the person's home or company is no longer theirs, which accounts are asked
-    /// anew. An admin route answers whoever runs the host, whatever they chose, so its 404 is about something else.
-    /// </summary>
-    private async Task<bool> IsAboutTheChoiceAsync(HttpRequestMessage request, HttpStatusCode status) =>
-        status == HttpStatusCode.NotFound && !ChatSettings.IsAdmins(request.RequestUri) &&
-        await _access.LeaveIfChoiceIsGoneAsync(wasSending: request.Content is not null);
 
     /// <summary>
     /// The error the reply holds, its type and its words; none when the reply isn't in the API's error shape.

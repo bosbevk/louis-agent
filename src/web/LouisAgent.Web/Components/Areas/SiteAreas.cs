@@ -23,6 +23,11 @@ public sealed class SiteAreas(IReadOnlyList<SiteArea> areas)
     /// <summary>The cards the admin's home draws (F144), one per area that has one, in the order named.</summary>
     public IReadOnlyList<Type> AdminCards { get; } = [.. areas.Select(area => area.AdminCard).OfType<Type>()];
 
+    /// <summary>
+    /// The component that asks whoever runs the host for their second step; none on a site that names no accounts.
+    /// </summary>
+    public Type? OperatorSignIn { get; } = areas.Select(area => area.OperatorSignIn).OfType<Type>().FirstOrDefault();
+
     /// <summary>The themes a visitor can pick between (F151.1), one per area that brings one, as named.</summary>
     public IReadOnlyList<SiteTheme> Themes { get; } = [.. areas.Select(area => area.Theme).OfType<SiteTheme>()];
 

@@ -7,7 +7,9 @@ using LouisAgent.Web.Accounts.Client.Menu;
 using LouisAgent.Web.Accounts.Client.Tenants;
 using LouisAgent.Web.Accounts.Text;
 using LouisAgent.Web.Components.Chat.Header.Menu;
+using LouisAgent.Web.Storage;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
 
 namespace LouisAgent.Web.Accounts.Tests.Components;
 
@@ -29,6 +31,9 @@ internal static class AccountTestContext
         ctx.Services.AddSingleton(new AccountText());
         ctx.Services.AddSingleton<OwnTenants>();
         ctx.Services.AddSingleton<TenantChangeNote>();
+        ctx.Services.AddSingleton<ChatSettings>();
+        ctx.Services.AddSingleton(sp =>
+            new ChatStore(sp.GetRequiredService<IJSRuntime>(), sp.GetRequiredService<ChatSettings>()));
         ctx.Services.AddSingleton<IAccountMenu, AccountMenu>();
         ctx.Services.AddSingleton<IAccountAccess, AccountAccess>();
         return (ctx, handler);

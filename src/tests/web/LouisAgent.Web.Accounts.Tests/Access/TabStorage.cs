@@ -2,7 +2,9 @@ using Microsoft.JSInterop;
 
 namespace LouisAgent.Web.Accounts.Tests.Access;
 
-/// <summary>A tab's own storage, which outlives the load of a page; one that is blocked refuses every call.</summary>
+/// <summary>
+/// A tab's own storage and its browser's, which outlive the load of a page; one that is blocked refuses every call.
+/// </summary>
 internal sealed class TabStorage(bool isBlocked = false) : IJSRuntime
 {
     /// <summary>What the tab keeps now.</summary>
@@ -21,7 +23,7 @@ internal sealed class TabStorage(bool isBlocked = false) : IJSRuntime
             case "sessionStorage.setItem":
                 Kept[key] = (string)args[1]!;
                 break;
-            case "sessionStorage.removeItem":
+            case "sessionStorage.removeItem" or "localStorage.removeItem":
                 Kept.Remove(key);
                 break;
         }

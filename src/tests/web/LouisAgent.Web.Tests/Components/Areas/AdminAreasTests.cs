@@ -35,6 +35,17 @@ public class AdminAreasTests
                 .Add(CardArea("second", typeof(SecondCard))).Add(CardArea("first", typeof(FirstCard)))).AdminCards,
             Is.EqualTo(new[] { typeof(SecondCard), typeof(FirstCard) }));
 
+    /// <summary>The admin finds the sign-in of whoever runs the host in the area that brings it, and else none.</summary>
+    [Test]
+    public void TheOperatorsSignIn_ComesFromTheAreaThatBringsIt()
+    {
+        var accounts = new SiteArea("accounts", _ => { }, [], OperatorSignIn: typeof(FirstCard));
+
+        Assert.That(Named(areas => areas.Admin(typeof(Layout)).Add(accounts)).OperatorSignIn,
+            Is.EqualTo(typeof(FirstCard)));
+        Assert.That(Named(areas => areas.Admin(typeof(Layout))).OperatorSignIn, Is.Null);
+    }
+
     /// <summary>An admin area named without the frame is refused at start-up, naming the area and the cure.</summary>
     [Test]
     public void AnAdminArea_WithoutTheFrame_IsRefused()

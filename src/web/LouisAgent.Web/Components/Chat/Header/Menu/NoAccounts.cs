@@ -25,6 +25,8 @@ public sealed class NoAccounts : IAccountMenu
 
     public bool HasSeveralTenants => false;
 
+    public bool ShowsAdmin => true;
+
     public string SignInLabel => "";
 
     public string RegisterLabel => "";

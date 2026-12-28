@@ -52,23 +52,28 @@ accounts, and the providers' refusal shows no providers. A host that serves only
 project's own development server or a static host, answers every address with its page and a 200, as Blazor's
 hosting guide asks of it. The account routes always answer JSON, so the client treats a reply that isn't JSON the way
 it treats the 404: nobody is signed in, the instance has no accounts, and it offers no sign-in providers. The login
-page then draws without an error, instead of failing on a page it tried to read as JSON.
+page then draws without an error, instead of failing on a page it tried to read as JSON. Any other refusal, such as a
+server error, says nothing about accounts, so the client never takes it for "no accounts".
 
 `AccountState` is the one truth about who's signed in. The pages, the menu and Blazor's `AuthorizeView` (through
-`CookieAuthenticationStateProvider`) all follow its `Changed` event. `AccountServices.AddLouisAgentAccounts()`
-registers all of this, plus the chat menu's seam, plus the English `AccountText`, unless the site registered its own
-words first.
+`CookieAuthenticationStateProvider`) all follow its `Changed` event. Its `Loaded` says whether what it holds is what
+the API last said. A read that gets no answer sets it to false and throws nothing, so a page goes on, as for a guest
+when nobody was known yet, and the next part that asks reads again. Reads can overlap, and somebody can sign out while
+one is going. The state then keeps whatever was begun last, and lets go of an older answer that comes in after it.
+
+`AccountServices.AddLouisAgentAccounts()` registers all of this, plus the seams the framework's web asks, plus the
+English `AccountText`, unless the site registered its own words first.
 
 ### 2. The seams the framework keeps
 
 The framework's web declares two interfaces that this library fills in. The first is `IAccountMenu`, next to its profile
 menu. It asks: are there accounts, who's signed in, which home or company are they using, do they have more than one,
-and what are the labels. It offers load, changed and sign out. This library implements it, in
-`Client/Menu/AccountMenu`, over the state, the client, the person's own tenants and the words. A read that fails shows
-nothing and is tried again the next time a part asks.
+is the way to the admin shown, and what are the labels. It offers load, changed and sign out. This library implements
+it, in `Client/Menu/AccountMenu`, over the state, the client, the person's own tenants, the access below and the words.
+A read that fails shows nothing and is tried again the next time a part asks.
 
 The second is `IAccountAccess`, in the web's `Access/`, about what a person may do here. `AccountAccess`, in `Access/`,
-answers its three questions from what the API says of the person:
+answers its four questions from what the API says of the person:
 
 - **Is their choice gone?** When a home or company is taken away from somebody, the server refuses their next call as
   one that isn't found. The web can't see why from that, so it asks here, and `AccountAccess` reads `/account/me`
@@ -79,6 +84,15 @@ answers its three questions from what the API says of the person:
 - **May they see what belongs to the host?** The workspace's git, its files and the models' profiles answer only the
   operator on a host with accounts. A view asks this to know whether to show itself. It's yes for the operator once
   their second step is done, yes for everybody where the API has no accounts, and no while it isn't known.
+- **What stands between them and the admin?** With accounts, a sign-in opens the admin and no key does. The answer is
+  an `AdminDoor`, read from the `operator` field of `/account/me`. `ready` is `Open`, and `second-step-needed` is
+  `SecondStep`, which means that the operator still has to give theirs. A person without the field gets `NotThere`, and
+  so does a guest: to them the admin reads as pages that don't exist. An API without accounts leaves the admin to its
+  key (`Key`). Before the first answer, and after a read without one, it's `NotKnown`, and nothing of the admin is
+  shown. The menu shows the way to the admin on `Open`, `SecondStep` and `Key`. A second step grows too old after a
+  while, also while an admin page is open. The API then refuses the page's next call, the web asks here anew, and
+  `AdminDoorChanged` says that the answer is another one. An admin key that this browser kept from before is taken out
+  of it the first time this is read.
 - **What should the page say on arrival?** After a change, the next page says once where the person is now. The old page
   leaves a note in the tab's own storage (`TenantChangeNote`), which says only how it happened: they switched, or it
   happened by itself. The name always comes from the API. Reading the notice takes the note away, so a reload doesn't
@@ -88,7 +102,8 @@ Somebody who comes back later, or signs in through a provider, with several and 
 question: the chat's first call isn't found, and they go to choose.
 
 Without this library, the menu holds `NoAccounts` and the web `NoAccountAccess`, each a Null Object (a stand-in that
-does nothing). The guest's menu is drawn, everything the host shows may be seen, and nothing is asked of the API. This
+does nothing). The guest's menu is drawn with its way to the admin, which has its key, everything the host shows may
+be seen, and nothing is asked of the API. This
 is the Separated Interface pattern from Fowler: the interface lives where it's needed, the implementation lives where it
 exists. That way the dependency points the same way the libraries ship.
 
@@ -207,8 +222,9 @@ interop in strict mode. `AccountMenuTests` covers the menu's real side, and `Acc
 
 `Access/` holds what a person may do, over `TenantsHost`, one load of a page whose API answers a test changes as it
 goes. `ChoiceGoneTests` hold when somebody is taken to choose and that it happens once, `MaySeeHostTests` who may see
-what belongs to the host, and `ArrivalNoticeTests` what the next page says. `WhichOnePageTests` and `NoAccessPageTests`
-hold the two pages.
+what belongs to the host, `AdminDoorTests` what stands before the admin for each person and when the menu shows the way
+there, and `ArrivalNoticeTests` what the next page says. `WhichOnePageTests` and `NoAccessPageTests` hold the two pages.
+`AccountStateTests`, in `Client/`, hold which answer is kept when two reads overlap.
 
 The framework's own rule tests, in `LouisAgent.Web.Tests`, read this library too. They check that it names no
 site, that its Razor holds no code, that its styles hold no fixed colour, and that every passkey call is in its

@@ -106,6 +106,7 @@ public class ProfileMenuTests
         public string? Email { get; set; }
         public string? TenantName { get; init; }
         public bool HasSeveralTenants { get; init; }
+        public bool ShowsAdmin { get; init; }
         public string SignInLabel => "Sign in";
         public string RegisterLabel => "Create an account";
         public string SwitchLabel => "Switch home or company";

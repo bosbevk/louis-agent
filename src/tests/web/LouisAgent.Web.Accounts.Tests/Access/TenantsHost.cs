@@ -28,7 +28,7 @@ internal sealed class TenantsHost : IDisposable
     public (HttpStatusCode Status, string Json) Tenants { get; set; } = (HttpStatusCode.OK, """{"tenants":[]}""");
 
     /// <summary>What <c>/account/providers</c> answers: a 404 is an API without accounts.</summary>
-    public HttpStatusCode Accounts { get; init; } = HttpStatusCode.OK;
+    public HttpStatusCode Accounts { get; set; } = HttpStatusCode.OK;
 
     /// <summary>A page over this tab's storage, or a tab of its own.</summary>
     public TenantsHost(TabStorage? tab = null)

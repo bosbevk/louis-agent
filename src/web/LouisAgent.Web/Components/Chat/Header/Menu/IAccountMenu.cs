@@ -31,6 +31,12 @@ public interface IAccountMenu
     /// <summary>Whether they have more than one, so there is something to switch to.</summary>
     bool HasSeveralTenants { get; }
 
+    /// <summary>
+    /// Whether the way to the admin is shown: to everybody without accounts, where a key guards it, and with accounts
+    /// only to whoever runs the host.
+    /// </summary>
+    bool ShowsAdmin { get; }
+
     /// <summary>The site's words for the sign-in and register links.</summary>
     string SignInLabel { get; }
 

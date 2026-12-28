@@ -131,6 +131,13 @@ public sealed class ChatStore(IJSRuntime js, ChatSettings settings, string? chat
         AdminKeySaved?.Invoke();
     }
 
+    /// <summary>Takes the admin portal's key out of this browser, where a sign-in opens the admin instead.</summary>
+    public Task ForgetAdminKeyAsync()
+    {
+        settings.AdminKey = null;
+        return KeepAsync(AdminKeyKey, null);
+    }
+
     /// <summary>Keeps the chat's API key in this browser.</summary>
     public async Task SaveApiKeyAsync(string? apiKey)
     {

@@ -37,7 +37,23 @@ public class MaySeeHostTests
         Assert.That(await page.Access.MaySeeHostAsync(), Is.True);
     }
 
-    /// <summary>Several views ask as a page draws, and who is signed in is read once for them all.</summary>
+    /// <summary>An API in trouble hasn't said that it has no accounts, so nothing shows until it answers.</summary>
+    [Test]
+    public async Task AnApiThatFails_HidesIt_AndIsAskedAgainLater()
+    {
+        using var page = new TenantsHost
+        {
+            Me = TenantsHost.Person("ann", "own", "ready"),
+            Accounts = HttpStatusCode.InternalServerError
+        };
+        bool whileFailing = await page.Access.MaySeeHostAsync();
+
+        page.Accounts = HttpStatusCode.OK;
+
+        Assert.That((whileFailing, await page.Access.MaySeeHostAsync()), Is.EqualTo((false, true)));
+    }
+
+    /// <summary>Several views ask as a page draws,and who is signed in is read once for them all.</summary>
     [Test]
     public async Task ASecondView_AsksTheApiNothingMore()
     {

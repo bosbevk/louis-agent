@@ -341,7 +341,7 @@ only `http(s)` and `mailto`. Images load only from the shops' own image hosts, o
 in the same turn. So a model-written image can't send the chat's data elsewhere.
 
 **Nothing is kept on the server.** `ChatStore` keeps chats in the browser's `localStorage`, each visitor's chat with
-its secret. `ChatSettings` keeps the API key and the admin key there too.
+its secret, and the API key and the admin key there too. On a site with accounts no admin key is kept.
 
 #### The same chat, in a corner of any page
 
@@ -1194,9 +1194,10 @@ Three areas come with the framework.
 **The overview**, `Overview(count => count.Tool("SendLead", "leads"))`, names the tools it counts. The API
 counts every tool and names no pack. Its page at `/admin/overview` draws the API's overview in the reader's
 currency: today's and the month's talks, their cost and the counted tools, the month's talks by part of the
-site and by who answered, in one colour, and the latest talks, in a table that scrolls sideways on a phone. Each talk says whether it was
-yours or a visitor's: when a browser holds the admin key, `AgentApi` tells the API that each session it opens is the
-admin's, and a refused key only loses the mark, never the chat.
+site and by who answered, in one colour, and the latest talks, in a table that scrolls sideways on a phone. Each talk
+says whether it was yours or a visitor's. When a browser holds the admin key, or its person is signed in as the
+operator on a site with accounts, `AgentApi` tells the API that each session it opens is the admin's. A refusal only
+loses the mark, never the chat.
 
 **The packs**, `Packs(views => …)`, are the packs' screens and uploads, with their menu and the packs page at
 `/admin/packs`.
@@ -1220,8 +1221,9 @@ every site.
 [LouisAgent.Web.Accounts](LouisAgent.Web.Accounts.md), a library on top of this one that a site opts into. All
 this library knows of accounts is two interfaces. `IAccountMenu`, declared beside the chat's profile menu, is for what
 is shown of a person: are there accounts, who is signed in, which home or company they use and whether they have more
-than one, the labels, load, changed, sign out. The menu asks for it once. When a site registered nothing
-it holds `NoAccounts`, a Null Object, so the guest's menu draws with no branch for that case.
+than one, whether the way to the admin is shown (`ShowsAdmin`), the labels, load, changed, sign out. The menu asks for
+it once. When a site registered nothing it holds `NoAccounts`, a Null Object, so the guest's menu draws with no branch
+for that case.
 
 `IAccountAccess`, in `Access/`, is for what a person may do. The API client asks it whether their home or company is
 gone, as part 2 tells. A view of something that belongs to the host itself, such as the workspace's git or its files,
@@ -1229,6 +1231,15 @@ asks it `MaySeeHostAsync` and draws nothing on a no, since the API would answer 
 lands on after a change asks it once for the words that say where they are now. `AddSiteAreas` registers
 `NoAccountAccess` when no area brought the real one. It says yes to every view and asks nothing of the API, so a site
 without accounts works as it always has.
+
+The same interface says what stands between a person and the admin, as an `AdminDoor`. Without accounts that is a
+`Key`: the pages draw, and the key is asked for once the API refuses. With accounts, who is signed in decides. The
+admin is `Open` to the operator, or it waits for their `SecondStep`, and to anybody else it is `NotThere`. While
+nobody knows yet it is `NotKnown`, and nothing of the admin is to be drawn. `AgentApi` goes by the same answer, through
+`CallAccess`: an admin call carries a key only where the door is a `Key`. When the API refuses an admin call, it has
+the door read anew, and `AdminDoorChanged` tells the page. The component that asks for the operator's second step comes
+from an area, as `SiteArea.OperatorSignIn`, and the admin finds it in `SiteAreas`. So this library names the place and
+never the sign-in.
 
 Every call to the API still says it is the app's own, with an `X-Requested-With` header. That is what lets a
 signed-in person's cookie count in place of a key.
@@ -1642,7 +1653,7 @@ This section is for looking a file up, not for reading through. Each row is a fo
 | Path | What's in it |
 |---|---|
 | `Api/` | `AgentApi`, `AgentApiException` (an error with its status). The events are the session-stream reader's `SessionEvent`s (`LouisAgent.SessionStream`). `Api/Budgets/`: `BudgetApi`, a chat's calls to the site's budgets (its visitor's day, its ask, going on) |
-| `Access/` | `IAccountAccess`, what the web asks of accounts about what a person may do, and `NoAccountAccess`, the answers when a site has none |
+| `Access/` | `IAccountAccess`, what the web asks of accounts about what a person may do, and `NoAccountAccess`, the answers when a site has none; `AdminDoor`, what stands between a person and the admin; `CallAccess`, which key a call carries and what a refusal says of the person |
 | `Api/AskedToolset.cs`, `Api/ScriptLanguage.cs` | The browser side's own copies of the names it uses (it cannot reference core); a test in `api.tests` checks them against core's, so they cannot drift (ADR 0043) |
 | `Chats/` | The records (`Chat`, `Turn`, `Block`, `BlockKind`, `Attachment`), the stream's folding (`TurnStream`, `Delegation`, `WorkStatus`, `RolePhases`, `SubagentAnswer`) and `ChatRunner`. `Chats/Playing/`: `TurnPlayer`, a stream of events played into a turn, the same for every way a turn starts, and `MessageRefusal` with `MessageRefusals`, why the API refused a message. `Chats/Files/`: `AttachmentReader`, the files a person picked, read into the next message. `Chats/Approvals/`: `PendingApproval` with its `ApprovalState`, `ApprovalAnswer`, `DecisionSent` and `ChatApprovals`, a turn's requests for approval and the answers sent to them, and in `Skills/` `DraftedSkill` and `SkillAnswer`, the skills made and the decisions sent; the calls are `Api/Approvals/ApprovalApi`, the cards `Controls/Turns/Approvals/ApprovalCard` and `SkillCard`, its words `Text/Approvals/ApprovalText` on `ChatText`. `Chats/Asks/`: `ChatAsks` and `BudgetAskWatch`, a stopped chat's ask checked and going on. `Chats/Words/`: `ChatWords`, a new chat's title and an error in the app's words |
 | `Chats/Calls/` | `CardCall`, `OfferCall`, `Offered`, `OfferChoice`, `CardsLast`, `CallWords` (the answer an offer or a form carries): the tool calls the chat draws (F127.4.1); `Windows/`: `WatchedAsk`, an ask shown in its agent's window, and `WindowAsk`, the ask handed to that window with its chat's secret |
@@ -1712,6 +1723,7 @@ The chat's logic has `ChatRunnerTests`, `TurnStreamTests`, `DelegationTests`, `W
 `RefusedMessageTests` what goes back in the box, `StartNewChatTests` leaving a full chat and reloading, and
 `ChoiceGoneMessageTests` that words written for a home or company that is gone are sent once and stay nowhere.
 `ChoiceGoneCallsTests`, in `Access/`, hold which calls are asked about, and that none leaves the page after it.
+`AdminCallsTests`, beside them, hold which call carries which key, and that a refused admin call has the door read anew.
 `FullChatTests` in `Controls/Widget/Door/Full/` holds the same in the guide's widget: the button, the day's cap, a
 proxy's 429 and a reload. Its views have `TurnViewTests`, `BlocksViewTests`, `DelegationCardTests` and
 `CurrencySwitcherTests`, and `DrawnCardTests` in `Controls/Graphs/` and `OfferCardsTests` in `Controls/Questions/`. The frames have
