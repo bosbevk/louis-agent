@@ -36,6 +36,10 @@ public sealed class AccountMenu(
     /// <summary>Whoever runs the host sees it before their second step too, since the page asks for that.</summary>
     public bool ShowsAdmin => access.AdminDoor is AdminDoor.Key or AdminDoor.SecondStep or AdminDoor.Open;
 
+    public string AdminLabel => text.Admin;
+
+    public string? UsingNow => TenantName is { } name ? string.Format(text.UsingNow, name) : null;
+
     public string SignInLabel => text.SignIn;
 
     public string RegisterLabel => text.Register;

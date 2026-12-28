@@ -13,12 +13,17 @@ internal sealed class CallAccess(ChatSettings settings, IAccountAccess access)
     /// <summary>Whether the home or company the person chose is no longer theirs.</summary>
     public bool IsChoiceGone => access.IsChoiceGone;
 
-    /// <summary>The key a call to this address carries; none on an admin route where a sign-in opens it.</summary>
+    /// <summary>
+    /// The key a call to this address carries; none on an admin route where a sign-in opens it. A browser that still
+    /// keeps an admin key finds out about the accounts with whichever call comes first, since it has to go with them.
+    /// </summary>
     public async Task<string?> FindKeyAsync(Uri? address)
     {
-        bool isOpenedBySignIn =
-            ChatSettings.IsAdmins(address) && await access.ReadAdminDoorAsync() is not AdminDoor.Key;
-        return isOpenedBySignIn ? null : settings.KeyFor(address);
+        bool isAdmins = ChatSettings.IsAdmins(address);
+        if (!isAdmins && string.IsNullOrWhiteSpace(settings.AdminKey)) return settings.KeyFor(address);
+
+        bool isOpenedByAKey = await access.ReadAdminDoorAsync() is AdminDoor.Key;
+        return isAdmins && !isOpenedByAKey ? null : settings.KeyFor(address);
     }
 
     /// <summary>

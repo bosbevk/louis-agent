@@ -5,6 +5,8 @@ using System.Text;
 using System.Text.Json;
 using LouisAgent.Accounts.Contracts;
 using LouisAgent.Web.Accounts.Client;
+using LouisAgent.Web.Accounts.Tests.Access;
+using LouisAgent.Web.Storage;
 
 namespace LouisAgent.Web.Accounts.Tests.Client;
 
@@ -13,13 +15,17 @@ public class AccountStateTests
 {
     private static readonly AccountInfo Ann = new("1", "home", "ann@x.test", "Ann", true, [], true);
 
+    /// <summary>A state over this API, in a browser that keeps nothing.</summary>
+    private static AccountState StateOver(HttpMessageHandler answers) =>
+        new(new AccountApi(new HttpClient(answers) { BaseAddress = new Uri("http://localhost/") }),
+            new ChatStore(new TabStorage(), new ChatSettings()));
+
     /// <summary>A state over an API whose every route answers this.</summary>
     private static AccountState State(HttpStatusCode status, string json = "") =>
-        new(new AccountApi(new HttpClient(new StubHandler(_ => new HttpResponseMessage(status)
+        StateOver(new StubHandler(_ => new HttpResponseMessage(status)
         {
             Content = new StringContent(json, Encoding.UTF8, "application/json")
-        }))
-        { BaseAddress = new Uri("http://localhost/") }));
+        }));
 
     [Test]
     public async Task Load_ReadsThePerson_AndAnnounces()
@@ -71,12 +77,11 @@ public class AccountStateTests
     public async Task ASignOut_WinsFromAReadThatWasGoing()
     {
         AccountState state = null!;
-        state = new AccountState(new AccountApi(new HttpClient(new StubHandler(_ =>
+        state = StateOver(new StubHandler(_ =>
         {
             state.Clear();
             return new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(Ann) };
-        }))
-        { BaseAddress = new Uri("http://localhost/") }));
+        }));
         state.Set(Ann);
 
         await state.TryRefreshAsync();
@@ -93,8 +98,7 @@ public class AccountStateTests
     public async Task TwoReadsAtOnce_KeepTheNewestAnswerSoFar(int[] arriving, string afterOne, string afterBoth)
     {
         var answers = new WaitingAnswers();
-        var state = new AccountState(new AccountApi(new HttpClient(answers)
-        { BaseAddress = new Uri("http://localhost/") }));
+        var state = StateOver(answers);
         state.Set(Ann);
         Task[] reads = [state.TryRefreshAsync(), state.LoadAsync()];
         answers.Give(1, "{}");

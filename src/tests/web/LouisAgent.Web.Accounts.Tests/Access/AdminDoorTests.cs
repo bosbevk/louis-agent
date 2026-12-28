@@ -1,6 +1,5 @@
 using System.Net;
 using LouisAgent.Web.Access;
-using LouisAgent.Web.Storage;
 
 namespace LouisAgent.Web.Accounts.Tests.Access;
 
@@ -81,22 +80,6 @@ public class AdminDoorTests
             (AdminDoor.SecondStep, true), (AdminDoor.NotKnown, false), (AdminDoor.Open, true),
             (AdminDoor.NotThere, false)
         }));
-    }
-
-    /// <summary>
-    /// A key this browser kept from before is taken out of it once there are known to be accounts, and else left.
-    /// </summary>
-    [TestCase(HttpStatusCode.OK, false)]
-    [TestCase(HttpStatusCode.NotFound, true)]
-    [TestCase(HttpStatusCode.InternalServerError, true)]
-    public async Task AKeptAdminKey_StaysOnlyWhereThereAreNoAccounts(HttpStatusCode accounts, bool stays)
-    {
-        var browser = new TabStorage { Kept = { [ChatStore.AdminKeyKey] = "kept-key" } };
-        using var page = new TenantsHost(browser) { Accounts = accounts };
-
-        await page.Access.ReadAdminDoorAsync();
-
-        Assert.That(browser.Kept.ContainsKey(ChatStore.AdminKeyKey), Is.EqualTo(stays));
     }
 
     /// <summary>An admin page's parts ask together as it opens, and who is signed in is read once for all.</summary>

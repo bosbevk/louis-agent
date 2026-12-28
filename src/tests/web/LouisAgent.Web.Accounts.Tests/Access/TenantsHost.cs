@@ -4,7 +4,9 @@ using LouisAgent.Web.Access;
 using LouisAgent.Web.Accounts.Client;
 using LouisAgent.Web.Accounts.Client.Tenants;
 using LouisAgent.Web.Accounts.Tests.Components;
+using LouisAgent.Web.Api;
 using LouisAgent.Web.Components.Chat.Header.Menu;
+using LouisAgent.Web.Storage;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
@@ -30,12 +32,30 @@ internal sealed class TenantsHost : IDisposable
     /// <summary>What <c>/account/providers</c> answers: a 404 is an API without accounts.</summary>
     public HttpStatusCode Accounts { get; set; } = HttpStatusCode.OK;
 
+    /// <summary>What the admin's routes answer.</summary>
+    public HttpStatusCode Admin { get; set; } = HttpStatusCode.NoContent;
+
+    /// <summary>The key each call carried, in the order of <see cref="Asked"/>; null for a call without one.</summary>
+    public List<string?> Keys { get; } = [];
+
     /// <summary>A page over this tab's storage, or a tab of its own.</summary>
     public TenantsHost(TabStorage? tab = null)
     {
         (_context, _handler) = AccountTestContext.New(Answer);
         _context.Services.AddSingleton<IJSRuntime>(tab ?? new TabStorage());
+        _context.Services.AddSingleton(services => new AgentApi(
+            new HttpClient(_handler) { BaseAddress = new Uri("http://localhost/") },
+            services.GetRequiredService<ChatSettings>(), services.GetRequiredService<IAccountAccess>()));
     }
+
+    /// <summary>What the page keeps of the browser's keys.</summary>
+    public ChatSettings Settings => _context.Services.GetRequiredService<ChatSettings>();
+
+    /// <summary>The page's store over the browser's storage.</summary>
+    public ChatStore Store => _context.Services.GetRequiredService<ChatStore>();
+
+    /// <summary>The page's own way to the API.</summary>
+    public AgentApi Api => _context.Services.GetRequiredService<AgentApi>();
 
     public IAccountAccess Access => _context.Services.GetRequiredService<IAccountAccess>();
 
@@ -71,13 +91,25 @@ internal sealed class TenantsHost : IDisposable
         $$"""{"tenants":[{{string.Join(',', names.Select((name, at) =>
             $$"""{"id":"{{name}}","name":"{{name}}","chosen":{{(at == 0 ? "true" : "false")}}}"""))}}]}""");
 
-    private HttpResponseMessage Answer(HttpRequestMessage request) => request.RequestUri!.AbsolutePath switch
+    /// <summary>Draws this page, or one part of a page, in this load.</summary>
+    public void Draw<TComponent>() where TComponent : IComponent => _context.Render<TComponent>();
+
+    private HttpResponseMessage Answer(HttpRequestMessage request)
     {
-        "/account/me" => AccountTestContext.Reply(Me.Status, Me.Json),
-        "/account/tenants" => AccountTestContext.Reply(Tenants.Status, Tenants.Json),
-        "/account/providers" => AccountTestContext.Reply(Accounts, """{"providers":[]}"""),
-        _ => AccountTestContext.Reply(HttpStatusCode.NoContent)
-    };
+        Keys.Add(request.Headers.TryGetValues("x-api-key", out var sent) ? sent.Single() : null);
+        return request.RequestUri!.AbsolutePath switch
+        {
+            "/account/me" => AccountTestContext.Reply(Me.Status, Me.Json),
+            "/account/tenants" => AccountTestContext.Reply(Tenants.Status, Tenants.Json),
+            "/account/providers" => AccountTestContext.Reply(Accounts, """{"providers":[]}"""),
+            "/account/passkeys" => AccountTestContext.Reply(HttpStatusCode.OK, """{"passkeys":[]}"""),
+            "/account/manage/2fa" => AccountTestContext.Reply(HttpStatusCode.OK,
+                """{"sharedKey":"ABCDEFGHIJKLMNOP","recoveryCodesLeft":0,"recoveryCodes":null,"isTwoFactorEnabled":false,"isMachineRemembered":false}"""),
+            "/v1/sessions" => AccountTestContext.Reply(HttpStatusCode.OK, """{"session_id":"sess_1"}"""),
+            { } path when path.StartsWith("/v1/admin/", StringComparison.Ordinal) => AccountTestContext.Reply(Admin),
+            _ => AccountTestContext.Reply(HttpStatusCode.NoContent)
+        };
+    }
 
     public void Dispose() => _context.Dispose();
 }

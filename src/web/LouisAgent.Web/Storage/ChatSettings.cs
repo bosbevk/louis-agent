@@ -13,6 +13,11 @@ public sealed class ChatSettings
     public string? AdminKey { get; set; }
 
     /// <summary>
+    /// Whether the admin's key was taken out of this browser on this page, so no later read brings it back.
+    /// </summary>
+    internal bool IsAdminKeyForgotten { get; set; }
+
+    /// <summary>
     /// Whether a message that answers a card or a form the turn before drew is a bubble too. Off by default,
     /// since the folded card already shows the answer; a site that wants both turns it on.
     /// </summary>

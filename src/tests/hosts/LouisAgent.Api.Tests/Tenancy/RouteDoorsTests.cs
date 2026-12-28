@@ -285,6 +285,32 @@ public class RouteDoorsTests
     }
 
     /// <summary>
+    /// What a page leaves out for a member, the API refuses them by itself: every call a hidden page or view would make
+    /// is told of no such route, at the customers' address and at the operator's, and works for the operator.
+    /// </summary>
+    [Test]
+    public async Task WhatAMembersPageLeavesOut_TheApiRefusesByItself()
+    {
+        await using var walk = await RouteWalk.StartAsync();
+        var hidden = walk.Routes.Where(route => LeftOut.Contains(ApiTestHost.DescribeRoute(route))).ToList();
+
+        var answers = new Dictionary<string, string>();
+        foreach (var route in hidden)
+        {
+            var said = new List<string>();
+            foreach (var caller in Members.Append(Olive)) said.Add(await walk.CallAsync(route, caller));
+            answers[ApiTestHost.DescribeRoute(route)] = string.Join(' ', said);
+        }
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(answers.Keys, Is.EquivalentTo(LeftOut), "each of them is a route of the walk");
+            Assert.That(answers.Where(answer => answer.Value != "404 404 404 in"), Is.Empty,
+                "a customer, a member of the operator's tenant and the operator as a customer, then the operator");
+        });
+    }
+
+    /// <summary>
     /// A chat asked for by nobody, with a made-up secret or none, is answered the same whether or not it exists: sign
     /// in first.
     /// </summary>
@@ -320,6 +346,38 @@ public class RouteDoorsTests
         new(null, PlayedTenants.CustomersAddress), new(null, PlayedTenants.CustomersAddress, WithKey: true),
         new(PlayedTenants.Ann, PlayedTenants.CustomersAddress), Olive, Mia,
         new(PlayedTenants.Olive, PlayedTenants.CustomersAddress)
+    ];
+
+    /// <summary>
+    /// Everybody signed in who isn't the operator where they are: a customer, somebody else in the operator's tenant,
+    /// and the operator at the customers' address.
+    /// </summary>
+    private static readonly RouteWalk.Caller[] Members =
+        [.. Everyone.Where(caller => caller.Person is not null && caller != Olive)];
+
+    /// <summary>
+    /// What the pages don't draw for a member: the workspace's files, git, the models' profiles, a skill's decision,
+    /// and the admin's overview, prompts, packs' screens, uploads, evals and budgets.
+    /// </summary>
+    private static readonly string[] LeftOut =
+    [
+        "GET /v1/workspace/entries", "GET /v1/workspace/file", "GET /v1/git/status", "GET /v1/git/diff",
+        "POST /v1/git/stage", "POST /v1/git/unstage", "POST /v1/git/discard", "GET /v1/git/commits",
+        "POST /v1/git/commits", "GET /v1/git/commits/{sha}", "GET /v1/git/branches", "GET /v1/git/branches/{**name}",
+        "DELETE /v1/git/branches/{**name}", "POST /v1/git/merge", "GET /v1/llm-profiles",
+        "POST /v1/sessions/{id}/skills/{name}/decide", "GET /v1/admin/overview", "GET /v1/admin/prompts",
+        "POST /v1/admin/sessions/{id}/mine", "GET /v1/admin/screens", "GET /v1/admin/screens/{name}/rows",
+        "GET /v1/admin/screens/{name}/rows/{id}", "PUT /v1/admin/screens/{name}/rows/{id}",
+        "POST /v1/admin/screens/{name}/actions/{action}", "GET /v1/admin/imports",
+        "POST /v1/admin/imports/{name}/preview", "POST /v1/admin/imports/{name}/save", "GET /v1/admin/evals",
+        "POST /v1/admin/evals/{name}/runs", "GET /v1/admin/evals/{name}/runs", "GET /v1/admin/evals/runs/{id}",
+        "DELETE /v1/admin/evals/runs/{id}", "POST /v1/admin/evals/runs/{id}/regrade",
+        "GET /v1/admin/evals/runs/{id}/{conversation}/as-file",
+        "PUT /v1/admin/evals/runs/{id}/{conversation}/{repeat:int}/{turn:int}/criteria/{criterion:int}/flip",
+        "DELETE /v1/admin/evals/runs/{id}/{conversation}/{repeat:int}/{turn:int}/criteria/{criterion:int}/flip",
+        "GET /v1/admin/budgets", "PUT /v1/admin/budgets/{id}", "DELETE /v1/admin/budgets/{id}",
+        "GET /v1/admin/budgets/asks", "POST /v1/admin/budgets/asks/{session}/{budget}/approve",
+        "POST /v1/admin/budgets/asks/{session}/{budget}/refuse"
     ];
 
     /// <summary>What the walk's callers get, one after the other, at a route with this mark.</summary>

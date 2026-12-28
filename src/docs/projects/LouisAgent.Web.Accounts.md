@@ -17,13 +17,14 @@ talks to the API's `/account` routes, the words, the styles and the passkey scri
 It sits apart from the framework's web on purpose. A site that has accounts references it and names it among its
 areas, `.Accounts(typeof(AccountLayout))`, just as its API references `LouisAgent.Accounts`. That one call
 registers the services (through `AddLouisAgentAccounts()`), brings the pages to the site's router
-(`AccountLibrary.Assembly`), and names the layout the pages draw inside. A site without accounts ships none of
+(`AccountLibrary.Assembly`), and names the layout the pages draw inside and the part that asks whoever runs the host
+for their second step. A site without accounts ships none of
 it, and its chat header simply draws the guest's menu, through the one seam `LouisAgent.Web` keeps for that. The
 server side is [LouisAgent.Accounts](LouisAgent.Accounts.md).
 
 The rest of this doc walks the library from the bottom up: the client that talks to the API, the seam the
-framework keeps for the chat's menu, the pages, passkeys, two-factor, and the words and styles. It ends with the
-folders, to look things up, the tests and what is still missing.
+framework keeps for the chat's menu, the pages, the operator's sign-in, passkeys, two-factor, and the words and styles.
+It ends with the folders, to look things up, the tests and what is still missing.
 
 *Decided in:* CL30, F127.6, [ADR 0089](../adr/0089-the-account-client-is-a-library-a-site-opts-into.md).
 
@@ -61,6 +62,15 @@ the API last said. A read that gets no answer sets it to false and throws nothin
 when nobody was known yet, and the next part that asks reads again. Reads can overlap, and somebody can sign out while
 one is going. The state then keeps whatever was begun last, and lets go of an older answer that comes in after it.
 
+The state is also where an old admin key leaves the browser. A host without accounts opens its admin with a key, which
+the browser keeps. Once that host has accounts, a sign-in opens the admin and the key has no more use. Every way to
+learn that there are accounts ends in the state, whichever page opened first, so the state has the store forget the key
+right there. A store that reads the browser later doesn't bring it back either. Some pages ask nothing of the accounts,
+such as a landing page that only draws the arrival notice, or a page that only calls the API. Those ask once when the
+browser still keeps an admin key, and a visitor without one costs no extra call. A host without accounts keeps its key,
+and so does one that gives no answer, since nothing is known then. The calls of the web's client carry no admin key
+until it's known that there are no accounts.
+
 `AccountServices.AddLouisAgentAccounts()` registers all of this, plus the seams the framework's web asks, plus the
 English `AccountText`, unless the site registered its own words first.
 
@@ -68,7 +78,8 @@ English `AccountText`, unless the site registered its own words first.
 
 The framework's web declares two interfaces that this library fills in. The first is `IAccountMenu`, next to its profile
 menu. It asks: are there accounts, who's signed in, which home or company are they using, do they have more than one,
-is the way to the admin shown, and what are the labels. It offers load, changed and sign out. This library implements
+is the way to the admin shown, and what are the labels. It also gives the whole sentence that names where they are,
+"You're using X.", and none while the name isn't known. It offers load, changed and sign out. This library implements
 it, in `Client/Menu/AccountMenu`, over the state, the client, the person's own tenants, the access below and the words.
 A read that fails shows nothing and is tried again the next time a part asks.
 
@@ -80,7 +91,7 @@ answers its four questions from what the API says of the person:
   anew. Signed in with none chosen means that the choice is gone. Nothing more is then sent from the page, and the
   person goes to `/choose`, loaded fresh in the old page's place, so nothing they had written goes along. In any other
   case, an answer that didn't come among them, the page stays as it was. Calls that were refused together share one
-  question. An API that turned out to have no accounts is asked once in a page's life.
+  question. An API that turned out to have no accounts isn't asked again for this.
 - **May they see what belongs to the host?** The workspace's git, its files and the models' profiles answer only the
   operator on a host with accounts. A view asks this to know whether to show itself. It's yes for the operator once
   their second step is done, yes for everybody where the API has no accounts, and no while it isn't known.
@@ -91,12 +102,12 @@ answers its four questions from what the API says of the person:
   key (`Key`). Before the first answer, and after a read without one, it's `NotKnown`, and nothing of the admin is
   shown. The menu shows the way to the admin on `Open`, `SecondStep` and `Key`. A second step grows too old after a
   while, also while an admin page is open. The API then refuses the page's next call, the web asks here anew, and
-  `AdminDoorChanged` says that the answer is another one. An admin key that this browser kept from before is taken out
-  of it the first time this is read.
+  `AdminDoorChanged` says that the answer is another one. A tab that was already open when its host got accounts learns
+  of them the same way: after a refused admin call, an API that had no accounts is asked again whether it has them.
 - **What should the page say on arrival?** After a change, the next page says once where the person is now. The old page
   leaves a note in the tab's own storage (`TenantChangeNote`), which says only how it happened: they switched, or it
   happened by itself. The name always comes from the API. Reading the notice takes the note away, so a reload doesn't
-  say it again, and so does signing out.
+  say it again, and so does signing out. The framework's `ArrivalNotice` draws the words.
 
 Somebody who comes back later, or signs in through a provider, with several and none chosen meets the same first
 question: the chat's first call isn't found, and they go to choose.
@@ -117,7 +128,9 @@ with the site's brand.
 The forms (`Components/`) and the profile's sections (`Components/Profile/`, `Passkeys/`, `TwoFactor/`) each do one
 thing over the client. The sign-in buttons for Google and the other providers draw each provider's own logo
 (`Components/Providers/`). When something goes wrong, they say so in the site's own words, through `AccountErrors`, a
-switch on Identity's codes. And after every write, they read again, so what you see is what's really stored.
+switch on Identity's codes. And after every write, they read again, so what you see is what's really stored. Somebody
+with more than one home or company also reads at the top of their profile which one they're using, with a link to
+switch, for a site that has no chat to switch from.
 
 The sign-in page takes an address to go back to, in `?returnUrl=`. `SafeReturn` checks it before it's followed: a
 page of this site is, and anything else becomes the site's home. The server holds the same rule for its own redirects
@@ -136,8 +149,9 @@ sent on from this page, but not while a code is asked for. Somebody signed in wh
 `/choose` first, and the page they were going to goes along in the address.
 
 Two pages, in `Pages/Tenants/`, are about which home or company a person uses. `WhichOnePage`, at `/choose`, lists their
-own by name, and one press picks one. Nothing is picked beforehand, and the one they are in now says so. Pressing that
-one takes them back and changes nothing. While a pick is on its way every row is off, and the pressed one says that it's
+own by name, and one press picks one. Nothing is picked beforehand, and the one they are in now says so. For somebody
+who switches, a line says that their other open tabs change with it. Pressing the one they are in takes them back and
+changes nothing. While a pick is on its way every row is off, and the pressed one says that it's
 opening. The next page is then loaded fresh, so nothing of the one before stays on the screen. Somebody with only one
 goes straight in without seeing the list. When the one they picked was taken away in the meantime, the page says so and
 shows what is left, with the cursor on the first row.
@@ -148,27 +162,54 @@ pages offer to sign out, and that leads to the sign-in page, where another accou
 
 *Decided in:* [ADR 0042](../adr/0042-the-web-shows-the-live-results.md).
 
-### 4. Passkeys
+### 4. The operator's sign-in
+
+Whoever runs the host gives a second step before the admin opens. Until they have, the framework's admin draws
+`OperatorSignIn`, in `Components/Operators/`, in the place of the page they asked for. The area names it, so the
+framework's web never has to know it. An ordinary sign-in stays as it is, and only the admin asks for more.
+
+The operator is already signed in, so the form names their account and asks for the password again with a code from
+their app. A passkey does it in one press, and an account without a password goes through its provider. Once the second
+step counts, `AccountState` knows it, the admin's door changes, and the page they wanted draws by itself, with the focus
+on its heading. An operator whose account has no second step reads how to set one up, with a link to
+[the guide](../guides/spawn-a-site.md#become-the-operator).
+
+A recovery code signs in but is no second step. It does let the operator set a new one up, for as long as the host
+allows (`Accounts:RecoveryMaxAge`). The API alone knows whether a sign-in may still do that, so the page asks it, and
+shows `OperatorSetUp` on a yes. That offers an authenticator app or a passkey, with the profile's own two sections, and
+says first that the old app's codes stop working. When it's done, one button leads back to signing in with the new
+step. When the time runs out half way, the page says so and starts again at the sign-in.
+
+*Decided in:* [ADR 0147](../adr/0147-one-account-many-tenants-the-host-names-the-product.md).
+
+### 5. Passkeys
 
 Passkeys live in `Components/Passkeys/` and `wwwroot/js/passkeys.js`. The script is a module with three functions,
 which the two components import through `JsModule` (`Scripts/AccountScripts` names its path). They pass the API's
 options to `navigator.credentials`, and hand the browser's credential back, untouched. A browser without the parsing
-helpers just doesn't see the form.
+helpers just doesn't see the form. `PasskeyList` tells whoever draws it when a passkey was added (`OnAdded`) and when
+adding one was refused or got no answer (`OnFailed`), which the operator's set-up goes by.
 
 *Decided in:* CL31.
 
-### 5. Two-factor
+### 6. Two-factor
 
 Two-factor lives in `Components/TwoFactor/` and `Client/TwoFactor/`. It shows the key as text, plus an
 `otpauth://` link with the site's host as the issuer (`OtpAuth`). The sign-in form has one second box for it, and so
 does the form after a provider's sign-in. Both read it the same way (`SecondStep`): digits are the app's code, and
 anything else is a recovery code.
 
-### 6. Words and styles
+On the profile, `TwoFactorSection` turns the app on and off and gives new recovery codes. The operator's set-up draws
+the same section with `IsStartingOver`: it then makes a new key at once and new recovery codes with the first code, and
+offers nothing to change after that. It says when the first code turned the app on (`OnTurnedOn`), and when a change was
+refused or got no answer (`OnFailed`).
+
+### 7. Words and styles
 
 The words are `AccountText`, in `Text/`, in English. A site can register its own copy before
 `AddLouisAgentAccounts()`, in its own language, as Puls does with its Afrikaans in its own repository. The words about
-homes and companies are in it too, so a site with another kind of customer says "practice" or "farm" instead.
+homes and companies are in it too, so a site with another kind of customer says "practice" or "farm" instead, and so are
+the operator's. A word names no time that a host can set, such as how long somebody is locked out.
 
 This library has no styles of its own. The card (`AccountShell`), the form boxes, the notices and the buttons are all
 controls of the framework's web, each with its styles beside it there. The build scopes and bundles them, so a site
@@ -203,7 +244,7 @@ src/web/LouisAgent.Web.Accounts/
 │                        # Tenants/ (OwnTenants, TenantChange, TenantChangeNote)
 ├── Components/          # ProviderButtons, ProviderNotice, LoginForm, ExternalCodeForm, RegisterForm;
 │                        # Profile/ (details, email, password, set password, linked logins, delete), Passkeys/ (list, sign in), TwoFactor/ (section),
-│                        # Providers/ (ProviderBrand, ProviderLogo)
+│                        # Providers/ (ProviderBrand, ProviderLogo), Operators/ (OperatorSignIn, OperatorSetUp)
 ├── Layout/              # AccountFrame, on SiteFrames.Account
 ├── Pages/               # login, register, confirm-email, forgot-password, reset-password, profile; Tenants/ (choose, no-access)
 ├── Scripts/             # AccountScripts, the passkeys module's path named once
@@ -223,8 +264,10 @@ interop in strict mode. `AccountMenuTests` covers the menu's real side, and `Acc
 `Access/` holds what a person may do, over `TenantsHost`, one load of a page whose API answers a test changes as it
 goes. `ChoiceGoneTests` hold when somebody is taken to choose and that it happens once, `MaySeeHostTests` who may see
 what belongs to the host, `AdminDoorTests` what stands before the admin for each person and when the menu shows the way
-there, and `ArrivalNoticeTests` what the next page says. `WhichOnePageTests` and `NoAccessPageTests` hold the two pages.
-`AccountStateTests`, in `Client/`, hold which answer is kept when two reads overlap.
+there, and `ArrivalNoticeTests` what the next page says. `KeptAdminKeyTests`, in `Access/Keys/`, hold that an old admin
+key goes once there are accounts, for each way into a site, that it stays without them, and that no call carries it.
+`WhichOnePageTests` and `NoAccessPageTests` hold the two pages, and `Components/Operators/` the operator's sign-in and
+set-up. `AccountStateTests`, in `Client/`, hold which answer is kept when two reads overlap.
 
 The framework's own rule tests, in `LouisAgent.Web.Tests`, read this library too. They check that it names no
 site, that its Razor holds no code, that its styles hold no fixed colour, and that every passkey call is in its
@@ -234,6 +277,9 @@ script.
 
 The authenticator key shows as text and a link, with no QR code to scan. A passkey can be added and removed, but its
 name can't be changed after it's made.
+
+An old admin key goes once a page of the site learns of the accounts. A page that asks nothing of the accounts, calls no
+API and draws no arrival notice leaves it where it is, unused, until the next page that does.
 
 ## Related docs
 

@@ -1,4 +1,5 @@
 using LouisAgent.Accounts.Contracts;
+using LouisAgent.Web.Storage;
 
 namespace LouisAgent.Web.Accounts.Client;
 
@@ -9,9 +10,10 @@ namespace LouisAgent.Web.Accounts.Client;
 /// </summary>
 /// <remarks>
 /// A scoped state with a <c>Changed</c> event, the way the chat's states work (the Razor rule: change travels through
-/// a state's event, and a page never keeps its own copy).
+/// a state's event, and a page never keeps its own copy). As every way to learn of accounts ends here, this is also
+/// where an admin key kept from before them leaves the browser.
 /// </remarks>
-public sealed class AccountState(AccountApi api)
+public sealed class AccountState(AccountApi api, ChatStore store)
 {
     /// <summary>The read that is going, or the last one; none before the first.</summary>
     private Task<bool>? _refreshing;
@@ -50,11 +52,16 @@ public sealed class AccountState(AccountApi api)
     /// Reads the person anew, and says whether an answer came. Whoever asks while such a read is going waits for that
     /// one, and an instance found to have no accounts isn't asked again.
     /// </summary>
-    public Task<bool> TryRefreshAsync()
-    {
-        if (this is { Loaded: true, Enabled: false }) return Task.FromResult(true);
+    public Task<bool> TryRefreshAsync() =>
+        this is { Loaded: true, Enabled: false } ? Task.FromResult(true) : TryReadAnewAsync();
 
-        if (_refreshing is not { IsCompleted: false }) _refreshing = ReadAsync(isWhole: !Loaded);
+    /// <summary>
+    /// As <see cref="TryRefreshAsync"/>, and an instance found to have no accounts is asked again, since a page can
+    /// have been open from before it had them.
+    /// </summary>
+    public Task<bool> TryReadAnewAsync()
+    {
+        if (_refreshing is not { IsCompleted: false }) _refreshing = ReadAsync(isWhole: !Loaded || !Enabled);
         return _refreshing;
     }
 
@@ -64,6 +71,7 @@ public sealed class AccountState(AccountApi api)
     public void Set(AccountInfo? me)
     {
         Enabled |= me is not null;
+        if (Enabled) ForgetAdminKey();
         // Nobody signed in says nothing of whether there are accounts, so what wasn't known stays so.
         Keep(++_begun, me, isKnown: Loaded || Enabled);
     }
@@ -80,8 +88,10 @@ public sealed class AccountState(AccountApi api)
         try
         {
             bool enabled = isWhole ? await api.EnabledAsync() : Enabled;
+            if (enabled) ForgetAdminKey();
             var me = enabled ? await api.MeAsync() : null;
-            if (number < _kept) return Loaded;
+            // An older answer is let go, and one that there are still no accounts changes nothing.
+            if (number < _kept || (!enabled && this is { Loaded: true, Enabled: false })) return Loaded;
 
             Enabled = enabled;
             Keep(number, me, isKnown: true);
@@ -93,6 +103,15 @@ public sealed class AccountState(AccountApi api)
         }
 
         return Loaded;
+    }
+
+    /// <summary>
+    /// There are accounts, and a sign-in opens the admin with them, so a key kept from before has no more use here.
+    /// </summary>
+    private void ForgetAdminKey()
+    {
+        // This page lets go of it at once, and nothing here waits for the browser to take it out of its storage.
+        _ = store.ForgetAdminKeyAsync();
     }
 
     /// <summary>Keeps this person, as what was read or set under this number, and tells everybody.</summary>

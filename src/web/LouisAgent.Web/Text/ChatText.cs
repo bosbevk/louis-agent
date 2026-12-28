@@ -129,6 +129,10 @@ public sealed record ChatText
     public string SearchOpen { get; init; } = "open";
 
     public string HideSidebar { get; init; } = "Hide the sidebar";
+
+    /// <summary>A notice's closing button, read aloud.</summary>
+    public string Close { get; init; } = "Close";
+
     public string CloseMenu { get; init; } = "Close the menu";
     public string OpenMenu { get; init; } = "Open the menu";
     public string ResizeSidebar { get; init; } = "Drag to change the width · double-click to reset";
@@ -183,8 +187,7 @@ public sealed record ChatText
     public string ChatMany { get; init; } = "chats";
 
     public string CreditsNote { get; init; } =
-        "No subscription: you pay only for the questions you ask, subagents included. From the chats in this " +
-        "browser.";
+        "No subscription: you pay only for the questions you ask, subagents included. From the chats in this browser.";
 
     public string BuyCredits { get; init; } = "Buy credits";
 

@@ -174,10 +174,39 @@ public sealed record AccountText
 
     // Which home or company: where they are, and the way to another. {0} is its name.
     public string SwitchTenant { get; init; } = "Switch home or company";
-    public string UsingNow { get; init; } = "You're using {0}";
+    public string UsingNow { get; init; } = "You're using {0}.";
     public string Switch { get; init; } = "Switch";
     public string Switched { get; init; } = "You're now using {0}.";
     public string SwitchedByItself { get; init; } = "You're now using {0}. What you had typed wasn't sent.";
+
+    // The admin: the way to it, and the operator's sign-in in an admin page's place.
+    public string Admin { get; init; } = "Admin";
+    public string OperatorSignIn { get; init; } = "Operator sign-in";
+
+    public string OperatorSignInIntro { get; init; } =
+        "The admin asks for a second step: a passkey, or your password and a code.";
+
+    public string CodeOrRecoveryCode { get; init; } = "Code from your app, or a recovery code";
+    public string WrongPasswordOrCode { get; init; } = "Wrong password or code.";
+    public string MayNotSignInYet { get; init; } = "This account may not sign in yet.";
+
+    public string NoSecondStep { get; init; } =
+        "This account has no second step. Set one up with the operator setting off.";
+
+    public string NoSecondStepYet { get; init; } =
+        "No second step yet? Set one up with the operator setting off.";
+
+    public string HowToBecomeTheOperator { get; init; } = "How to become the operator";
+
+    // The operator's new second step, after a recovery code. How long there is for it is a setting of the host's.
+    public string SetUpSecondStep { get; init; } =
+        "Set up a new second step, then sign in with it. You have a limited time from your recovery code.";
+
+    public string OldAppStopsWorking { get; init; } = "The old app's codes stop working as soon as you start.";
+    public string SetUpAnApp { get; init; } = "Set up an authenticator app";
+    public string UseAPasskey { get; init; } = "Use a passkey";
+    public string SignInWithIt { get; init; } = "Sign in with it";
+    public string SetUpTooLate { get; init; } = "The time is over. Sign in with a recovery code to start again.";
 
     public string SignOut { get; init; } = "Sign out";
     public string Guest { get; init; } = "Guest";

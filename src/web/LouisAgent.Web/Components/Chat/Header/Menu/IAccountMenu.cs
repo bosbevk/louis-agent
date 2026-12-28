@@ -37,6 +37,14 @@ public interface IAccountMenu
     /// </summary>
     bool ShowsAdmin { get; }
 
+    /// <summary>The site's word for the way to the admin.</summary>
+    string AdminLabel { get; }
+
+    /// <summary>
+    /// The sentence that names the home or company the person is using now; none while its name isn't known.
+    /// </summary>
+    string? UsingNow { get; }
+
     /// <summary>The site's words for the sign-in and register links.</summary>
     string SignInLabel { get; }
 

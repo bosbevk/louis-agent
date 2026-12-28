@@ -17,14 +17,17 @@ internal sealed class TabStorage(bool isBlocked = false) : IJSRuntime
         object? answer = null;
         switch (identifier)
         {
-            case "sessionStorage.getItem":
+            case "sessionStorage.getItem" or "localStorage.getItem":
                 answer = Kept.GetValueOrDefault(key);
                 break;
-            case "sessionStorage.setItem":
+            case "sessionStorage.setItem" or "localStorage.setItem":
                 Kept[key] = (string)args[1]!;
                 break;
             case "sessionStorage.removeItem" or "localStorage.removeItem":
                 Kept.Remove(key);
+                break;
+            case "import":
+                answer = new QuietModule();
                 break;
         }
 
@@ -34,4 +37,16 @@ internal sealed class TabStorage(bool isBlocked = false) : IJSRuntime
     /// <summary>The note never sets a limit on a call of its own.</summary>
     public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken,
         object?[]? args) => throw new NotSupportedException();
+
+    /// <summary>A script a page loads, which answers every call with nothing: a browser without passkeys.</summary>
+    private sealed class QuietModule : IJSObjectReference
+    {
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) =>
+            ValueTask.FromResult(default(TValue)!);
+
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken,
+            object?[]? args) => throw new NotSupportedException();
+
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
 }

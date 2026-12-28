@@ -27,6 +27,10 @@ public sealed class NoAccounts : IAccountMenu
 
     public bool ShowsAdmin => true;
 
+    public string AdminLabel => "Admin";
+
+    public string? UsingNow => null;
+
     public string SignInLabel => "";
 
     public string RegisterLabel => "";

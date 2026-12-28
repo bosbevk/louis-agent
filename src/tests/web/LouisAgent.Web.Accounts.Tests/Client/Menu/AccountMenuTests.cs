@@ -76,6 +76,7 @@ public class AccountMenuTests
             Tenants = TenantsHost.Own(own)
         };
         var before = (page.Menu.TenantName, page.Menu.HasSeveralTenants);
+        string? saidBefore = page.Menu.UsingNow;
         var drawn = new List<string?>();
         page.Menu.Changed += () => drawn.Add(page.Menu.TenantName);
 
@@ -86,6 +87,8 @@ public class AccountMenuTests
         {
             Assert.That(before, Is.EqualTo(((string?)null, false)), "nothing before it is read");
             Assert.That(page.Menu.TenantName, Is.EqualTo("Wobbly Teapot House"));
+            Assert.That((saidBefore, page.Menu.UsingNow),
+                Is.EqualTo(((string?)null, "You're using Wobbly Teapot House.")));
             Assert.That(page.Menu.HasSeveralTenants, Is.EqualTo(hasSeveral));
             Assert.That(drawn.LastOrDefault(), Is.EqualTo("Wobbly Teapot House"), "the menu draws again with it");
             Assert.That(page.Asked.Count(route => route == "account/tenants"), Is.EqualTo(1));

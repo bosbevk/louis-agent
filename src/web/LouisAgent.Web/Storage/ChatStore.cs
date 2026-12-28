@@ -52,6 +52,8 @@ public sealed class ChatStore(IJSRuntime js, ChatSettings settings, string? chat
     {
         settings.ApiKey = await ReadAsync(ApiKeyKey);
         settings.AdminKey = await ReadAsync(AdminKeyKey);
+        // Taken away before this read or during it, it stays away.
+        if (settings.IsAdminKeyForgotten) await ForgetAdminKeyAsync();
         string? json = await ReadAsync(_chatsKey);
         try
         {
@@ -127,16 +129,25 @@ public sealed class ChatStore(IJSRuntime js, ChatSettings settings, string? chat
     public async Task SaveAdminKeyAsync(string? adminKey)
     {
         settings.AdminKey = string.IsNullOrWhiteSpace(adminKey) ? null : adminKey.Trim();
+        settings.IsAdminKeyForgotten = false;
         await KeepAsync(AdminKeyKey, settings.AdminKey);
         AdminKeySaved?.Invoke();
     }
 
-    /// <summary>Takes the admin portal's key out of this browser, where a sign-in opens the admin instead.</summary>
+    /// <summary>
+    /// Takes the admin portal's key out of this browser, where a sign-in opens the admin instead. A store that reads
+    /// the browser after this doesn't bring it back.
+    /// </summary>
     public Task ForgetAdminKeyAsync()
     {
         settings.AdminKey = null;
+        settings.IsAdminKeyForgotten = true;
         return KeepAsync(AdminKeyKey, null);
     }
+
+    /// <summary>Whether this browser still keeps an admin key, also before the store was read.</summary>
+    public async Task<bool> KeepsAdminKeyAsync() =>
+        !string.IsNullOrWhiteSpace(settings.AdminKey ?? await ReadAsync(AdminKeyKey));
 
     /// <summary>Keeps the chat's API key in this browser.</summary>
     public async Task SaveApiKeyAsync(string? apiKey)

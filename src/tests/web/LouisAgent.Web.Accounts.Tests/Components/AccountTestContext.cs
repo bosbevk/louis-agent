@@ -27,7 +27,7 @@ internal static class AccountTestContext
         var handler = new StubHandler(answer);
         ctx.Services.AddSingleton(
             new AccountApi(new HttpClient(handler) { BaseAddress = new Uri("http://localhost/") }));
-        ctx.Services.AddSingleton(sp => new AccountState(sp.GetRequiredService<AccountApi>()));
+        ctx.Services.AddSingleton<AccountState>();
         ctx.Services.AddSingleton(new AccountText());
         ctx.Services.AddSingleton<OwnTenants>();
         ctx.Services.AddSingleton<TenantChangeNote>();

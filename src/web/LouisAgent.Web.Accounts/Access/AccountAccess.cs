@@ -78,17 +78,17 @@ public sealed class AccountAccess : IAccountAccess
     public async Task<AdminDoor> ReadAdminDoorAsync()
     {
         if (!_state.Loaded) await _state.TryRefreshAsync();
-        // A sign-in opens the admin here, so a key kept from before has no more use in this browser.
-        if (_state is { Loaded: true, Enabled: true }) await _store.ForgetAdminKeyAsync();
         return AdminDoor;
     }
 
     /// <inheritdoc />
-    public Task ReadAdminDoorAnewAsync() => _state.TryRefreshAsync();
+    public Task ReadAdminDoorAnewAsync() => _state.TryReadAnewAsync();
 
     /// <inheritdoc />
     public async Task<string?> TakeArrivalNoticeAsync()
     {
+        // A landing page asks nothing else of the accounts, and an admin key kept from before goes once they are read.
+        if (await _store.KeepsAdminKeyAsync()) await ReadAdminDoorAsync();
         if (await _note.TakeAsync() is not { } change) return null;
 
         await _tenants.ReadAsync();

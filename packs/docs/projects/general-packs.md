@@ -222,6 +222,10 @@ The git pack's is what changed, beside the diff that's open:
 
 ![The changes view holds the staged and unstaged groups beside the open diff, and hands a review to the chat](diagrams/LouisAgent.Packs.Git.Web-components-changes.svg)
 
+The workspace and its git belong to the host itself, not to a customer. So both packs' views first ask the web's
+`IAccountAccess` whether this person may see them. Until that's a yes they draw nothing and read nothing, and on a site
+without accounts it's always a yes. The API refuses the same calls by itself.
+
 **Tests** are in `packs/tests/`, one project per pack, and a `.integration-tests` project where a tool starts a process.
 `APackInstallsAsAPackageTests` proves a pack runs from a NuGet package with no engine in its dependencies.
 
