@@ -8,6 +8,9 @@ namespace LouisAgent.Web.Controls.Rows;
 /// </summary>
 public partial class RowButton
 {
+    private ElementReference _button;
+    private bool _isPressed, _wasOff;
+
     /// <summary>The row's first line.</summary>
     [Parameter, EditorRequired]
     public string Heading { get; set; } = "";
@@ -35,6 +38,30 @@ public partial class RowButton
     [Parameter]
     public EventCallback OnClick { get; set; }
 
+    /// <summary>Whether it is the one the person is on now.</summary>
+    [Parameter]
+    public bool Current { get; set; }
+
+    /// <summary>Puts the focus on the row, as a page does when the row that was pressed is gone.</summary>
+    public ValueTask FocusAsync() => _button.FocusAsync();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // A browser drops the focus of a button that is turned off, so a pressed row takes it back once it is on.
+        bool isOnAgain = _wasOff && !Disabled;
+        _wasOff = Disabled;
+        if (!isOnAgain || !_isPressed) return;
+
+        _isPressed = false;
+        await _button.FocusAsync();
+    }
+
     /// <summary>A press that arrives while the row is disabled does nothing.</summary>
-    private Task PressAsync() => Disabled ? Task.CompletedTask : OnClick.InvokeAsync();
+    private Task PressAsync()
+    {
+        if (Disabled) return Task.CompletedTask;
+
+        _isPressed = true;
+        return OnClick.InvokeAsync();
+    }
 }

@@ -1,2 +1,9 @@
-@* A quiet line of words, its whole on a hover where it is cut short. *@
-<span class="muted" title="@Title">@Text</span>
+@* A quiet line of words, its whole on a hover where it is cut short, one part of it in bold where it is asked. *@
+@if (Bold is null)
+{
+    <span class="muted" title="@Title">@Text</span>
+}
+else
+{
+    <span class="muted" title="@Title">@Before<strong class="text-break">@Bold</strong>@After</span>
+}

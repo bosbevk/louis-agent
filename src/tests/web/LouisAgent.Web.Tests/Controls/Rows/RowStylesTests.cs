@@ -57,6 +57,28 @@ public class RowStylesTests
     public void AButtonRowsEnd_TakesHalfTheRowAtTheMost() =>
         Assert.That(FoldedSheet.Read(Button), Does.Contain("&-end { max-width: 50%; }"));
 
+    /// <summary>The name is what a person looks for, so a button row writes it large and bold.</summary>
+    [Test]
+    public void AButtonRowsName_IsLargeAndBold() =>
+        Assert.That(FoldedSheet.Read(Button), Does.Contain("&-heading { font-size: 16px; font-weight: 700; }"));
+
+    /// <summary>Each row is alone in its list item, so the list draws the line under all but the last.</summary>
+    [Test]
+    public void AListOfRows_PartsThemWithALine() =>
+        Assert.That(FoldedSheet.Read("src/web/LouisAgent.Web/Controls/Rows/RowList.razor.scss"),
+            Does.Contain("::deep li:not(:last-child) > .row-link { @include surface.rule(bottom); }"));
+
+    /// <summary>The current row of either kind is tinted by the same rule.</summary>
+    [Test]
+    public void TheCurrentRow_IsTinted_InBothKinds() =>
+        Assert.That(FoldedSheet.Read(Shared), Does.Contain("&.is-current {"));
+
+    /// <summary>The arrow a row ends with is in the icon set, or the row would end in a blank square.</summary>
+    [Test]
+    public void TheArrowARowEndsWith_IsInTheIconSet() =>
+        Assert.That(FoldedSheet.Read("src/web/LouisAgent.Web/Styles/web/chat/_bars.scss"),
+            Does.Contain(".i-chevron-right {"));
+
     /// <summary>
     /// A row that waits says why, so it is written in the theme's quiet words at full strength, not faded as a
     /// disabled button is.

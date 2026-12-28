@@ -1,6 +1,7 @@
 using LouisAgent.Accounts.Contracts;
 using LouisAgent.Web.Accounts.Client;
 using LouisAgent.Web.Accounts.Client.Navigation;
+using LouisAgent.Web.Accounts.Pages.Tenants;
 using LouisAgent.Web.Accounts.Text;
 using Microsoft.AspNetCore.Components;
 
@@ -41,6 +42,13 @@ public partial class LoginPage
         if (State.SignedIn && !AsksForCode) GoOn();
     }
 
-    /// <summary>Sends the person on to the page they came from.</summary>
-    private void GoOn() => Navigation.NavigateTo(SafeReturn.Of(ReturnUrl));
+    /// <summary>The page that asks which tenant, keeping where the person was going.</summary>
+    private string WhichOne => ReturnUrl is null
+        ? WhichOnePage.Address
+        : $"{WhichOnePage.Address}?returnUrl={Uri.EscapeDataString(ReturnUrl)}";
+
+    /// <summary>
+    /// Sends the person on to the page they came from, by way of picking a tenant when they are in none yet.
+    /// </summary>
+    private void GoOn() => Navigation.NavigateTo(State.Me is { TenantId: null } ? WhichOne : SafeReturn.Of(ReturnUrl));
 }

@@ -75,7 +75,8 @@ public class RowButtonTests
 
         var end = row.Find(".row-link-end");
 
-        Assert.That(end.ClassList, Does.Contain("flex-shrink-0"));
+        // A box of its own that centres what it holds, so an arrow stands level with the row's middle.
+        Assert.That(end.ClassList, Is.SupersetOf(new[] { "flex-shrink-0", "d-flex", "align-items-center" }));
     }
 
     /// <summary>A named row shows its two lines and its end figure.</summary>

@@ -1,5 +1,6 @@
 using LouisAgent.Web.Controls.Actions;
 using LouisAgent.Web.Controls.Actions.Buttons;
+using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Tests.Controls.Actions.Buttons;
 
@@ -20,6 +21,42 @@ public class PressButtonTests
             .Find("button");
 
         Assert.That(button.ClassList, Is.EquivalentTo(new[] { "btn", drawn }));
+    }
+
+    /// <summary>A button that is off says so, and a press that reaches it does nothing.</summary>
+    [Test]
+    public void ADisabledButton_DoesNothing()
+    {
+        using var ctx = new BunitContext();
+        int presses = 0;
+
+        var button = ctx.Render<PressButton>(p => p.Add(b => b.Text, "Try again").Add(b => b.Disabled, true)
+            .Add(b => b.OnClick, () => presses++)).Find("button");
+        button.Click();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(button.HasAttribute("disabled"), Is.True);
+            Assert.That(presses, Is.Zero);
+        });
+    }
+
+    /// <summary>A browser drops the focus of a button that is turned off, so a pressed one takes it back.</summary>
+    [Test]
+    public void APressedButton_TakesTheFocusBack_OnceItIsOnAgain()
+    {
+        using var ctx = new BunitContext();
+        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        var button = ctx.Render<PressButton>(p => p.Add(b => b.Text, "Try again"));
+        // Read at the first draw, since a later one leaves the reference out of the markup.
+        string? drawn = button.Find("button").GetAttribute("blazor:elementReference");
+
+        button.Find("button").Click();
+        button.Render(p => p.Add(b => b.Disabled, true));
+        button.Render(p => p.Add(b => b.Disabled, false));
+
+        var focused = (ElementReference)ctx.JSInterop.VerifyFocusAsyncInvoke().Arguments[0]!;
+        Assert.That(focused.Id, Is.EqualTo(drawn));
     }
 
     /// <summary>The button says what it does, is named by its part, and reports a press.</summary>

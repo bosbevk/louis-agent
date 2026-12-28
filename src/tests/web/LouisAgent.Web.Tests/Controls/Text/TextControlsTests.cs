@@ -1,5 +1,6 @@
 using LouisAgent.Web.Controls.Lists;
 using LouisAgent.Web.Controls.Text;
+using LouisAgent.Web.Testing.Styles.Sheets;
 
 namespace LouisAgent.Web.Tests.Controls.Text;
 
@@ -26,6 +27,33 @@ public class TextControlsTests
             Assert.That(cut.Find("p.summary code").TextContent, Is.EqualTo("LouisAgent.Core"));
         });
     }
+
+    /// <summary>A quiet line can set one part in bold, such as an email, where its words have a hole.</summary>
+    [Test]
+    public void AQuietLinesBoldPart_StandsInItsHole()
+    {
+        using var ctx = new BunitContext();
+
+        var cut = ctx.Render<QuietLine>(parameters => parameters
+            .Add(line => line.Text, "You signed in as {0}. Give them this email.")
+            .Add(line => line.Bold, "sam@x.test"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.Find("span.muted").TextContent,
+                Is.EqualTo("You signed in as sam@x.test. Give them this email."));
+            Assert.That(cut.Find("strong").TextContent, Is.EqualTo("sam@x.test"));
+            Assert.That(cut.Find("strong").ClassList, Is.EquivalentTo(new[] { "text-break" }));
+        });
+    }
+
+    /// <summary>
+    /// The bold part wears the theme's words' colour, which Bootstrap's own class for it wouldn't give in dark.
+    /// </summary>
+    [Test]
+    public void AQuietLinesBoldPart_WearsTheThemesWordColour() =>
+        Assert.That(FoldedSheet.Read("src/web/LouisAgent.Web/Styles/web/base/_elements.scss"),
+            Does.Contain(".muted strong { color: var(--bs-body-color); }"));
 
     /// <summary>A term list draws each entry's names as code and its sentence, with its own code as code.</summary>
     [Test]

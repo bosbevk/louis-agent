@@ -1,5 +1,6 @@
 using System.Reflection;
 using LouisAgent.Web.Accounts.Pages;
+using LouisAgent.Web.Accounts.Pages.Tenants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
 
@@ -12,9 +13,9 @@ namespace LouisAgent.Web.Accounts.Tests.Pages;
 /// </summary>
 public class PublicPagesTests
 {
-    /// <summary>Of the account pages, only the profile is behind a sign-in.</summary>
+    /// <summary>Of the account pages, only those about a signed-in person are behind a sign-in.</summary>
     [Test]
-    public void OnlyTheProfile_IsBehindASignIn()
+    public void OnlyASignedInPersonsPages_AreBehindASignIn()
     {
         var pages = AccountLibrary.Assembly.GetTypes()
             .Where(type => type.GetCustomAttributes<RouteAttribute>().Any()).ToList();
@@ -24,7 +25,8 @@ public class PublicPagesTests
         Assert.Multiple(() =>
         {
             Assert.That(pages, Has.Count.GreaterThanOrEqualTo(6), "the account pages were found");
-            Assert.That(behindASignIn, Is.EqualTo(new[] { typeof(ProfilePage) }));
+            Assert.That(behindASignIn,
+                Is.EquivalentTo(new[] { typeof(ProfilePage), typeof(WhichOnePage), typeof(NoAccessPage) }));
         });
     }
 }

@@ -159,6 +159,29 @@ public class LoginPageTests
         });
     }
 
+    /// <summary>
+    /// Somebody signed in who is in no tenant yet is asked which one, and keeps where they were going.
+    /// </summary>
+    [TestCase("login?returnUrl=%2Fgesels", "http://localhost/choose?returnUrl=%2Fgesels")]
+    [TestCase("login", "http://localhost/choose")]
+    public void SomeoneInNoTenantYet_IsAskedWhichOne(string address, string goesTo)
+    {
+        var (ctx, _) = AccountTestContext.New(request =>
+            request.RequestUri!.AbsolutePath.EndsWith("/me", StringComparison.Ordinal)
+                ? AccountTestContext.Reply(HttpStatusCode.OK,
+                    AccountTestContext.Ann.Replace("\"tenantId\":\"home\",", "", StringComparison.Ordinal))
+                : AccountTestContext.Reply(HttpStatusCode.OK, """{"providers":[]}"""));
+        using var __ = ctx;
+        var navigation = ctx.Services.GetRequiredService<NavigationManager>();
+        navigation.NavigateTo(address);
+        string asked = navigation.Uri;
+
+        var cut = ctx.Render<LoginPage>();
+        cut.WaitForState(() => navigation.Uri != asked);
+
+        Assert.That(navigation.Uri, Is.EqualTo(goesTo));
+    }
+
     [Test]
     public void SomeoneSignedIn_IsSentOn_ToOneOfOurPages()
     {

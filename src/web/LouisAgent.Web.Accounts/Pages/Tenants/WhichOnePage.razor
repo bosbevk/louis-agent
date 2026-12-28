@@ -1,0 +1,42 @@
+@page "/choose"
+@layout AccountFrame
+@using LouisAgent.Web.Controls.Actions.Buttons
+@using LouisAgent.Web.Controls.Icons
+@using LouisAgent.Web.Controls.Rows
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+@* "Which home or company?": the person's own tenants by name, nothing picked beforehand, one press picks one. Drawn
+   with the framework's controls (ADR 0125). *@
+
+<PageTitle>@Words.Title</PageTitle>
+
+<PageTop Title="@Words.Title" Lead="@Words.Intro">
+    <Below>
+        @if (IsSwitch)
+        {
+            <QuietLine Text="@Words.OtherTabs"/>
+        }
+    </Below>
+</PageTop>
+<FormNotice Message="@_notice" IsError="true"/>
+@if (_choices is not null)
+{
+    <RowList Items="_choices" Context="choice">
+        <RowButton @key="choice.Id" @ref="_rows[choice.Id]" Heading="@choice.Name" SecondLine="@SecondLineOf(choice)"
+                   Current="choice.Chosen" Disabled="@(_opening is not null)" OnClick="() => PickAsync(choice)">
+            <End><Icon Name="chevron-right"/></End>
+        </RowButton>
+    </RowList>
+}
+else if (_notice is null)
+{
+    <QuietLine Text="@Words.Loading"/>
+}
+@if (State.Me is { } me)
+{
+    <QuietLine Text="@string.Format(Words.SignedInAs, me.Email)"/>
+    <ButtonRow Columns="1">
+        <PressButton Kind="ButtonKind.Quiet" Text="@Words.SignOutForAnother" OnClick="SignOutAsync"/>
+    </ButtonRow>
+}

@@ -11,4 +11,5 @@
     &-body { gap: 2px; min-width: 0; }
     &-heading { font-weight: 600; }
     &:hover:not(:disabled) .row-link-body > :first-child { text-decoration: underline; }
+    &.is-current { @include surface.panel(var(--bs-secondary-bg)); border-radius: 8px; font-weight: 600; }
 }

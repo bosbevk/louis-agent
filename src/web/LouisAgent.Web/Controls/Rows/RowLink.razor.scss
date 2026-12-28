@@ -1,10 +1,8 @@
 @use "web/tools/list-row";
-@use "web/tools/surface";
 
 .row-link {
     min-height: 24px;
     @include list-row.row();
 
     &-body { display: flex; flex-direction: column; }
-    &.is-current { @include surface.panel(var(--bs-secondary-bg)); border-radius: 8px; font-weight: 600; }
 }
