@@ -24,7 +24,8 @@ public sealed class SiteAreas(IReadOnlyList<SiteArea> areas)
     public IReadOnlyList<Type> AdminCards { get; } = [.. areas.Select(area => area.AdminCard).OfType<Type>()];
 
     /// <summary>
-    /// The component that asks whoever runs the host for their second step; none on a site that names no accounts.
+    /// The component that asks whoever runs the host for their second step, the first area's that names one; none on a
+    /// site that names no accounts.
     /// </summary>
     public Type? OperatorSignIn { get; } = areas.Select(area => area.OperatorSignIn).OfType<Type>().FirstOrDefault();
 

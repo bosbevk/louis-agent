@@ -356,12 +356,12 @@ public class RouteDoorsTests
         [.. Everyone.Where(caller => caller.Person is not null && caller != Olive)];
 
     /// <summary>
-    /// What the pages don't draw for a member: the workspace's files, git, the models' profiles, a skill's decision,
-    /// and the admin's overview, prompts, packs' screens, uploads, evals and budgets.
+    /// What the pages don't draw for a member: the agents' names, the workspace's files, git, the models' profiles, a
+    /// skill's decision, and the admin's overview, prompts, packs' screens, uploads, evals and budgets.
     /// </summary>
     private static readonly string[] LeftOut =
     [
-        "GET /v1/workspace/entries", "GET /v1/workspace/file", "GET /v1/git/status", "GET /v1/git/diff",
+        "GET /v1/identities", "GET /v1/workspace/entries", "GET /v1/workspace/file", "GET /v1/git/status", "GET /v1/git/diff",
         "POST /v1/git/stage", "POST /v1/git/unstage", "POST /v1/git/discard", "GET /v1/git/commits",
         "POST /v1/git/commits", "GET /v1/git/commits/{sha}", "GET /v1/git/branches", "GET /v1/git/branches/{**name}",
         "DELETE /v1/git/branches/{**name}", "POST /v1/git/merge", "GET /v1/llm-profiles",
