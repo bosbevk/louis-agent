@@ -87,6 +87,27 @@ sign-in, or it doesn't start. [Setup](../SETUP.md#the-keys-behind-every-sign-in)
 With accounts off and no product named, there is nothing to set. Remove the copied entries then, because a named
 product limits the addresses even without accounts.
 
+## When somebody belongs to more than one
+
+One account can belong to several homes or companies, and the person uses one at a time. A new account joins your
+product's open tenant and no other, and no page adds it to another yet, so a second membership is a row in the accounts
+database.
+
+Somebody with one goes straight in. With several they see *Which home or company?* at `/choose` when they sign in, and
+pick one. Somebody with none reads that they don't have access yet, and whom to ask. To switch later, they press *Switch
+home or company* at the foot of the chat's sidebar or in its profile menu, or *Switch* on their profile page. The choice
+is kept in the sign-in, which every tab in that browser shares, so a switch changes their other open tabs too. The next
+page says *You're now using* the one they picked.
+
+If the one they are using is taken away, the next call that would use it is refused and nothing is done. What they had
+typed isn't sent on. With one left, it is chosen for them and the page says so. With several left, the page says *You
+can't use that one any more.* and they pick. With none left, they get the no-access page and can sign out.
+
+Chats aren't kept apart by home or company yet. After a switch, a person's own earlier chats still show in that browser.
+
+A site without the chat puts the framework's `ArrivalNotice` at the top of its page, so its people read where they are
+now.
+
 ## Become the operator
 
 With accounts on, the site's admin doesn't open with a key. It opens for the operator: a person your settings name,
@@ -135,8 +156,11 @@ dotnet user-secrets set "Api:ApiKey" "a key of your own" --project demos/acme/ho
 
 7. **Start the program again.** `/account/me` now says `"operator": "ready"`, and `/admin` opens.
 
+Sign in at `/login` before you open `/admin`. To anybody signed out an admin page reads as not found, at the operator's
+address too.
+
 A second step counts for twelve hours, which `Accounts:SecondStepMaxAge` changes. When the admin pages stop reading,
-sign out and in again with your code. A key typed into one of them opens nothing here. No browser is remembered for an
+sign out and in again with your code. With accounts on the admin asks for no key. No browser is remembered for an
 operator, at any address, so each sign-in with the password asks for the code.
 
 **If an account was named too early**, without a second step, or the way back below broke off halfway, finish it through

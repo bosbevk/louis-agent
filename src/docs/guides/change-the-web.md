@@ -37,7 +37,8 @@ One trap: a site's page redraws for its own reasons, and that sets the frame's p
 
 The sign-in, registration, confirmation, reset and profile pages belong to the account library,
 `src/web/LouisAgent.Web.Accounts` ([its doc](../projects/LouisAgent.Web.Accounts.md)), and they're the same on every
-site that has accounts.
+site that has accounts. So are the two pages about which home or company somebody uses, `/choose` and `/no-access`
+([what people see there](spawn-a-site.md#when-somebody-belongs-to-more-than-one)).
 
 A site opts in by naming the area, `.Accounts(typeof(AccountLayout))`, among its areas, beside a project reference and
 two `@using` lines in `_Imports.razor` (`LouisAgent.Web.Accounts` and `LouisAgent.Web.Accounts.Components`). That one

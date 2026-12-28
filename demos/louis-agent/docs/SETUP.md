@@ -99,6 +99,19 @@ and with it the store; the MCP server's two profiles, `mcp-http` and `mcp-stdio`
 CLI's and the ACP server's profiles need no port. A setting the container is given is in the development file too, so
 a debug run sees what the container sees. Which web app the API serves is the build's choice.
 
+## Turning accounts on
+
+The demo's Development and Docker settings let a visitor talk to the guide without signing in (`Api:Door:Identities`).
+A host can't have that visitors' door and accounts at once, so it stops at start and says so. When you turn accounts on,
+empty the door in the environment of the API:
+
+```bash
+Api__Door__Identities__0=
+```
+
+Accounts also need a database, the operator and the rest the framework asks for
+([Configuration](../../../src/docs/SETUP.md#the-operator)).
+
 ## The coding agent's own settings
 
 These are compose's own, read only by this stack's compose file from `config/.env`. No program reads them: compose
