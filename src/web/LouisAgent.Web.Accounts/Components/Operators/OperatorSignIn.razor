@@ -1,0 +1,47 @@
+@* What asks whoever runs the host for their second step, in an admin page's place: the password again with a code, or a
+   passkey; an account without a password goes through its provider. A sign-in that may set a second step up, as one
+   with a recovery code may, is offered that instead. Drawn with the framework's controls (ADR 0125). *@
+
+<PageTitle>@Words.Title · Admin</PageTitle>
+
+<PageTop Title="@Words.Title" Lead="@Words.Lead"/>
+
+@if (_mayChange is { } mayChange && State.Me is { } me)
+{
+    <Grid Columns="2">
+        <GridCell>
+            <Panel Part="operator-sign-in">
+                <ChildContent>
+                    <FormNotice Message="@_said?.Message" Details="_said?.Details ?? []" IsError="@_isError"/>
+                    @if (mayChange)
+                    {
+                        <OperatorSetUp Me="me" OnDone="SignInWithIt" OnTooLate="StartAgain"/>
+                    }
+                    else if (me.HasPassword)
+                    {
+                        @if (_hasNoSecondStep)
+                        {
+                            <QuietLine Text="@Words.NoSecondStep"/>
+                            <PlainLink Text="@Words.Guide" Href="@GuideLink" NewTab="true"/>
+                        }
+                        <FormBox OnSubmit="SignInAsync">
+                            <QuietLine Text="@string.Format(Text.SignedInAs, me.Email)"/>
+                            <PasswordField Label="@Text.Password" @bind-Value="_password"/>
+                            <TextField Label="@Words.Code" Kind="TextKind.OneTimeCode" @bind-Value="_code"/>
+                            <SubmitButton Text="@Text.SignIn" Disabled="@_busy"/>
+                        </FormBox>
+                        <PasskeySignIn/>
+                    }
+                    else
+                    {
+                        <QuietLine Text="@string.Format(Text.SignedInAs, me.Email)"/>
+                        <PasskeySignIn/>
+                        <ProviderButtons ReturnUrl="@Here"/>
+                        <QuietLine Text="@Words.NoSecondStepYet"/>
+                        <PlainLink Text="@Words.Guide" Href="@GuideLink" NewTab="true"/>
+                    }
+                </ChildContent>
+            </Panel>
+        </GridCell>
+    </Grid>
+}

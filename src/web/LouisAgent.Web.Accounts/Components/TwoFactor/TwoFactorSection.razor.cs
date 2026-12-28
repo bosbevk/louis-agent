@@ -28,6 +28,20 @@ public partial class TwoFactorSection
     [Parameter, EditorRequired]
     public AccountInfo Me { get; set; } = null!;
 
+    /// <summary>
+    /// Sets the app up afresh: a new key at once, new recovery codes with its first code, and no changing after that.
+    /// </summary>
+    [Parameter]
+    public bool IsStartingOver { get; set; }
+
+    /// <summary>Told once the app's first code turned it on.</summary>
+    [Parameter]
+    public EventCallback OnTurnedOn { get; set; }
+
+    /// <summary>Told when a change was refused or didn't arrive.</summary>
+    [Parameter]
+    public EventCallback OnFailed { get; set; }
+
     /// <summary>The site's name in the authenticator app.</summary>
     private string Issuer => new Uri(Navigation.BaseUri).Host;
 
@@ -38,12 +52,17 @@ public partial class TwoFactorSection
     private IReadOnlyList<FormLink> OpenInApp =>
         [new(Text.OpenInApp, OtpAuth.Link(Issuer, Me.Email, _state!.SharedKey))];
 
-    /// <summary>Reads where two-factor stands.</summary>
-    protected override Task OnInitializedAsync() => SendAsync(new TwoFactorBody(), null);
+    /// <summary>Reads where two-factor stands, or starts it over with a new key.</summary>
+    protected override Task OnInitializedAsync() =>
+        SendAsync(new TwoFactorBody(ResetSharedKey: IsStartingOver), null);
 
     /// <summary>Turns it on with the code from the app.</summary>
-    private Task TurnOnAsync() =>
-        SendAsync(new TwoFactorBody(Enable: true, TwoFactorCode: _code?.Trim() ?? ""), Text.TwoFactorOn);
+    private async Task TurnOnAsync()
+    {
+        await SendAsync(new TwoFactorBody(Enable: true, TwoFactorCode: _code?.Trim() ?? "",
+            ResetRecoveryCodes: IsStartingOver), Text.TwoFactorOn);
+        if (_state is { IsTwoFactorEnabled: true }) await OnTurnedOn.InvokeAsync();
+    }
 
     /// <summary>Turns it off, and asks for a new key in the same call.</summary>
     private Task TurnOffAsync() =>
@@ -68,6 +87,7 @@ public partial class TwoFactorSection
         {
             _notice = AccountErrors.Of(ex, Text);
             _isError = true;
+            await OnFailed.InvokeAsync();
         }
         finally
         {

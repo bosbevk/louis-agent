@@ -1,4 +1,5 @@
 using LouisAgent.Starter.Pages;
+using LouisAgent.Web.Components.Arrival;
 using LouisAgent.Web.Controls.Site.Meta;
 using LouisAgent.Web.Controls.Widget;
 using LouisAgent.Web.Storage;
@@ -60,5 +61,16 @@ public class StarterLandingTests
             Assert.That(cut.Find(".start-guide").ClassList, Does.Contain("is-filled"), "the guide fills its box");
             Assert.That(cut.FindAll("#composer-input"), Has.Count.EqualTo(1));
         });
+    }
+
+    /// <summary>Somebody who changed home or company lands here and is told where they are.</summary>
+    [Test]
+    public void TheLanding_SaysWhereAPersonIsNow()
+    {
+        using var ctx = Context();
+
+        var cut = ctx.Render<LandingPage>();
+
+        Assert.That(cut.FindComponents<ArrivalNotice>(), Has.Count.EqualTo(1));
     }
 }

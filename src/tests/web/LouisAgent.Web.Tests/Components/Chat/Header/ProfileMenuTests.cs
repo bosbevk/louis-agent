@@ -120,6 +120,41 @@ public class ProfileMenuTests
         });
     }
 
+    /// <summary>
+    /// With accounts only whoever runs the host is shown the way to the admin, and nobody is while the API hasn't
+    /// said who that is, which is also how a read that failed looks.
+    /// </summary>
+    [TestCase(true, false, 0)]
+    [TestCase(true, true, 1)]
+    [TestCase(false, false, 0)]
+    public void Admin_ShowsToTheOperatorOnly(bool hasAccounts, bool isOperator, int links)
+    {
+        var menu = new FakeAccountMenu
+        {
+            Enabled = hasAccounts,
+            SignedIn = isOperator,
+            Name = "Ann",
+            Email = "ann@x.test",
+            ShowsAdmin = isOperator
+        };
+        using var ctx = Context(menu);
+
+        var cut = ctx.Render<ProfileMenu>();
+
+        Assert.That(cut.FindAll("a[href=admin]"), Has.Count.EqualTo(links));
+    }
+
+    [Test]
+    public void WithoutAccounts_AdminStays()
+    {
+        using var ctx = new BunitContext();
+        ctx.Services.AddSingleton(new ChatText());
+
+        var cut = ctx.Render<ProfileMenu>();
+
+        Assert.That(cut.FindAll("a[href=admin]"), Has.Count.EqualTo(1));
+    }
+
     private static BunitContext Context(IAccountMenu menu)
     {
         var ctx = new BunitContext();

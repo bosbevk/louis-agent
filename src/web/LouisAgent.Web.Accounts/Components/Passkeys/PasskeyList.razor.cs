@@ -27,6 +27,14 @@ public partial class PasskeyList : IAsyncDisposable
     [Inject] private AccountText Text { get; set; } = null!;
     [Inject] private IJSRuntime JS { get; set; } = null!;
 
+    /// <summary>Told once a passkey was added.</summary>
+    [Parameter]
+    public EventCallback OnAdded { get; set; }
+
+    /// <summary>Told when a passkey couldn't be added because the API refused or didn't answer.</summary>
+    [Parameter]
+    public EventCallback OnFailed { get; set; }
+
     /// <summary>The library's passkeys module (CL31): the browser's WebAuthn calls.</summary>
     private JsModule Passkeys => _passkeysModule ??= new JsModule(JS, AccountScripts.Passkeys);
 
@@ -64,6 +72,7 @@ public partial class PasskeyList : IAsyncDisposable
             _notice = new AccountErrorView(Text.PasskeyAdded, []);
             _isError = false;
             await LoadAsync();
+            await OnAdded.InvokeAsync();
         }
         catch (JSException)
         {
@@ -75,6 +84,7 @@ public partial class PasskeyList : IAsyncDisposable
         {
             _notice = AccountErrors.Of(ex, Text);
             _isError = true;
+            await OnFailed.InvokeAsync();
         }
         finally
         {

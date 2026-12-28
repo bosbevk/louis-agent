@@ -1,17 +1,25 @@
+using LouisAgent.Web.Access;
 using LouisAgent.Web.Storage;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Web.Components.Admin;
 
 /// <summary>
-/// Says what went wrong. When the API wants the portal's key, it asks for it and keeps it in this browser, then tells
-/// the page to read again.
+/// Says what went wrong. When an API without accounts wants the portal's key, it asks for it and keeps it in this
+/// browser, then tells the page to read again.
 /// </summary>
 public partial class AdminGate
 {
     private string? _keyDraft;
 
     [Inject] private ChatStore Store { get; set; } = null!;
+    [Inject] private IServiceProvider Services { get; set; } = null!;
+
+    /// <summary>With accounts who is signed in opens the admin, so only a host without them asks for a key.</summary>
+    private bool AsksForKey => NeedsKey &&
+                               (Services.GetService<IAccountAccess>() ?? NoAccountAccess.Instance).AdminDoor ==
+                               AdminDoor.Key;
 
     private static string KeyHelp => AdminGateWords.Words[AdminGatePart.KeyHelp];
     private static string KeyLabel => AdminGateWords.Words[AdminGatePart.KeyLabel];

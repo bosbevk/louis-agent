@@ -176,7 +176,7 @@ public partial class ChatShell : IAsyncDisposable
         // A site's page redraws for its own reasons, which sets these again: only a new address opens another chat.
         if (SessionId == _shownSession) return;
         _shownSession = SessionId;
-        _arrival = null;
+        _arrival?.Dismiss();
 
         var chat = Store.Find(SessionId);
         Runner.Chat = chat;
@@ -204,8 +204,6 @@ public partial class ChatShell : IAsyncDisposable
 
         // A cost that changed since the last draw counts up to its new value (data-count elements).
         await _modules.Shell.InvokeVoidAsync("countCosts");
-
-        await FollowArrivalAsync(firstRender);
     }
 
     /// <summary>
@@ -250,7 +248,7 @@ public partial class ChatShell : IAsyncDisposable
     /// <summary>Goes back to an empty chat.</summary>
     private void NewChat()
     {
-        _arrival = null;
+        _arrival?.Dismiss();
         Runner.Notice = null;
         Nav.NavigateTo(ChatPath);
     }

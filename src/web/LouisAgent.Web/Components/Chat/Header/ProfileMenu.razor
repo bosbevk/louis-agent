@@ -37,8 +37,11 @@
             <MenuItem Icon="user" Text="@Text.Profile" OnClick="() => OnComingSoon.InvokeAsync(Text.Profile)"/>
         }
         <MenuItem Icon="cog" Text="@Text.Settings" OnClick="OpenSettings"/>
-        @* The admin portal; the API's admin key gates it, not this menu. *@
-        <MenuItem Icon="sliders" Text="Admin" Href="admin"/>
+        @* The way to the admin portal, for whoever may use it; the portal and the API decide that, not this menu. *@
+        @if (_menu.ShowsAdmin)
+        {
+            <MenuItem Icon="sliders" Text="Admin" Href="admin"/>
+        }
         @if (SignedIn)
         {
             <MenuItem Icon="logout" Text="@Text.SignOut" OnClick="SignOutAsync"/>

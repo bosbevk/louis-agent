@@ -1,9 +1,9 @@
-@* What went wrong; when the portal's key is missing or wrong, a box to enter it. Drawn with the framework's controls
-   (ADR 0125). *@
+@* What went wrong; where the admin opens with a key and it is missing or wrong, a box to enter it. Drawn with the
+   framework's controls (ADR 0125). *@
 <Panel Part="admin-gate">
     <Title>@Error</Title>
     <ChildContent>
-        @if (NeedsKey)
+        @if (AsksForKey)
         {
             <Well Text="@KeyHelp"/>
             <TextField Label="@KeyLabel" Kind="TextKind.Password" @bind-Value="_keyDraft"/>
