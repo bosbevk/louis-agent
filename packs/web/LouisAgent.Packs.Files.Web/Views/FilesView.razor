@@ -1,15 +1,19 @@
-@* The workspace's files on an admin screen: the tree beside the file that's open. Drawn with the framework's
-   controls (ADR 0125). *@
-<SplitView>
-    <Side><FileTree SelectedPath="@_file?.Path" OnOpenFile="OpenAsync"/></Side>
-    <ChildContent>
-        @if (_error is not null)
-        {
-            <ToneText Part="tree-error" Text="@_error" Tone="Tone.Danger" Line="true"/>
-        }
-        @if (_file is { } file)
-        {
-            <FileViewer File="file" OnReview="Review" OnAsk="Ask" OnClose="Close"/>
-        }
-    </ChildContent>
-</SplitView>
+@* The workspace's files on an admin screen: the tree beside the file that's open. They are the host's own, so
+   nothing is drawn, and nothing read, unless this person may see them. Drawn with the framework's controls
+   (ADR 0125). *@
+@if (_maySee)
+{
+    <SplitView>
+        <Side><FileTree SelectedPath="@_file?.Path" OnOpenFile="OpenAsync"/></Side>
+        <ChildContent>
+            @if (_error is not null)
+            {
+                <ToneText Part="tree-error" Text="@_error" Tone="Tone.Danger" Line="true"/>
+            }
+            @if (_file is { } file)
+            {
+                <FileViewer File="file" OnReview="Review" OnAsk="Ask" OnClose="Close"/>
+            }
+        </ChildContent>
+    </SplitView>
+}

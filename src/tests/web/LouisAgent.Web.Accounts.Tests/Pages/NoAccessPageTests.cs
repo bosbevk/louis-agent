@@ -1,6 +1,8 @@
 using System.Net;
 using Bunit.TestDoubles;
+using LouisAgent.Web.Accounts.Client.Tenants;
 using LouisAgent.Web.Accounts.Pages.Tenants;
+using LouisAgent.Web.Accounts.Tests.Access;
 using LouisAgent.Web.Accounts.Tests.Components;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
@@ -129,6 +131,21 @@ public class NoAccessPageTests
         });
     }
 
+    /// <summary>The next person on this tab hears nothing of this one's.</summary>
+    [Test]
+    public async Task SigningOut_ForgetsTheTabsNote()
+    {
+        var tab = new TabStorage();
+        tab.Kept["louis-agent.tenant-change"] = "by-itself";
+        var (ctx, _, _) = At(Nobodys, None, tab);
+        using var __ = ctx;
+        var cut = Drawn(ctx);
+
+        await cut.FindAll("button").Single(b => b.TextContent == "Sign out and use another account").ClickAsync();
+
+        Assert.That(tab.Kept, Is.Empty);
+    }
+
     [Test]
     public void SomeoneWhoHasAccess_IsSentHome()
     {
@@ -154,7 +171,7 @@ public class NoAccessPageTests
 
     /// <summary>A signed-in person on the page, whose tenants are these, or whose list fails.</summary>
     private static (BunitContext Context, StubHandler Handler, NavigationManager Navigation) At(string me,
-        string? tenants)
+        string? tenants, TabStorage? tab = null)
     {
         var (ctx, handler) = AccountTestContext.New(request =>
         {
@@ -167,6 +184,7 @@ public class NoAccessPageTests
                 ? AccountTestContext.Reply(HttpStatusCode.InternalServerError)
                 : AccountTestContext.Reply(HttpStatusCode.OK, tenants);
         });
+        ctx.Services.AddSingleton(new TenantChangeNote(tab ?? new TabStorage()));
         var navigation = ctx.Services.GetRequiredService<NavigationManager>();
         navigation.NavigateTo(NoAccessPage.Address);
         return (ctx, handler, navigation);

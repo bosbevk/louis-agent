@@ -3,10 +3,10 @@ using LouisAgent.Accounts.Contracts;
 using LouisAgent.Accounts.Contracts.Tenants;
 using LouisAgent.Web.Accounts.Client;
 using LouisAgent.Web.Accounts.Client.Navigation;
+using LouisAgent.Web.Accounts.Client.Tenants;
 using LouisAgent.Web.Accounts.Text;
 using LouisAgent.Web.Controls.Rows;
 using Microsoft.AspNetCore.Components;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Web.Accounts.Pages.Tenants;
 
@@ -25,20 +25,21 @@ public partial class WhichOnePage
 
     [Inject] private AccountApi Api { get; set; } = null!;
     [Inject] private AccountState State { get; set; } = null!;
-    [Inject] private AccountText AccountText { get; set; } = null!;
-    [Inject] private IServiceProvider Services { get; set; } = null!;
+    [Inject] private AccountText Text { get; set; } = null!;
+    [Inject] private TenantChangeNote Note { get; set; } = null!;
     [Inject] private NavigationManager Navigation { get; set; } = null!;
 
     /// <summary>Where to go once one is picked (<c>?returnUrl=</c>), checked before it's followed.</summary>
     [Parameter, SupplyParameterFromQuery]
     public string? ReturnUrl { get; set; }
 
-    private TenantWords Words => Services.GetService<TenantWords>() ?? new TenantWords();
+    /// <summary>Where they go from here; signing in from this page names it as the way back, so that one is home.</summary>
+    private string Back => ReturnUrl == Address ? SafeReturn.Home : SafeReturn.Of(ReturnUrl);
 
     /// <summary>Somebody who is already in one came to switch.</summary>
     private bool IsSwitch => _choices?.Any(choice => choice.Chosen) == true;
 
-    /// <summary>Reads who is signed in and their tenants, both afresh.</summary>
+    /// <summary>Reads who is signed in and their tenants, both afresh, and says if theirs was taken away.</summary>
     protected override async Task OnInitializedAsync()
     {
         await State.LoadAsync();
@@ -50,8 +51,14 @@ public partial class WhichOnePage
 
         if (await ReadAsync() is not { } choices) return;
 
-        if (choices is [var only]) await OpenAsync(only);
-        else Show(choices);
+        if (choices is [var only])
+        {
+            await OpenAsync(only);
+            return;
+        }
+
+        Show(choices);
+        if (await Note.ReadAsync() == TenantChange.ByItself) SayOneIsGone();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -64,8 +71,8 @@ public partial class WhichOnePage
 
     private string? SecondLineOf(TenantChoice choice) => choice switch
     {
-        _ when choice.Id == _opening => Words.Opening,
-        { Chosen: true } => Words.HereNow,
+        _ when choice.Id == _opening => Text.Opening,
+        { Chosen: true } => Text.HereNow,
         _ => null
     };
 
@@ -95,7 +102,7 @@ public partial class WhichOnePage
         }
         catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
         {
-            _notice = AccountText.SomethingWentWrong;
+            _notice = Text.SomethingWentWrong;
         }
 
         return null;
@@ -106,7 +113,7 @@ public partial class WhichOnePage
         if (!choice.Chosen) return OpenAsync(choice);
 
         // The one they are in: back they go, and nothing changes.
-        Navigation.NavigateTo(SafeReturn.Of(ReturnUrl));
+        Navigation.NavigateTo(Back);
         return Task.CompletedTask;
     }
 
@@ -118,7 +125,9 @@ public partial class WhichOnePage
         try
         {
             await Api.ChooseTenantAsync(new ChooseTenantBody(choice.Id));
-            Navigation.NavigateTo(SafeReturn.Of(ReturnUrl), forceLoad: true);
+            // The page loaded next says where they now are.
+            if (IsSwitch) await Note.LeaveAsync(TenantChange.Switched);
+            Navigation.NavigateTo(Back, forceLoad: true);
             return;
         }
         catch (AccountApiException ex) when (ex.Status == HttpStatusCode.NotFound)
@@ -131,7 +140,7 @@ public partial class WhichOnePage
         }
         catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
         {
-            _notice = AccountText.SomethingWentWrong;
+            _notice = Text.SomethingWentWrong;
             // The only one has no row yet, and gets one to try again with.
             _choices ??= [choice];
         }
@@ -145,9 +154,12 @@ public partial class WhichOnePage
         if (await ReadAsync() is not { } choices) return;
 
         Show(choices);
-        if (choices is []) return;
+        if (choices is not []) SayOneIsGone();
+    }
 
-        _notice = Words.TakenAway;
+    private void SayOneIsGone()
+    {
+        _notice = Text.TakenAway;
         _focusFirst = true;
     }
 
@@ -161,11 +173,13 @@ public partial class WhichOnePage
         }
         catch (Exception ex) when (ex is AccountApiException or HttpRequestException)
         {
-            _notice = AccountText.SomethingWentWrong;
+            _notice = Text.SomethingWentWrong;
             return;
         }
 
         State.Clear();
+        // The next person on this tab hears nothing of this one's.
+        await Note.ForgetAsync();
         Navigation.NavigateTo(AccountPages.Login, forceLoad: true);
     }
 }

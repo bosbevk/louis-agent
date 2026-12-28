@@ -61,6 +61,15 @@
     </ChildContent>
     <Footer>
         @Profile
+        @* The way to another home or company, on every site with accounts, for somebody with more than one. *@
+        @if (_menu.HasSeveralTenants)
+        {
+            @if (_menu.TenantName is { } tenant)
+            {
+                <SideLabel Text="@tenant"/>
+            }
+            <SideLink Text="@_menu.SwitchLabel" Href="choose" Icon="user"/>
+        }
         <Disclosure Name="sidebar-settings" Summary="@Text.Settings">
             @Settings
             <CurrencySwitcher/>

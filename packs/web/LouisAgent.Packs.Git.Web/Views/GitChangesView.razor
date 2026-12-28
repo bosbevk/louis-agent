@@ -1,17 +1,20 @@
-@* What's changed on an admin screen: the list beside the diff that's open. Drawn with the framework's controls
-   (ADR 0125). *@
-<SplitView>
-    <Side><ChangesPanel OpenKey="@_openKey" OnOpenDiff="OpenAsync" OnReviewAll="ReviewAll"/></Side>
-    <ChildContent>
-        @if (_error is not null)
-        {
-            <ToneText Part="tree-error" Text="@_error" Tone="Tone.Danger" Line="true"/>
-        }
-        @if (_diff is { } diff)
-        {
-            <DiffViewer Diff="diff" Busy="Git.Busy" OnStage="() => ChangeOpenAsync(Git.StageAsync)"
-                        OnUnstage="() => ChangeOpenAsync(Git.UnstageAsync)"
-                        OnDiscard="() => ChangeOpenAsync(Git.DiscardAsync)" OnReview="ReviewOpen" OnClose="Close"/>
-        }
-    </ChildContent>
-</SplitView>
+@* What's changed on an admin screen: the list beside the diff that's open. They are the host's own, so nothing is
+   drawn, and nothing read, unless this person may see them. Drawn with the framework's controls (ADR 0125). *@
+@if (_maySee)
+{
+    <SplitView>
+        <Side><ChangesPanel OpenKey="@_openKey" OnOpenDiff="OpenAsync" OnReviewAll="ReviewAll"/></Side>
+        <ChildContent>
+            @if (_error is not null)
+            {
+                <ToneText Part="tree-error" Text="@_error" Tone="Tone.Danger" Line="true"/>
+            }
+            @if (_diff is { } diff)
+            {
+                <DiffViewer Diff="diff" Busy="Git.Busy" OnStage="() => ChangeOpenAsync(Git.StageAsync)"
+                            OnUnstage="() => ChangeOpenAsync(Git.UnstageAsync)"
+                            OnDiscard="() => ChangeOpenAsync(Git.DiscardAsync)" OnReview="ReviewOpen" OnClose="Close"/>
+            }
+        </ChildContent>
+    </SplitView>
+}

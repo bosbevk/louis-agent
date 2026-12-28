@@ -4,10 +4,12 @@ using LouisAgent.Packs.Git.Web.Branches;
 using LouisAgent.Packs.Git.Web.Branches.Records;
 using LouisAgent.Packs.Git.Web.Changes;
 using LouisAgent.Packs.Git.Web.Views;
+using LouisAgent.Web.Access;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Components.Chat.Shell;
 using LouisAgent.Web.Components.Packs;
 using LouisAgent.Web.Storage;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Packs.Git.Web.Tests.Views;
@@ -45,14 +47,71 @@ public class GitViewsTests
     private static HttpResponseMessage Json<T>(T reply) =>
         new(HttpStatusCode.OK) { Content = JsonContent.Create(reply) };
 
+    /// <summary>The host's changes are not drawn, nor read, before it is known that this person may see them.</summary>
+    [Test]
+    public void Changes_AreDrawnAndRead_OnlyOnceTheAnswerIsYes() =>
+        DrawnOnlyOnceTheAnswerIsYes<GitChangesView>(".change-file");
+
+    [Test]
+    public void Branches_AreDrawnAndRead_OnlyOnceTheAnswerIsYes() =>
+        DrawnOnlyOnceTheAnswerIsYes<GitBranchesView>(".history-item");
+
+    [Test]
+    public void ToOneWhoMayNotSee_NoChanges_AreDrawnOrRead() => NeverDrawn<GitChangesView>();
+
+    [Test]
+    public void ToOneWhoMayNotSee_NoBranches_AreDrawnOrRead() => NeverDrawn<GitBranchesView>();
+
+    private static void DrawnOnlyOnceTheAnswerIsYes<TView>(string row)
+        where TView : IComponent
+    {
+        using var ctx = new BunitContext();
+        var access = new HeldAccess();
+        List<string> read = [];
+        Prepare(ctx, access, read);
+        var view = ctx.Render<TView>();
+        Assert.Multiple(() =>
+        {
+            Assert.That(view.Markup, Is.Empty);
+            Assert.That(read, Is.Empty);
+        });
+
+        view.InvokeAsync(() => access.Answer.SetResult(true));
+        view.WaitForState(() => view.FindAll(row).Count == 1, TimeSpan.FromSeconds(10));
+    }
+
+    private static void NeverDrawn<TView>()
+        where TView : IComponent
+    {
+        using var ctx = new BunitContext();
+        var access = new HeldAccess();
+        access.Answer.SetResult(false);
+        List<string> read = [];
+        Prepare(ctx, access, read);
+
+        var view = ctx.Render<TView>();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(view.Markup, Is.Empty);
+            Assert.That(read, Is.Empty);
+        });
+    }
+
     /// <summary>A context with what the views ask for, and the handoff their buttons use.</summary>
-    private static ChatHandoff Prepare(BunitContext ctx)
+    private static ChatHandoff Prepare(BunitContext ctx, IAccountAccess? access = null, List<string>? read = null)
     {
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         var handoff = new ChatHandoff("chat");
-        var api = new AgentApi(new HttpClient(new StubHandler(Answer)) { BaseAddress = new Uri("http://localhost/") },
+        var handler = new StubHandler(request =>
+        {
+            read?.Add(request.RequestUri!.AbsolutePath);
+            return Answer(request);
+        });
+        var api = new AgentApi(new HttpClient(handler) { BaseAddress = new Uri("http://localhost/") },
             new ChatSettings());
         var git = new GitState(api);
+        ctx.Services.AddSingleton(access ?? NoAccountAccess.Instance);
         ctx.Services.AddSingleton(handoff);
         ctx.Services.AddSingleton(api);
         ctx.Services.AddSingleton(git);

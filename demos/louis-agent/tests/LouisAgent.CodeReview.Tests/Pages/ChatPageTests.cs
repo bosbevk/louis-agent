@@ -37,6 +37,12 @@ public class ChatPageTests
         ctx.Services.AddScoped(_ => new ChatHandoff("chat"));
         // The app's areas, which say which themes the frame's switch offers.
         ctx.Services.AddSiteAreas(CodeReviewAreas.Name);
+        // The sidebar asks who is here; this host has no accounts, and answers so.
+        ctx.Services.AddSingleton(new HttpClient(
+            new StubHandler(_ => new HttpResponseMessage(System.Net.HttpStatusCode.NotFound)))
+        {
+            BaseAddress = new Uri("http://localhost/")
+        });
         return ctx;
     }
 

@@ -87,46 +87,44 @@ public class ProfileMenuTests
         cut.WaitForAssertion(() => Assert.That(cut.Find(".menu-text-words > span").TextContent, Is.EqualTo("Ann")));
     }
 
+    /// <summary>With more than one, the menu names the one they are in and leads to the page that picks.</summary>
+    [Test]
+    public void WithSeveral_TheMenuNamesTheirs_AndLeadsToTheChooser()
+    {
+        using var ctx = Context(FakeAccountMenu.InOneOfTwo("Wobbly Teapot House"));
+
+        var cut = ctx.Render<ProfileMenu>();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.FindAll(".dropdown-header").Select(header => header.TextContent),
+                Does.Contain("Wobbly Teapot House"));
+            Assert.That(cut.FindAll("a[href=choose]").Select(link => link.TextContent.Trim()),
+                Is.EqualTo(new[] { "Switch home or company" }));
+        });
+    }
+
+    [Test]
+    public void WithOnlyOne_TheMenuOffersNoSwitch()
+    {
+        var menu = FakeAccountMenu.InOneOfTwo("Wobbly Teapot House");
+        menu.HasSeveralTenants = false;
+        using var ctx = Context(menu);
+
+        var cut = ctx.Render<ProfileMenu>();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.FindAll("a[href=choose]"), Is.Empty);
+            Assert.That(cut.Markup, Does.Not.Contain("Wobbly Teapot House"));
+        });
+    }
+
     private static BunitContext Context(IAccountMenu menu)
     {
         var ctx = new BunitContext();
         ctx.Services.AddSingleton(new ChatText());
         ctx.Services.AddSingleton(menu);
         return ctx;
-    }
-
-    /// <summary>
-    /// The seam as a test scripts it: whatever state the test sets, and a note of what the menu asked.
-    /// </summary>
-    private sealed class FakeAccountMenu : IAccountMenu
-    {
-        public bool Enabled { get; init; }
-        public bool SignedIn { get; set; }
-        public string? Name { get; set; }
-        public string? Email { get; set; }
-        public string? TenantName { get; init; }
-        public bool HasSeveralTenants { get; init; }
-        public bool ShowsAdmin { get; init; }
-        public string SignInLabel => "Sign in";
-        public string RegisterLabel => "Create an account";
-        public string SwitchLabel => "Switch home or company";
-        public bool Loaded { get; private set; }
-        public bool SignedOut { get; private set; }
-
-        public event Action? Changed;
-
-        public Task LoadAsync()
-        {
-            Loaded = true;
-            return Task.CompletedTask;
-        }
-
-        public Task SignOutAsync()
-        {
-            SignedOut = true;
-            return Task.CompletedTask;
-        }
-
-        public void RaiseChanged() => Changed?.Invoke();
     }
 }

@@ -35,6 +35,9 @@ public class StarterSiteTests
         ctx.Services.AddScoped(_ => store);
         ctx.Services.AddScoped(_ => api);
         ctx.Services.AddScoped(_ => currency);
+        // The sidebar asks the accounts who is here, through the client the program registers.
+        var accounts = new HttpClient(new StubHandler(Answer)) { BaseAddress = new Uri("http://localhost/") };
+        ctx.Services.AddSingleton(accounts);
         ctx.Services.AddSiteAreas(WebsiteAreas.Name);
         return ctx;
     }

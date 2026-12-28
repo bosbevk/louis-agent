@@ -1,6 +1,7 @@
 using LouisAgent.Api.Contracts.Admin.Screens;
 using LouisAgent.Packs.Git.Web.Changes;
 using LouisAgent.Packs.Git.Web.Views.Changes;
+using LouisAgent.Web.Access;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Components.Chat.Shell;
 using LouisAgent.Web.Components.Packs;
@@ -17,7 +18,9 @@ public partial class GitChangesView : IScreenView
 {
     private GitDiff? _diff;
     private string? _openKey, _error;
+    private bool _maySee;
 
+    [Inject] private IAccountAccess Access { get; set; } = null!;
     [Inject] private AgentApi Api { get; set; } = null!;
     [Inject] private GitState Git { get; set; } = null!;
     [Inject] private ChatHandoff Handoff { get; set; } = null!;
@@ -25,6 +28,9 @@ public partial class GitChangesView : IScreenView
 
     /// <inheritdoc />
     [Parameter] public ScreenReply Screen { get; set; } = null!;
+
+    /// <summary>Asks once whether this person may see the host's changes; until then nothing is drawn.</summary>
+    protected override async Task OnInitializedAsync() => _maySee = await Access.MaySeeHostAsync();
 
     /// <summary>Opens a file's diff; if it can't be read, says why and leaves the list as it is.</summary>
     private async Task OpenAsync((GitFile File, bool Staged) change)

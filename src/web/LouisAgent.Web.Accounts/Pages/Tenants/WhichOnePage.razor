@@ -9,13 +9,13 @@
 @* "Which home or company?": the person's own tenants by name, nothing picked beforehand, one press picks one. Drawn
    with the framework's controls (ADR 0125). *@
 
-<PageTitle>@Words.Title</PageTitle>
+<PageTitle>@Text.WhichOne</PageTitle>
 
-<PageTop Title="@Words.Title" Lead="@Words.Intro">
+<PageTop Title="@Text.WhichOne" Lead="@Text.WhichOneIntro">
     <Below>
         @if (IsSwitch)
         {
-            <QuietLine Text="@Words.OtherTabs"/>
+            <QuietLine Text="@Text.AlsoInOtherTabs"/>
         }
     </Below>
 </PageTop>
@@ -31,12 +31,12 @@
 }
 else if (_notice is null)
 {
-    <QuietLine Text="@Words.Loading"/>
+    <QuietLine Text="@Text.Loading"/>
 }
 @if (State.Me is { } me)
 {
-    <QuietLine Text="@string.Format(Words.SignedInAs, me.Email)"/>
+    <QuietLine Text="@string.Format(Text.SignedInAs, me.Email)"/>
     <ButtonRow Columns="1">
-        <PressButton Kind="ButtonKind.Quiet" Text="@Words.SignOutForAnother" OnClick="SignOutAsync"/>
+        <PressButton Kind="ButtonKind.Quiet" Text="@Text.SignOutForAnother" OnClick="SignOutAsync"/>
     </ButtonRow>
 }

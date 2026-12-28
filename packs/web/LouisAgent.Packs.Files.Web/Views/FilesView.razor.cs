@@ -1,5 +1,6 @@
 using LouisAgent.Api.Contracts.Admin.Screens;
 using LouisAgent.Packs.Files.Web.Reading;
+using LouisAgent.Web.Access;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Components.Chat.Shell;
 using LouisAgent.Web.Components.Packs;
@@ -16,13 +17,18 @@ public partial class FilesView : IScreenView
 {
     private WorkspaceFile? _file;
     private string? _error;
+    private bool _maySee;
 
+    [Inject] private IAccountAccess Access { get; set; } = null!;
     [Inject] private AgentApi Api { get; set; } = null!;
     [Inject] private ChatHandoff Handoff { get; set; } = null!;
     [Inject] private NavigationManager Navigation { get; set; } = null!;
 
     /// <inheritdoc />
     [Parameter] public ScreenReply Screen { get; set; } = null!;
+
+    /// <summary>Asks once whether this person may see the host's files; until then nothing is drawn.</summary>
+    protected override async Task OnInitializedAsync() => _maySee = await Access.MaySeeHostAsync();
 
     /// <summary>Opens a file; if it can't be read, says why and leaves the tree as it is.</summary>
     private async Task OpenAsync(string path)
