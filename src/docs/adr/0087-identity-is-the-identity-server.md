@@ -2,7 +2,7 @@
 
 **Status:** Accepted · **Date:** 2026-11-07 (Louis: a SQL backend with an identity server for logins, registrations and
 profiles; "no paid products, if otherwise we build it ourselves") · **Recorded:** 2026-11-07 · **Amended:** 2026-12-27
-(F209.1, [ADR 0147](0147-one-account-many-tenants-the-host-names-the-product.md))
+(F209.1, [ADR 0147](0147-one-account-many-tenants-the-host-names-the-product.md)); 2026-12-28 (F209.1)
 
 ## Context
 
@@ -46,7 +46,8 @@ storage does. The cost of a cookie is that a cross-site form could send it.
 - Identity's routes answer validation errors as RFC 7807 problem details, so the browser app reads that shape for
   the whole `/account` group, beside the API's own `ApiError` elsewhere.
 - Identity writes a confirmation link for an HTML mail (`&amp;`); every sender decodes it before a person sees it.
-- `/account/refresh` (bearer tokens) is mapped with the rest and unused; a client that calls it gets nothing useful.
+- `/account/refresh` isn't offered, and a sign-in that asks for no cookie is refused, since there are no tokens for
+  other apps.
 
 ## Links
 
