@@ -84,7 +84,7 @@ A site names its areas with `AddSiteAreas`, and nothing is wired by hand from th
 
 | Area | What it adds | Where it lives |
 | --- | --- | --- |
-| The admin | The admin's frame, the overview, a pack's screens and imports, and the prompt catalogue, behind the admin key, or with accounts on behind the operator's sign-in | `LouisAgent.Web/Layout/AdminFrame.razor`, `Pages/` |
+| The admin | The admin's frame, the overview, a pack's screens and imports, and the prompt catalogue, behind the admin key, or with accounts on behind the operator's sign-in, with the way to it in the chat's sidebar and menu for the operator alone | `LouisAgent.Web/Layout/AdminFrame.razor`, `Pages/` |
 | Accounts | Register, sign in, confirm, reset, profile, external sign-in, passkeys, two-factor and recovery codes; for somebody with several homes or companies, a page to pick one and a way to switch from the chat's sidebar, its menu or the profile; a page for somebody with none | `LouisAgent.Web.Accounts` |
 | Budgets | The budget page and the visitors' asks | `LouisAgent.Web.Budgets` |
 | Evals | The evals, a run and a conversation | `LouisAgent.Web.Evals` |

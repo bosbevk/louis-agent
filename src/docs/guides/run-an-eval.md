@@ -60,7 +60,7 @@ KEY=$(dotnet user-secrets list --id louis-agent-site | grep -E '^Api:Admin:Key =
 ## In the admin
 
 On a site that names `.Evals()` among its areas, as louis-agent.dev does, the admin does all of it with the key you
-already gave it.
+already gave it, or with accounts on with your operator's sign-in.
 
 ![In the admin: a replay starts from the card at once, a live run after its ask, and the run's page follows it until it ends or is stopped](diagrams/run-an-eval-admin.svg)
 
@@ -172,8 +172,8 @@ The same runs, with `curl`, from a terminal or a script.
 ## On the framework site
 
 The framework site's host has the same routes and the same admin pages, for the framework Orbi's eval,
-`framework`: open `http://127.0.0.1:5084/admin/evals` and enter the admin key, or use the API on the review copy's
-port, 5084:
+`framework`: open `http://127.0.0.1:5084/admin/evals` and enter the admin key (with accounts on, sign in as the
+operator), or use the API on the review copy's port, 5084:
 
 ```bash
 curl -s -i -X POST http://127.0.0.1:5084/v1/admin/evals/framework/runs -H "x-api-key: $KEY" \

@@ -105,8 +105,8 @@ can't use that one any more.* and they pick. With none left, they get the no-acc
 
 Chats aren't kept apart by home or company yet. After a switch, a person's own earlier chats still show in that browser.
 
-A site without the chat puts the framework's `ArrivalNotice` at the top of its page, so its people read where they are
-now.
+The chat says it by itself. Any other page somebody can land on after a change, such as the starter's landing page, puts
+the framework's `ArrivalNotice` at its top.
 
 ## Become the operator
 
@@ -159,8 +159,11 @@ dotnet user-secrets set "Api:ApiKey" "a key of your own" --project demos/acme/ho
 Sign in at `/login` before you open `/admin`. To anybody signed out an admin page reads as not found, at the operator's
 address too.
 
-A second step counts for twelve hours, which `Accounts:SecondStepMaxAge` changes. When the admin pages stop reading,
-sign out and in again with your code. With accounts on the admin asks for no key. No browser is remembered for an
+From then on you find the admin at the foot of the chat's sidebar. When it needs your second step, the admin page asks
+for it where you are: a passkey, or your password and a code. With accounts on it asks for no key.
+
+A second step counts for twelve hours, which `Accounts:SecondStepMaxAge` changes. After that the admin asks for it
+again. No browser is remembered for an
 operator, at any address, so each sign-in with the password asks for the code.
 
 **If an account was named too early**, without a second step, or the way back below broke off halfway, finish it through
@@ -170,15 +173,15 @@ id back, and start again. The start's warning and the refusal on the profile bot
 ### If you lose your second step
 
 With a second passkey, sign in with it, and the admin opens at once. Otherwise a recovery code signs you in, keeps the
-admin closed, and gives you an hour to set up a new second step:
+admin closed, and gives you a limited time to set up a new second step:
 
-1. Sign in with your password, and type a recovery code where the code is asked for.
-2. In that same browser, within the hour, open `/profile`. Turn two-factor off and set it up again, adding the key the
-   page shows to the app on your new phone, or add a passkey. Don't sign in with your password again in between.
-3. Sign out, and sign in with the new code or the new passkey.
+1. Sign in at `/login` with your password, and type a recovery code where the code is asked for.
+2. In that same browser, open `/admin`. The page offers a new second step: set up an authenticator app, adding the key
+   it shows to your new phone, or add a passkey. Don't sign in with your password again in between.
+3. Press **Sign in with it**, and sign in with the new code or the new passkey.
 
-`Accounts:RecoveryMaxAge` sets that hour: `01:00:00` by default, from `00:05:00` to `1.00:00:00`. If it takes longer, go
-through the settings as above.
+`Accounts:RecoveryMaxAge` sets how long you have: `01:00:00`, an hour, by default, from `00:05:00` to `1.00:00:00`. If it
+takes longer, sign in with another recovery code, or go through the settings as above.
 
 Somebody with only a passkey has no recovery codes, since those come with the app's code. So add a second passkey or
 the code beside it, and when you replace one, add the new one before you remove the old.
