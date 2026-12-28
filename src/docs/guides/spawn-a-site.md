@@ -95,6 +95,10 @@ passkey. A recovery code isn't one.
 
 ![Becoming the operator: start the program, register at the operator's address, set up the second step, sign in with it, read your account's id, name it in the settings and start again](diagrams/spawn-a-site-operator.svg)
 
+The very first operator always goes this way: the second step is set up while the account is still an ordinary one, and
+only then does its id go into the settings. Once the settings name an account, only a sign-in that did a second step may
+change its second step, so it can't set up a first one.
+
 First give the program an accounts database, a SQL Server you can reach, and a key of its own. A host with accounts
 doesn't start with the key check off, and no key, as the copied Development settings would leave it. Both are secrets,
 so they go in your program's user secrets:
@@ -119,7 +123,9 @@ dotnet user-secrets set "Api:ApiKey" "a key of your own" --project demos/acme/ho
 4. **Sign out, then sign in again** with your password and the code, or with the passkey. The second step counts for
    the sign-in it was done in.
 5. **Find your account's id.** Open `http://admin.localhost:5101/account/me` and copy `userId`.
-6. **Name yourself.** Only now, with the second step set up, put the id in `Accounts:Operators`:
+6. **Name yourself.** Only now, with the second step set up, put the id in `Accounts:Operators`. First look through the
+   passkeys on `/profile`, and remove any you don't know. If in doubt about the code, turn it off and set it up again,
+   which gives a new key and new recovery codes.
 
    ```json
    "Accounts": {
@@ -130,20 +136,38 @@ dotnet user-secrets set "Api:ApiKey" "a key of your own" --project demos/acme/ho
 7. **Start the program again.** `/account/me` now says `"operator": "ready"`, and `/admin` opens.
 
 A second step counts for twelve hours, which `Accounts:SecondStepMaxAge` changes. When the admin pages stop reading,
-sign out and in again with your code. A key typed into one of them opens nothing here.
+sign out and in again with your code. A key typed into one of them opens nothing here. No browser is remembered for an
+operator, at any address, so each sign-in with the password asks for the code.
+
+**If an account was named too early**, without a second step, or the way back below broke off halfway, finish it through
+the settings. Take the id out of `Accounts:Operators`, start the program, set the second step up on `/profile`, put the
+id back, and start again. The start's warning and the refusal on the profile both say this.
 
 ### If you lose your second step
 
-With a second passkey, sign in with it, and the admin opens at once. With a recovery code, you get in but the admin
-stays closed until you have a new second step:
+With a second passkey, sign in with it, and the admin opens at once. Otherwise a recovery code signs you in, keeps the
+admin closed, and gives you an hour to set up a new second step:
 
 1. Sign in with your password, and type a recovery code where the code is asked for.
-2. On `/profile`, turn two-factor off.
-3. Set it up again, adding the key the page shows to the app on your new phone.
-4. Sign out, and sign in with the code from that app.
+2. In that same browser, within the hour, open `/profile`. Turn two-factor off and set it up again, adding the key the
+   page shows to the app on your new phone, or add a passkey. Don't sign in with your password again in between.
+3. Sign out, and sign in with the new code or the new passkey.
 
-With neither left, make a new account the same way, put its id in `Accounts:Operators` in the old one's place, and
-start the program again.
+`Accounts:RecoveryMaxAge` sets that hour: `01:00:00` by default, from `00:05:00` to `1.00:00:00`. If it takes longer, go
+through the settings as above.
+
+Somebody with only a passkey has no recovery codes, since those come with the app's code. So add a second passkey or
+the code beside it, and when you replace one, add the new one before you remove the old.
+
+With no app, no passkey and no recovery code left, make a new account. Set up its second step first, then put its id in
+`Accounts:Operators` in the old one's place, and start the program again.
+
+### What the log tells you
+
+Each change to an operator's second step is a warning in the log, with the account's id and what was done: a recovery
+code used, the code turned on or off, new recovery codes, a passkey added or removed. It holds no code, key or address.
+It reads `On the operator's account <id>: <change>.` If that wasn't you, take the id out of `Accounts:Operators` and
+start the program again. A start also warns how many of the named operators have no second step, and what to do.
 
 ## Name your areas in one place
 

@@ -45,7 +45,8 @@ A host with accounts needs its key check on, and then each route also says who m
 4. **Protect it.** A route under `/v1` needs the key unless the code marks it otherwise, so a new one is closed until
    you open it. Mark it `.WithAccess(RouteAccess.Open)` only when it holds nothing private, and say why in a comment,
    as the prices and the rates do. The admin endpoints have their own key, on the admin group (`AdminGroup`,
-   `RouteAccess.AdminKey`). A route only other hosts call, which acts with no chat around it, takes
+   `RouteAccess.AdminKey`). Map a route with that mark on `MapAdminGroup`, which puts the door there. Without accounts
+   such a route mapped anywhere else is a 404. A route only other hosts call, which acts with no chat around it, takes
    `RouteAccess.HostKey`: the key opens it, and a signed-in person never does, as the skills routes are.
    A host with a route of its own (louis-agent.dev keeps its CV) doesn't add it here: its program names it as a part,
    `.Routes(v1 => v1.MapSiteResume(resumes))`, which is handed the API's own `/v1` group in the routes stage, with the
