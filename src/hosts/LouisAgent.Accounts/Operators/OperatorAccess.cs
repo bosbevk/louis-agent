@@ -41,8 +41,9 @@ public sealed class OperatorAccess(
     }
 
     /// <summary>
-    /// The operator, when this sign-in may change their second step: it did one not long ago, or it used a recovery
-    /// code within the hour. None when it did neither, or when the account's password or code was changed elsewhere.
+    /// The operator, when this sign-in may change their second step: it did one, or used a recovery code, no longer
+    /// ago than the settings allow for each. None when it did neither, or when the account's password or code was
+    /// changed elsewhere.
     /// </summary>
     internal async Task<AccountUser?> FindWhoMayChangeAsync(ClaimsPrincipal person, AuthenticationProperties? notes)
     {
@@ -53,7 +54,7 @@ public sealed class OperatorAccess(
         bool isStepGood = step is not null && step.IsFresh(time.GetUtcNow(), options.LongestSecondStep) &&
                           (step.Passkey is null || await HasPasskeyAsync(user, step.Passkey));
         var recovery = SecondStepMark.Parse(notes?.GetString(SignInNotes.Recovery));
-        bool isOnTheWayBack = recovery?.IsFresh(time.GetUtcNow(), SecondStepAge.OfRecovery) == true;
+        bool isOnTheWayBack = recovery?.IsFresh(time.GetUtcNow(), options.LongestRecovery) == true;
         return isStepGood || isOnTheWayBack ? user : null;
     }
 

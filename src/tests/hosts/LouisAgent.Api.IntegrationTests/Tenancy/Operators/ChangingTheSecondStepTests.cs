@@ -1,6 +1,8 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
+using LouisAgent.Accounts.Config;
 using LouisAgent.Accounts.Contracts;
 using LouisAgent.Accounts.IntegrationTests;
 using LouisAgent.Accounts.IntegrationTests.Endpoints.TwoFactor;
@@ -215,8 +217,8 @@ public class ChangingTheSecondStepTests
     }
 
     /// <summary>
-    /// A recovery code's sign-in changes the second step until a new one is set up, and for an hour at most; after that
-    /// it is a sign-in like any other.
+    /// A recovery code's sign-in changes the second step until a new one is set up, and by default for an hour at
+    /// most; after that it is a sign-in like any other.
     /// </summary>
     [TestCase(true)]
     [TestCase(false)]
@@ -237,6 +239,34 @@ public class ChangingTheSecondStepTests
         using var refused = await browser.TryChangeCodeAsync(new TwoFactorBody(Enable: false));
         Assert.That(await refused.AsksForTheStepAsync(), Is.True);
         Assert.That((await browser.ReadMeAsync()).GetProperty("userId").GetString(), Is.EqualTo(person));
+    }
+
+    /// <summary>
+    /// <c>Accounts:RecoveryMaxAge</c> says how long the way back stays open: a shorter time closes it sooner, a longer
+    /// one later.
+    /// </summary>
+    [TestCase("00:10:00", 11, true)]
+    [TestCase("02:00:00", 61, false)]
+    public async Task TheWayBack_StaysOpenAsLongAsTheSettingsSay(string setting, int minutes, bool isClosed)
+    {
+        var (person, codes) = await AddWithCodeAsync();
+        _host.NameOperators(person);
+        using var browser = _host.OpenBrowser(WorkshopAddress);
+        var accounts = _host.Services.GetRequiredService<AccountsOptions>();
+        accounts.RecoveryMaxAge = TimeSpan.Parse(setting, CultureInfo.InvariantCulture);
+        try
+        {
+            await browser.SignInAsync(person, recoveryCode: codes.RecoveryCodes![0]);
+            _host.Clock.Advance(TimeSpan.FromMinutes(minutes));
+            using var answer = await browser.TryChangeCodeAsync(new TwoFactorBody(Enable: false));
+
+            Assert.That(await answer.AsksForTheStepAsync(), Is.EqualTo(isClosed));
+        }
+        finally
+        {
+            // None given is the default again.
+            accounts.RecoveryMaxAge = null;
+        }
     }
 
     /// <summary>

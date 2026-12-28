@@ -129,7 +129,8 @@ public static class AccountsStartup
 
         // Asked here too, for a host put together by hand, which runs none of the settings' checks.
         string? outOfRange = PasskeyLimit.RefusalOf(options.PasskeysAllowed) ??
-                             SecondStepAge.RefusalOf(options.LongestSecondStep);
+                             SecondStepAge.RefusalOf(options.LongestSecondStep) ??
+                             SecondStepAge.RecoveryRefusalOf(options.LongestRecovery);
         if (outOfRange is not null) throw new InvalidOperationException(outOfRange);
 
         // Asked before the database is touched: accounts belong to products, so a host that names none doesn't start.

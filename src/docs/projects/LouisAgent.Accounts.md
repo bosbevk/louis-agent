@@ -558,10 +558,11 @@ of the people the settings name have no second step, and what to do. It gives no
 passkey counts there only on a host where it counts as a second step.
 
 **An operator who lost their second step** signs in with another passkey, which is a second step like any, or with a
-recovery code. A recovery code opens no admin route. What it does give is an hour to set up a new second step: turn the
-code off, set the app up again, or add a passkey. It works in that same browser with no other sign-in between, and once
-the new step is there it is over. Then sign out and sign in with the new code. The hour is a note of its own in the
-sealed cookie (`SignInNotes.Recovery`), beside the one of the second step and never read as one.
+recovery code. A recovery code opens no admin route. What it does give is time to set up a new second step: turn the
+code off, set the app up again, or add a passkey. `Accounts:RecoveryMaxAge` says how long: an hour, and anything from
+five minutes to a day. It works in that same browser with no other sign-in between, and once the new step is there it is
+over. Then sign out and sign in with the new code. When the recovery code was used is a note of its own in the sealed
+cookie (`SignInNotes.Recovery`), beside the one of the second step and never read as one.
 
 If the way back stops halfway, with the code off and no new step yet, the path through the settings above finishes it. It
 is also the one for somebody who only had a passkey and lost it: they have no recovery codes, since those come with the
@@ -613,7 +614,7 @@ src/hosts/LouisAgent.Accounts/
 ├── Mail/                # LogEmailSender behind Identity's IEmailSender
 ├── Messages/            # AccountErrorMessage, AccountLogMessage, AccountUserText (ADR 0009)
 ├── Migrations/          # what `dotnet ef migrations add` wrote, not sized by the file rule; OneAccountManyTenants also counts and moves people, by hand
-├── Operators/           # OperatorAccess (whether a person runs this host now, and may change their second step), OperatorMemberships (their rows, made as the host starts, and its warnings), SecondStepMark (the step, in the sign-in's notes), SecondStepAge (how long it counts, a recovery code's hour, and the setting's range), SecondStepChange (what was done to one, and a route's mark), SecondStepNotice (its line in the log)
+├── Operators/           # OperatorAccess (whether a person runs this host now, and may change their second step), OperatorMemberships (their rows, made as the host starts, and its warnings), SecondStepMark (the step, in the sign-in's notes), SecondStepAge (how long it counts, how long a recovery code's way back stays open, and the two settings' range), SecondStepChange (what was done to one, and a route's mark), SecondStepNotice (its line in the log)
 ├── Passkeys/            # PasskeyLimit (the most an account may have, and the setting's range)
 ├── Products/            # CurrentProduct (the product this request reached), CurrentProductMiddleware
 ├── Store/               # AccountsDbContext, AccountUserStore, AccountQueue (one request at a time for an account), AccountsMigrator, WireNameConverter, the design-time factory (names Identity's schema version 3); Faults/ (DatabaseFault: which errors are the database's), Locks/ (FirstKeyLock: one copy at a time makes the first sign-in key)
@@ -651,6 +652,7 @@ its own.
 | `Accounts:MaxPasskeys` | the program's `appsettings.json`, as `10` | The most passkeys an account may have, from 1 to 50. A value outside the range, or one that is no whole number, stops the start; empty is ten. Who has more already keeps them (part 8) |
 | `Accounts:Operators` | where the host runs, or the program's `appsettings.json`, which has `[]` | The ids of the accounts whose people run this host. Empty, nobody does, and the start says so. An id no account has makes nothing, with a warning. Put an id here once its account has a second step (part 12) |
 | `Accounts:SecondStepMaxAge` | the program's `appsettings.json`, as `12:00:00` | How long a second step opens the operator's doors, from `00:05:00` to `1.00:00:00`, a day. A value outside the range, or one that is no time, stops the start; empty is twelve hours (part 12) |
+| `Accounts:RecoveryMaxAge` | the program's `appsettings.json`, as `01:00:00` | How long after signing in with a recovery code an operator may set up a new second step, from `00:05:00` to `1.00:00:00`, a day. A value outside the range, or one that is no time, stops the start; empty is an hour (part 12) |
 | `Products` | the program's `appsettings.json` | The products and their addresses; at least one when accounts are on |
 | `Products:{product}:OpenTenant` | the program's `appsettings.json` | The tenant whoever registers there joins, as a member; unset, they join none (the starter's is `site`). Never an operator's product's tenant |
 | `Products:{product}:Tenant` | the program's `appsettings.json` | The tenant an operator's product has of its own (the coding demo's is `operator`, and so is the starter's) |

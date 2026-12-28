@@ -25,6 +25,7 @@ public sealed class AccountsOptionsChecks : IValidateOptions<AccountsOptions>
             SignInKeysCheckTime.RefusalOf(options.CheckTimeout),
             PasskeyLimit.RefusalOf(options.PasskeysAllowed),
             SecondStepAge.RefusalOf(options.LongestSecondStep),
+            SecondStepAge.RecoveryRefusalOf(options.LongestRecovery),
             HalfSet(nameof(AccountsOptions.Google), options.Google),
             HalfSet(nameof(AccountsOptions.Microsoft), options.Microsoft),
             HalfSet(nameof(AccountsOptions.LinkedIn), options.LinkedIn)
