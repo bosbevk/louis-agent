@@ -147,23 +147,23 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
     <text class="pic-group" x="888" y="14" text-anchor="end">Component diagram</text>
     <rect class="mrq-rule" x="0" y="26" width="904" height="1" rx="0" />
     <g class="flow" transform="translate(0 44)">
-      <rect class="pic-panel" x="0" y="0" width="280" height="286" rx="14" />
+      <rect class="pic-panel" x="0" y="0" width="287.6" height="286" rx="14" />
       <text class="pic-group" x="14" y="19" text-anchor="start">A site, which uses both libraries</text>
-      <rect class="pic-panel" x="0" y="302" width="280" height="224" rx="14" />
-      <text class="pic-group" x="14" y="321" text-anchor="start">LouisAgent.Web.Accounts, which uses LouisAgent.Web</text>
+      <rect class="pic-panel" x="0" y="294" width="287.6" height="232" rx="14" />
+      <text class="pic-group" x="14" y="313" text-anchor="start">LouisAgent.Web.Accounts, which uses LouisAgent.Web</text>
       <rect class="pic-panel" x="0" y="534" width="904" height="216" rx="14" />
       <text class="pic-group" x="14" y="553" text-anchor="start">LouisAgent.Web</text>
-      <path class="pic-line pic-edge tone-green" d="M268 370L457.8 370Q481.8 370 481.8 394L481.8 568Q481.8 592 505.8 592L605.6 592" marker-end="url(#arrow-green)" />
-      <path class="pic-march" d="M268 370L457.8 370Q481.8 370 481.8 394L481.8 568Q481.8 592 505.8 592L605.6 592" />
-      <path class="pic-line pic-edge tone-green" d="M268 370L457.8 370Q481.8 370 481.8 394L481.8 810Q481.8 834 505.8 834L605.6 834" marker-end="url(#arrow-green)" />
-      <path class="pic-march" d="M268 370L457.8 370Q481.8 370 481.8 394L481.8 810Q481.8 834 505.8 834L605.6 834" />
-      <path class="pic-line pic-edge tone-green" d="M268 472L439.8 472Q463.8 472 463.8 496L463.8 688Q463.8 712 487.8 712L605.6 712" marker-end="url(#arrow-green)" />
-      <path class="pic-march" d="M268 472L439.8 472Q463.8 472 463.8 496L463.8 688Q463.8 712 487.8 712L605.6 712" />
-      <path class="pic-line pic-edge tone-violet" d="M268 610L605.6 610" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M268 610L605.6 610" />
-      <rect class="pic-pill pic-edge tone-green" x="335.9" y="361" width="78" height="18" rx="9" />
-      <text class="pic-pill-word pic-ink tone-green" x="374.9" y="373" text-anchor="middle">implements</text>
-      <rect class="pic-panel" x="12" y="34" width="256" height="68" rx="10" />
+      <path class="pic-line pic-edge tone-green" d="M275.6 370L461.6 370Q485.6 370 485.6 394L485.6 568Q485.6 592 509.6 592L605.6 592" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M275.6 370L461.6 370Q485.6 370 485.6 394L485.6 568Q485.6 592 509.6 592L605.6 592" />
+      <path class="pic-line pic-edge tone-green" d="M275.6 370L461.6 370Q485.6 370 485.6 394L485.6 810Q485.6 834 509.6 834L605.6 834" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M275.6 370L461.6 370Q485.6 370 485.6 394L485.6 810Q485.6 834 509.6 834L605.6 834" />
+      <path class="pic-line pic-edge tone-green" d="M275.6 472L443.6 472Q467.6 472 467.6 496L467.6 688Q467.6 712 491.6 712L605.6 712" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M275.6 472L443.6 472Q467.6 472 467.6 496L467.6 688Q467.6 712 491.6 712L605.6 712" />
+      <path class="pic-line pic-edge tone-violet" d="M275.6 610L605.6 610" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M275.6 610L605.6 610" />
+      <rect class="pic-pill pic-edge tone-green" x="341.6" y="361" width="78" height="18" rx="9" />
+      <text class="pic-pill-word pic-ink tone-green" x="380.6" y="373" text-anchor="middle">implements</text>
+      <rect class="pic-panel" x="12" y="34" width="263.6" height="68" rx="10" />
       <rect class="pic-fill tone-blue" x="28" y="54" width="28" height="28" rx="9" />
       <g class="pic-badge-icon" transform="translate(34 60) scale(0.6667)">
         <path d="M5 7l5 5l-5 5" />
@@ -171,7 +171,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       </g>
       <text class="pic-name" x="64" y="65" text-anchor="start">The site's areas:</text>
       <text class="pic-name" x="64" y="81" text-anchor="start">.Accounts(AccountLayout)</text>
-      <rect class="pic-panel" x="12" y="128" width="256" height="52" rx="10" />
+      <rect class="pic-panel" x="12" y="128" width="263.6" height="52" rx="10" />
       <rect class="pic-fill tone-blue" x="28" y="140" width="28" height="28" rx="9" />
       <g class="pic-badge-icon" transform="translate(34 146) scale(0.6667)">
         <path d="M14 3v4a1 1 0 0 0 1 1h4" />
@@ -181,7 +181,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M9 17l6 0" />
       </g>
       <text class="pic-name" x="64" y="159" text-anchor="start">AccountLayout.razor</text>
-      <rect class="pic-panel" x="12" y="206" width="256" height="68" rx="10" />
+      <rect class="pic-panel" x="12" y="206" width="263.6" height="68" rx="10" />
       <rect class="pic-fill tone-blue" x="28" y="226" width="28" height="28" rx="9" />
       <g class="pic-badge-icon" transform="translate(34 232) scale(0.6667)">
         <path d="M7 8l-4 4l4 4" />
@@ -190,15 +190,16 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       </g>
       <text class="pic-name" x="64" y="237" text-anchor="start">index.html: the site's</text>
       <text class="pic-name" x="64" y="253" text-anchor="start">styles bundle</text>
-      <rect class="pic-panel" x="12" y="336" width="256" height="68" rx="10" />
+      <rect class="pic-panel" x="12" y="328" width="263.6" height="84" rx="10" />
       <rect class="pic-fill tone-green" x="28" y="356" width="28" height="28" rx="9" />
       <g class="pic-badge-icon" transform="translate(34 362) scale(0.6667)">
         <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" />
         <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
       </g>
-      <text class="pic-name" x="64" y="367" text-anchor="start">Client/: AccountApi,</text>
-      <text class="pic-name" x="64" y="383" text-anchor="start">AccountState, AccountMenu</text>
-      <rect class="pic-panel" x="12" y="430" width="256" height="84" rx="10" />
+      <text class="pic-name" x="64" y="359" text-anchor="start">Client/: AccountApi,</text>
+      <text class="pic-name" x="64" y="375" text-anchor="start">AccountState, AccountMenu;</text>
+      <text class="pic-name" x="64" y="391" text-anchor="start">Access/: AccountAccess</text>
+      <rect class="pic-panel" x="12" y="430" width="263.6" height="84" rx="10" />
       <rect class="pic-fill tone-green" x="28" y="458" width="28" height="28" rx="9" />
       <g class="pic-badge-icon" transform="translate(34 464) scale(0.6667)">
         <path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" />
@@ -209,7 +210,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="pic-name" x="64" y="461" text-anchor="start">Components/, Pages/,</text>
       <text class="pic-name" x="64" y="477" text-anchor="start">Layout/AccountFrame,</text>
       <text class="pic-name" x="64" y="493" text-anchor="start">Text/AccountText</text>
-      <rect class="pic-panel" x="12" y="584" width="256" height="52" rx="10" />
+      <rect class="pic-panel" x="12" y="584" width="263.6" height="52" rx="10" />
       <rect class="pic-fill tone-violet" x="28" y="596" width="28" height="28" rx="9" />
       <g class="pic-badge-icon" transform="translate(34 602) scale(0.6667)">
         <path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" />
@@ -225,9 +226,9 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M17 8l4 4l-4 4" />
         <path d="M14 4l-4 16" />
       </g>
-      <text class="pic-name" x="657.6" y="599" text-anchor="start">Components/Chat/Header/</text>
-      <text class="pic-name" x="657.6" y="615" text-anchor="start">Menu/: IAccountMenu,</text>
-      <text class="pic-name" x="657.6" y="631" text-anchor="start">NoAccounts</text>
+      <text class="pic-name" x="657.6" y="599" text-anchor="start">The seams: IAccountMenu,</text>
+      <text class="pic-name" x="657.6" y="615" text-anchor="start">IAccountAccess, and the</text>
+      <text class="pic-name" x="657.6" y="631" text-anchor="start">answers without accounts</text>
       <rect class="pic-panel" x="605.6" y="686" width="286.4" height="52" rx="10" />
       <rect class="pic-fill tone-violet" x="621.6" y="698" width="28" height="28" rx="9" />
       <g class="pic-badge-icon" transform="translate(627.6 704) scale(0.6667)">
@@ -246,9 +247,9 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M9 17l6 0" />
       </g>
       <text class="pic-name" x="657.6" y="839" text-anchor="start">LouisAgent.Accounts.Contracts</text>
-      <circle class="pic-port pic-edge tone-green" cx="268" cy="370" r="4" />
-      <circle class="pic-port pic-edge tone-green" cx="268" cy="472" r="4" />
-      <circle class="pic-port pic-edge tone-violet" cx="268" cy="610" r="4" />
+      <circle class="pic-port pic-edge tone-green" cx="275.6" cy="370" r="4" />
+      <circle class="pic-port pic-edge tone-green" cx="275.6" cy="472" r="4" />
+      <circle class="pic-port pic-edge tone-violet" cx="275.6" cy="610" r="4" />
     </g>
     <rect class="mrq-rule" x="0" y="942" width="904" height="1" rx="0" />
     <text class="pic-group" x="0" y="964" text-anchor="start">How to read it</text>

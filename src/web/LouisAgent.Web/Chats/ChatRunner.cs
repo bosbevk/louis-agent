@@ -103,8 +103,12 @@ public sealed class ChatRunner(
     /// </summary>
     public event Action<Block>? ToolCalled;
 
-    /// <summary>A message can go: no turn plays, the chat hasn't ended, and there are words or a file.</summary>
-    public bool CanSend => !Streaming && Chat?.Ended != true && (Draft.Trim().Length > 0 || Attachments.Count > 0);
+    /// <summary>
+    /// A message can go: no turn plays, neither the chat nor the person's place here is gone, and there are words or a
+    /// file.
+    /// </summary>
+    public bool CanSend => !Streaming && !api.IsChoiceGone && Chat?.Ended != true &&
+                           (Draft.Trim().Length > 0 || Attachments.Count > 0);
 
     /// <summary>
     /// Takes up the newest talk this browser saved, when the runner holds none: after a reload the visitor carries
@@ -186,10 +190,11 @@ public sealed class ChatRunner(
 
     /// <summary>
     /// Puts a message that was never taken back in the box, before what was written and attached since, and tells the
-    /// page to draw it.
+    /// page to draw it. One that was for a home or company the person can't use any more isn't given back.
     /// </summary>
     private void GiveBack(string message, List<Attachment> attachments)
     {
+        if (api.IsChoiceGone) return;
         Draft = string.Join('\n', new[] { message, Draft }.Where(words => !string.IsNullOrWhiteSpace(words)));
         Attachments.InsertRange(0, attachments);
         Changed?.Invoke();

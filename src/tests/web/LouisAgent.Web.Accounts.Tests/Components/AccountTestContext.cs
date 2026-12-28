@@ -1,7 +1,10 @@
 using System.Net;
 using System.Text;
+using LouisAgent.Web.Access;
+using LouisAgent.Web.Accounts.Access;
 using LouisAgent.Web.Accounts.Client;
 using LouisAgent.Web.Accounts.Client.Menu;
+using LouisAgent.Web.Accounts.Client.Tenants;
 using LouisAgent.Web.Accounts.Text;
 using LouisAgent.Web.Components.Chat.Header.Menu;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,7 +27,10 @@ internal static class AccountTestContext
             new AccountApi(new HttpClient(handler) { BaseAddress = new Uri("http://localhost/") }));
         ctx.Services.AddSingleton(sp => new AccountState(sp.GetRequiredService<AccountApi>()));
         ctx.Services.AddSingleton(new AccountText());
+        ctx.Services.AddSingleton<OwnTenants>();
+        ctx.Services.AddSingleton<TenantChangeNote>();
         ctx.Services.AddSingleton<IAccountMenu, AccountMenu>();
+        ctx.Services.AddSingleton<IAccountAccess, AccountAccess>();
         return (ctx, handler);
     }
 

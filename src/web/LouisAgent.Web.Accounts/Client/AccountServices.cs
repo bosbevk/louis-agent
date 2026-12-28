@@ -1,4 +1,7 @@
+using LouisAgent.Web.Access;
+using LouisAgent.Web.Accounts.Access;
 using LouisAgent.Web.Accounts.Client.Menu;
+using LouisAgent.Web.Accounts.Client.Tenants;
 using LouisAgent.Web.Accounts.Text;
 using LouisAgent.Web.Components.Chat.Header.Menu;
 using Microsoft.AspNetCore.Components.Authorization;
@@ -21,6 +24,10 @@ public static class AccountServices
         services.AddScoped<AuthenticationStateProvider, CookieAuthenticationStateProvider>();
         // The chat's menu asks this seam who's here (CL30); without it the menu draws the guest's.
         services.AddScoped<IAccountMenu, AccountMenu>();
+        services.AddScoped<OwnTenants>();
+        services.AddScoped<TenantChangeNote>();
+        // The web's calls and views ask this one what the person may do; without it they get a site's without accounts.
+        services.AddScoped<IAccountAccess, AccountAccess>();
         services.AddAuthorizationCore();
         services.TryAddSingleton(new AccountText());
         return services;

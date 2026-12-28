@@ -226,6 +226,16 @@ lost, gets a 404 on its next message, so the runner marks it ended: it can still
 secret lives in `localStorage` like the chats, so a script injected into the page could read it; that is what any
 chat kept in the browser risks.
 
+**A call that isn't found may be about where the person is.** On a site with accounts a person works in one home or
+company at a time, and one can be taken away from them while a page is open. The server then answers their next call
+with a 404, the same as for a chat it let go. So `AgentApi` asks `IAccountAccess`, the seam part 6 tells of, which of the
+two it is. If it's about the chat, everything goes on as above. If the home or company is gone, the person is on their
+way to choose another, and what they wrote for the old one goes nowhere. The call isn't sent again, no other call leaves
+the page (`IsChoiceGone`), and the chat takes no more messages. `TurnPlayer` takes the refused words out of the chat
+before it is saved, and marks the chat as left, so the next page doesn't open it. The words aren't put back in the box
+either, and the guide in the corner, which asks a question again when its talk is gone, doesn't ask this one. An admin
+route is never asked about: it answers whoever runs the host, whatever home they chose.
+
 **The stream becomes a turn.** `TurnStream` folds the API's events (thinking, text, tool calls, usage) into the
 `Turn` and its `Block`s, which is what the page shows. A sub-session's events go to its `Delegation`, so a
 subagent's work appears inside the turn that called it. An asked agent's answer reaches the model inside a frame, and
@@ -1206,11 +1216,19 @@ every site.
 
 ### 6. What a site can opt into
 
-**Accounts, through one seam.** The account pages and their client are
+**Accounts, through two seams.** The account pages and their client are
 [LouisAgent.Web.Accounts](LouisAgent.Web.Accounts.md), a library on top of this one that a site opts into. All
-this library knows of accounts is `IAccountMenu`, declared beside the chat's profile menu: are there accounts, who
-is signed in, the two labels, load, changed, sign out. The menu asks for it once. When a site registered nothing
+this library knows of accounts is two interfaces. `IAccountMenu`, declared beside the chat's profile menu, is for what
+is shown of a person: are there accounts, who is signed in, which home or company they use and whether they have more
+than one, the labels, load, changed, sign out. The menu asks for it once. When a site registered nothing
 it holds `NoAccounts`, a Null Object, so the guest's menu draws with no branch for that case.
+
+`IAccountAccess`, in `Access/`, is for what a person may do. The API client asks it whether their home or company is
+gone, as part 2 tells. A view of something that belongs to the host itself, such as the workspace's git or its files,
+asks it `MaySeeHostAsync` and draws nothing on a no, since the API would answer that person nothing. The page someone
+lands on after a change asks it once for the words that say where they are now. `AddSiteAreas` registers
+`NoAccountAccess` when no area brought the real one. It says yes to every view and asks nothing of the API, so a site
+without accounts works as it always has.
 
 Every call to the API still says it is the app's own, with an `X-Requested-With` header. That is what lets a
 signed-in person's cookie count in place of a key.
@@ -1564,7 +1582,8 @@ the select and its list together, inside an `@supports`, then draws the list as 
 chosen item tinted and ticked. A browser that can't hand it over keeps its own list. A field that can't be changed
 shows quiet words and a pointer that says no. `DataTable` (`Controls/Tables/`) draws rows in the admin's table look, its
 columns declaring themselves inside it as `Column`s, each a text or other controls, and a quiet line when there are
-no rows. `Figures` and `Figure` stand values over their names; `QuietLine` says something softly; `Panel` (`Controls/Cards/`)
+no rows. `Figures` and `Figure` stand values over their names; `QuietLine` says something softly, and sets one part of
+it in bold (`Bold`) where its words have a `{0}`, such as an email; `Panel` (`Controls/Cards/`)
 is the theme's pane with label words over its heading, the one panel every page uses; `PageTop` is a page's title,
 its line and its actions, apart from `Meta/PageHead`, which says what a page is to a search; `ActionButton` and
 `ActionLink` are the theme's quiet button, one doing, one going.
@@ -1574,12 +1593,17 @@ The rest follow the same idea, a shape a page repeats drawn once. Words in runni
 a piece of a line or a block named by its part so a test finds what it holds, with no look of their own. A link
 is `Links/`'s `PlainLink`, `ChipLink`, `Breadcrumbs` or `TurnLinks`, and a button that stays on the page is
 `Actions/Buttons/`'s `PressButton`, drawn by the same `ButtonKind` as `LinkButton`, both asking `ButtonKinds` for
-its classes. In `Rows/`, `RowLink` makes the whole row a link and `RowButton` makes it a button, and the two share one
+its classes. It can be off for a while (`Disabled`), such as while its press is on its way. A browser takes the focus
+from a button that is turned off, so the one that was pressed takes it back once it is on again. In `Rows/`, `RowLink` makes the whole row a link and `RowButton` makes it a button, and the two share one
 look. A button row has its heading, a second line if you give it one, and whatever you put at its end, such as a count
 or an arrow. A screen reader reads all of it as the button's name, so an arrow that is only decoration should hide
 itself with `aria-hidden`. A long name wraps, breaking a word if it has to, and the end keeps its place, taking half
 the row at the most. The row is at least 52 px high, and a press calls `OnClick` once. A disabled row does nothing and
-is written in the theme's quiet words rather than faded, so a row that waits can still say why. The same folder holds
+is written in the theme's quiet words rather than faded, so a row that waits can still say why. It takes the focus back
+as a `PressButton` does, and a page can also put the focus on a row itself (`FocusAsync`), as when the row that was
+pressed is gone. A row can be the `Current` one, the one the person is on now, which it shows and a screen reader says.
+`RowList` stands rows one under the next as a list, which a screen reader counts, for a place that would otherwise put
+space between them, such as a card. The same folder holds
 `SignedRow` and `ToneText`, words in the colour of what they mean, a status a screen reader reads out when asked. A
 check that met or missed is `Checks/`'s `CheckLine`, its tick in the framework's green (`--web-ok`) and its cross in
 the red (`--bs-danger`), never Bootstrap's success, which is a visitor's messages. A choice of a few is `Switches/`'s
@@ -1618,6 +1642,7 @@ This section is for looking a file up, not for reading through. Each row is a fo
 | Path | What's in it |
 |---|---|
 | `Api/` | `AgentApi`, `AgentApiException` (an error with its status). The events are the session-stream reader's `SessionEvent`s (`LouisAgent.SessionStream`). `Api/Budgets/`: `BudgetApi`, a chat's calls to the site's budgets (its visitor's day, its ask, going on) |
+| `Access/` | `IAccountAccess`, what the web asks of accounts about what a person may do, and `NoAccountAccess`, the answers when a site has none |
 | `Api/AskedToolset.cs`, `Api/ScriptLanguage.cs` | The browser side's own copies of the names it uses (it cannot reference core); a test in `api.tests` checks them against core's, so they cannot drift (ADR 0043) |
 | `Chats/` | The records (`Chat`, `Turn`, `Block`, `BlockKind`, `Attachment`), the stream's folding (`TurnStream`, `Delegation`, `WorkStatus`, `RolePhases`, `SubagentAnswer`) and `ChatRunner`. `Chats/Playing/`: `TurnPlayer`, a stream of events played into a turn, the same for every way a turn starts, and `MessageRefusal` with `MessageRefusals`, why the API refused a message. `Chats/Files/`: `AttachmentReader`, the files a person picked, read into the next message. `Chats/Approvals/`: `PendingApproval` with its `ApprovalState`, `ApprovalAnswer`, `DecisionSent` and `ChatApprovals`, a turn's requests for approval and the answers sent to them, and in `Skills/` `DraftedSkill` and `SkillAnswer`, the skills made and the decisions sent; the calls are `Api/Approvals/ApprovalApi`, the cards `Controls/Turns/Approvals/ApprovalCard` and `SkillCard`, its words `Text/Approvals/ApprovalText` on `ChatText`. `Chats/Asks/`: `ChatAsks` and `BudgetAskWatch`, a stopped chat's ask checked and going on. `Chats/Words/`: `ChatWords`, a new chat's title and an error in the app's words |
 | `Chats/Calls/` | `CardCall`, `OfferCall`, `Offered`, `OfferChoice`, `CardsLast`, `CallWords` (the answer an offer or a form carries): the tool calls the chat draws (F127.4.1); `Windows/`: `WatchedAsk`, an ask shown in its agent's window, and `WindowAsk`, the ask handed to that window with its chat's secret |
@@ -1684,7 +1709,9 @@ mirror the library's.
 
 The chat's logic has `ChatRunnerTests`, `TurnStreamTests`, `DelegationTests`, `WorkStatusTests` and
 `SubagentAnswerTests`. `Chats/Playing/` holds a refused message: `MessageRefusalsTests` why it was refused,
-`RefusedMessageTests` what goes back in the box, and `StartNewChatTests` leaving a full chat and reloading.
+`RefusedMessageTests` what goes back in the box, `StartNewChatTests` leaving a full chat and reloading, and
+`ChoiceGoneMessageTests` that words written for a home or company that is gone are sent once and stay nowhere.
+`ChoiceGoneCallsTests`, in `Access/`, hold which calls are asked about, and that none leaves the page after it.
 `FullChatTests` in `Controls/Widget/Door/Full/` holds the same in the guide's widget: the button, the day's cap, a
 proxy's 429 and a reload. Its views have `TurnViewTests`, `BlocksViewTests`, `DelegationCardTests` and
 `CurrencySwitcherTests`, and `DrawnCardTests` in `Controls/Graphs/` and `OfferCardsTests` in `Controls/Questions/`. The frames have

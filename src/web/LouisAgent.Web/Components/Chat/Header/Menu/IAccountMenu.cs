@@ -23,15 +23,29 @@ public interface IAccountMenu
 
     string? Email { get; }
 
+    /// <summary>
+    /// The name of the home or company the person is using now; none before it is read, or when it couldn't be.
+    /// </summary>
+    string? TenantName { get; }
+
+    /// <summary>Whether they have more than one, so there is something to switch to.</summary>
+    bool HasSeveralTenants { get; }
+
     /// <summary>The site's words for the sign-in and register links.</summary>
     string SignInLabel { get; }
 
     string RegisterLabel { get; }
 
-    /// <summary>Fires when who's signed in changes, so the menu draws again.</summary>
+    /// <summary>The site's words for the way to another home or company.</summary>
+    string SwitchLabel { get; }
+
+    /// <summary>Fires when any of this changes, so the menu draws again.</summary>
     event Action? Changed;
 
-    /// <summary>Finds out who's signed in, once, when the menu first draws.</summary>
+    /// <summary>
+    /// Finds out who's signed in and which home or company they use, once, when a part that shows it first draws. A
+    /// read that fails says nothing and is tried again the next time.
+    /// </summary>
     Task LoadAsync();
 
     /// <summary>Signs the person out and takes them home.</summary>

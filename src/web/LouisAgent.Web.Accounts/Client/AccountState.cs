@@ -36,10 +36,30 @@ public sealed class AccountState(AccountApi api)
         Changed?.Invoke();
     }
 
-    /// <summary>The person the API just answered with (a sign-in, a profile edit).</summary>
+    /// <summary>
+    /// Reads the person anew, and says whether an answer came. An instance found to have no accounts isn't asked again.
+    /// </summary>
+    public async Task<bool> TryRefreshAsync()
+    {
+        try
+        {
+            if (!Loaded) await LoadAsync();
+            else if (Enabled) Set(await api.MeAsync());
+            return true;
+        }
+        catch (Exception ex) when (AccountApi.IsNoAnswer(ex))
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// The person the API just answered with (a sign-in, a profile edit); with one there, the instance has accounts.
+    /// </summary>
     public void Set(AccountInfo? me)
     {
         Me = me;
+        Enabled |= me is not null;
         Loaded = true;
         Changed?.Invoke();
     }

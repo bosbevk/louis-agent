@@ -64,6 +64,7 @@ public class AccountStateTests
         state.Clear();
 
         Assert.That(seen, Is.EqualTo(new[] { true, false }));
+        Assert.That(state.Enabled, Is.True, "somebody signed in, so there are accounts");
     }
 
     /// <summary>Blazor's principal says who is signed in, and which tenant they are in now.</summary>

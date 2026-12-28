@@ -22,12 +22,14 @@ public sealed class ChatSettings
     public ChatSecrets Secrets { get; } = new();
 
     /// <summary>The key a request to this address carries: the admin key on admin routes, else the chat's.</summary>
-    public string? KeyFor(Uri? uri)
+    public string? KeyFor(Uri? uri) => IsAdmins(uri) && !string.IsNullOrWhiteSpace(AdminKey) ? AdminKey : ApiKey;
+
+    /// <summary>Whether this address is an admin route's.</summary>
+    internal static bool IsAdmins(Uri? uri)
     {
         string path = PathOf(uri).TrimStart('/');
-        bool admin = path == "v1/admin" || path.StartsWith("v1/admin/", StringComparison.Ordinal) ||
-                     path.StartsWith("v1/admin?", StringComparison.Ordinal);
-        return admin && !string.IsNullOrWhiteSpace(AdminKey) ? AdminKey : ApiKey;
+        return path == "v1/admin" || path.StartsWith("v1/admin/", StringComparison.Ordinal) ||
+               path.StartsWith("v1/admin?", StringComparison.Ordinal);
     }
 
     /// <summary>The address's path, whether it came whole or relative to the API.</summary>

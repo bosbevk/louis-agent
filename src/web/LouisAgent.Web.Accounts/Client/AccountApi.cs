@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using LouisAgent.Accounts.Contracts;
 using LouisAgent.Accounts.Contracts.Tenants;
 using LouisAgent.Api.Contracts;
@@ -40,6 +41,13 @@ public sealed class AccountApi(HttpClient http)
         using var response = await SendAsync(HttpMethod.Get, "account/providers", refuse: false);
         return response.IsSuccessStatusCode && IsFromTheAccountRoutes(response);
     }
+
+    /// <summary>
+    /// Whether a call failed without an answer to go by: refused, never arrived, given up on, or not to be read. A part
+    /// that only shows something then shows nothing, and the page goes on.
+    /// </summary>
+    internal static bool IsNoAnswer(Exception failure) =>
+        failure is AccountApiException or HttpRequestException or OperationCanceledException or JsonException;
 
     /// <summary>
     /// The account routes answer JSON. A host without them answers its own page to an address it doesn't map, so a

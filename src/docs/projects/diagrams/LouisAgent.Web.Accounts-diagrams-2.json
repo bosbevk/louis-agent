@@ -87,6 +87,18 @@
                 "from": "St",
                 "to": "M",
                 "text": "Changed: the person, or sign in and register"
+              },
+              {
+                "step": "message",
+                "from": "S",
+                "to": "A",
+                "text": "somebody signed in: ReadTenantsAsync()"
+              },
+              {
+                "step": "reply",
+                "from": "S",
+                "to": "M",
+                "text": "Changed: which one they use, and if there are more"
               }
             ]
           }

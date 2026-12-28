@@ -152,6 +152,33 @@ public sealed record AccountText
 
     public string DeleteConfirmField { get; init; } = "Your email, to confirm";
     public string Delete { get; init; } = "Delete it";
+
+    // Which home or company: picking one.
+    public string WhichOne { get; init; } = "Which home or company?";
+    public string WhichOneIntro { get; init; } = "You belong to more than one. Pick the one to use now.";
+    public string AlsoInOtherTabs { get; init; } = "This also changes your other open tabs.";
+    public string Loading { get; init; } = "Loading…";
+    public string Opening { get; init; } = "Opening…";
+    public string HereNow { get; init; } = "You're here now";
+    public string TakenAway { get; init; } = "You can't use that one any more.";
+    public string SignedInAs { get; init; } = "You signed in as {0}.";
+
+    // Which home or company: somebody with none here.
+    public string NoAccess { get; init; } = "You're signed in, but you don't have access to this yet";
+    public string NoAccessIntro { get; init; } = "Ask the person who invited you, or whoever runs it for you.";
+    public string GiveThemThisEmail { get; init; } = "You signed in as {0}. Give them this email.";
+    public string TryAgain { get; init; } = "Try again";
+    public string Checking { get; init; } = "Checking…";
+    public string StillNoAccess { get; init; } = "Still no access.";
+    public string SignOutForAnother { get; init; } = "Sign out and use another account";
+
+    // Which home or company: where they are, and the way to another. {0} is its name.
+    public string SwitchTenant { get; init; } = "Switch home or company";
+    public string UsingNow { get; init; } = "You're using {0}";
+    public string Switch { get; init; } = "Switch";
+    public string Switched { get; init; } = "You're now using {0}.";
+    public string SwitchedByItself { get; init; } = "You're now using {0}. What you had typed wasn't sent.";
+
     public string SignOut { get; init; } = "Sign out";
     public string Guest { get; init; } = "Guest";
     public string NeedsSignIn { get; init; } = "Sign in to chat.";

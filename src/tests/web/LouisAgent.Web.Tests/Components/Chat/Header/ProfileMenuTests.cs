@@ -104,8 +104,11 @@ public class ProfileMenuTests
         public bool SignedIn { get; set; }
         public string? Name { get; set; }
         public string? Email { get; set; }
+        public string? TenantName { get; init; }
+        public bool HasSeveralTenants { get; init; }
         public string SignInLabel => "Sign in";
         public string RegisterLabel => "Create an account";
+        public string SwitchLabel => "Switch home or company";
         public bool Loaded { get; private set; }
         public bool SignedOut { get; private set; }
 

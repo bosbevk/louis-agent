@@ -2,13 +2,16 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Contracts.Info;
 using LouisAgent.Choices;
 using LouisAgent.SessionStream.Wire.Replies;
 using LouisAgent.SessionStream;
 using LouisAgent.SessionStream.Wire.Requests;
+using LouisAgent.Web.Access;
 using LouisAgent.Web.Chats;
+using LouisAgent.Web.Messages;
 using LouisAgent.Web.Storage;
 using LouisAgent.Web.Usage;
 
@@ -25,8 +28,17 @@ namespace LouisAgent.Web.Api;
 /// contract's (ADR 0045).
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0045-typed-answers-and-a-shared-contract.md">ADR 0045: typed answers and a shared contract</seealso>
-public sealed class AgentApi(HttpClient http, ChatSettings settings)
+/// <param name="access">What accounts say of the person; a site without them leaves it out.</param>
+public sealed class AgentApi(HttpClient http, ChatSettings settings, IAccountAccess? access = null)
 {
+    /// <summary>What accounts say of the person, or a site's answers without them.</summary>
+    private readonly IAccountAccess _access = access ?? NoAccountAccess.Instance;
+
+    /// <summary>
+    /// Whether the home or company the person chose is no longer theirs, so this page sends nothing more.
+    /// </summary>
+    public bool IsChoiceGone => _access.IsChoiceGone;
+
     /// <summary>
     /// Opens a session with the toolsets it keeps: one site asks for every available toolset, another only
     /// <c>subagents</c>, since it delegates. The role is its voice (none is the API's default), and the place is
@@ -217,13 +229,19 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings)
 
     /// <summary>
     /// Sends with the right key. If the API says no, it throws <see cref="AgentApiException"/> with the API's own
-    /// words.
+    /// words. A page whose person's home or company is gone sends nothing, whatever still waits in it.
     /// </summary>
     public async Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
         HttpCompletionOption completion = HttpCompletionOption.ResponseContentRead,
         CancellationToken cancellationToken = default)
     {
+        if (IsChoiceGone)
+            throw new AgentApiException(HttpStatusCode.NotFound, MessageText.Format(WebErrorMessage.ChoiceGone))
+            {
+                IsChoiceGone = true
+            };
+
         // The admin portal's requests carry its own key, the chat's carry the chat's, and a call to a visitor's chat
         // its secret; every request says it is the app's own, which lets a signed-in person's cookie count as a key.
         if (settings.KeyFor(request.RequestUri) is { } key && !string.IsNullOrWhiteSpace(key))
@@ -242,9 +260,18 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings)
             string message = error?.Message ?? response.ReasonPhrase ?? response.StatusCode.ToString();
             // A type that is none of the API's, as a gateway may send in the same shape, leaves the kind unsaid.
             SettingChoice.TryParse(error?.Type, out ApiErrorKind? kind);
-            throw new AgentApiException(response.StatusCode, message) { Kind = kind };
+            bool isChoiceGone = await IsAboutTheChoiceAsync(request, response.StatusCode);
+            throw new AgentApiException(response.StatusCode, message) { Kind = kind, IsChoiceGone = isChoiceGone };
         }
     }
+
+    /// <summary>
+    /// Whether a call wasn't found because the person's home or company is no longer theirs, which accounts are asked
+    /// anew. An admin route answers whoever runs the host, whatever they chose, so its 404 is about something else.
+    /// </summary>
+    private async Task<bool> IsAboutTheChoiceAsync(HttpRequestMessage request, HttpStatusCode status) =>
+        status == HttpStatusCode.NotFound && !ChatSettings.IsAdmins(request.RequestUri) &&
+        await _access.LeaveIfChoiceIsGoneAsync(wasSending: request.Content is not null);
 
     /// <summary>
     /// The error the reply holds, its type and its words; none when the reply isn't in the API's error shape.

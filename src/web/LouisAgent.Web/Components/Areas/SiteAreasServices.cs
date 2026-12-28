@@ -1,3 +1,4 @@
+using LouisAgent.Web.Access;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Controls.Widget.Door;
 using LouisAgent.Web.Storage;
@@ -35,6 +36,9 @@ public static class SiteAreasServices
         var areas = new SiteAreasBuilder();
         build(areas);
         areas.Register(services);
+
+        // After the areas: a site that names accounts has their answers by now, and any other gets the ones without.
+        services.TryAddScoped<IAccountAccess>(_ => NoAccountAccess.Instance);
         return services;
     }
 }

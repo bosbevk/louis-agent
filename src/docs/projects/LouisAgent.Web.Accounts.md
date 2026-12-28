@@ -41,7 +41,10 @@ the app's own with `X-Requested-With`. That marker is what lets a signed-in pers
 When the API says no, the client throws an `AccountApiException` carrying the route's `AccountProblem`.
 
 A person can belong to several tenants, such as two households. `ReadTenantsAsync` gives their own for this product and
-says which one they are in, and `ChooseTenantAsync` picks another. No page calls the two yet.
+says which one they are in, and `ChooseTenantAsync` picks another. The two pages about homes and companies call them,
+and so does `OwnTenants`, in `Client/Tenants/`. It reads the list once for each person who signs in, for the parts that
+show the name of the one they are in and whether there are more. Before that read, after one that failed, and once
+somebody else signs in, it says nothing.
 
 The client also copes with a host that has no accounts at all. Such a host doesn't map `/account`. The API's own
 site answers an address it doesn't know with its page and a 404, which the client reads as nobody signed in and no
@@ -56,15 +59,38 @@ page then draws without an error, instead of failing on a page it tried to read 
 registers all of this, plus the chat menu's seam, plus the English `AccountText`, unless the site registered its own
 words first.
 
-### 2. The seam the framework keeps
+### 2. The seams the framework keeps
 
-The framework's web declares `IAccountMenu` next to its profile menu. It asks: are there accounts, who's signed in,
-what are the two labels, and it offers load, changed and sign out. This library implements it, in
-`Client/Menu/AccountMenu`, over the state, the client and the words.
+The framework's web declares two interfaces that this library fills in. The first is `IAccountMenu`, next to its profile
+menu. It asks: are there accounts, who's signed in, which home or company are they using, do they have more than one,
+and what are the labels. It offers load, changed and sign out. This library implements it, in
+`Client/Menu/AccountMenu`, over the state, the client, the person's own tenants and the words. A read that fails shows
+nothing and is tried again the next time a part asks.
 
-Without this library, the menu holds `NoAccounts`, a Null Object (a stand-in that does nothing), and draws the
-guest's menu. This is the Separated Interface pattern from Fowler: the interface lives where it's needed, the
-implementation lives where it exists. That way the dependency points the same way the libraries ship.
+The second is `IAccountAccess`, in the web's `Access/`, about what a person may do here. `AccountAccess`, in `Access/`,
+answers its three questions from what the API says of the person:
+
+- **Is their choice gone?** When a home or company is taken away from somebody, the server refuses their next call as
+  one that isn't found. The web can't see why from that, so it asks here, and `AccountAccess` reads `/account/me`
+  anew. Signed in with none chosen means that the choice is gone. Nothing more is then sent from the page, and the
+  person goes to `/choose`, loaded fresh in the old page's place, so nothing they had written goes along. In any other
+  case, an answer that didn't come among them, the page stays as it was. Calls that were refused together share one
+  question. An API that turned out to have no accounts is asked once in a page's life.
+- **May they see what belongs to the host?** The workspace's git, its files and the models' profiles answer only the
+  operator on a host with accounts. A view asks this to know whether to show itself. It's yes for the operator once
+  their second step is done, yes for everybody where the API has no accounts, and no while it isn't known.
+- **What should the page say on arrival?** After a change, the next page says once where the person is now. The old page
+  leaves a note in the tab's own storage (`TenantChangeNote`), which says only how it happened: they switched, or it
+  happened by itself. The name always comes from the API. Reading the notice takes the note away, so a reload doesn't
+  say it again, and so does signing out.
+
+Somebody who comes back later, or signs in through a provider, with several and none chosen meets the same first
+question: the chat's first call isn't found, and they go to choose.
+
+Without this library, the menu holds `NoAccounts` and the web `NoAccountAccess`, each a Null Object (a stand-in that
+does nothing). The guest's menu is drawn, everything the host shows may be seen, and nothing is asked of the API. This
+is the Separated Interface pattern from Fowler: the interface lives where it's needed, the implementation lives where it
+exists. That way the dependency points the same way the libraries ship.
 
 ### 3. The pages
 
@@ -91,7 +117,19 @@ name.
 With `?step=code`, the second step is left, and the page shows `ExternalCodeForm` alone. The cursor starts in its one
 box, and the code goes to `POST /account/external/code`. On a yes the person goes on to where they came from. A no is
 said in words about the code, since there's no password on this form to be wrong. Someone already signed in is normally
-sent on from this page, but not while a code is asked for.
+sent on from this page, but not while a code is asked for. Somebody signed in who is in no home or company yet goes to
+`/choose` first, and the page they were going to goes along in the address.
+
+Two pages, in `Pages/Tenants/`, are about which home or company a person uses. `WhichOnePage`, at `/choose`, lists their
+own by name, and one press picks one. Nothing is picked beforehand, and the one they are in now says so. Pressing that
+one takes them back and changes nothing. While a pick is on its way every row is off, and the pressed one says that it's
+opening. The next page is then loaded fresh, so nothing of the one before stays on the screen. Somebody with only one
+goes straight in without seeing the list. When the one they picked was taken away in the meantime, the page says so and
+shows what is left, with the cursor on the first row.
+
+`NoAccessPage`, at `/no-access`, is for somebody with none. It says whom to ask and which email to give them, and never
+why or for what. *Try again* reads the list anew: one that was given meanwhile opens, and several are picked from. Both
+pages offer to sign out, and that leads to the sign-in page, where another account can be used.
 
 *Decided in:* [ADR 0042](../adr/0042-the-web-shows-the-live-results.md).
 
@@ -114,7 +152,8 @@ anything else is a recovery code.
 ### 6. Words and styles
 
 The words are `AccountText`, in `Text/`, in English. A site can register its own copy before
-`AddLouisAgentAccounts()`, in its own language, as Puls does with its Afrikaans in its own repository.
+`AddLouisAgentAccounts()`, in its own language, as Puls does with its Afrikaans in its own repository. The words about
+homes and companies are in it too, so a site with another kind of customer says "practice" or "farm" instead.
 
 This library has no styles of its own. The card (`AccountShell`), the form boxes, the notices and the buttons are all
 controls of the framework's web, each with its styles beside it there. The build scopes and bundles them, so a site
@@ -143,13 +182,15 @@ The place to look a file up.
 src/web/LouisAgent.Web.Accounts/
 ├── AccountArea.cs       # .Accounts(layout), the area a site names
 ├── AccountLibrary.cs    # the assembly a site's router lists
+├── Access/              # AccountAccess, what the web asks about what a person may do
 ├── Client/              # AccountApi, AccountApiException, AccountProblem, AccountState, CookieAuthenticationStateProvider, AccountServices;
-│                        # Errors/ (AccountErrors), Navigation/ (SafeReturn), TwoFactor/ (OtpAuth, SecondStep), Menu/ (AccountMenu)
+│                        # Errors/ (AccountErrors), Navigation/ (SafeReturn), TwoFactor/ (OtpAuth, SecondStep), Menu/ (AccountMenu),
+│                        # Tenants/ (OwnTenants, TenantChange, TenantChangeNote)
 ├── Components/          # ProviderButtons, ProviderNotice, LoginForm, ExternalCodeForm, RegisterForm;
 │                        # Profile/ (details, email, password, set password, linked logins, delete), Passkeys/ (list, sign in), TwoFactor/ (section),
 │                        # Providers/ (ProviderBrand, ProviderLogo)
 ├── Layout/              # AccountFrame, on SiteFrames.Account
-├── Pages/               # login, register, confirm-email, forgot-password, reset-password, profile
+├── Pages/               # login, register, confirm-email, forgot-password, reset-password, profile; Tenants/ (choose, no-access)
 ├── Scripts/             # AccountScripts, the passkeys module's path named once
 ├── Text/                # AccountText
 ├── _Imports.razor
@@ -162,7 +203,12 @@ src/tests/web/LouisAgent.Web.Accounts.Tests/   # the same folders; AccountTestCo
 The tests are in `src/tests/web/LouisAgent.Web.Accounts.Tests`. The client's logic runs on plain NUnit: the error
 words, the return address, the authenticator link and the second step. The components and pages run on bUnit, over
 an API the test scripts (`AccountTestContext`, which keeps every request). The passkey components run on bUnit's JS
-interop in strict mode. `AccountMenuTests` covers the seam's real side, and `AccountAreaTests` the area a site names.
+interop in strict mode. `AccountMenuTests` covers the menu's real side, and `AccountAreaTests` the area a site names.
+
+`Access/` holds what a person may do, over `TenantsHost`, one load of a page whose API answers a test changes as it
+goes. `ChoiceGoneTests` hold when somebody is taken to choose and that it happens once, `MaySeeHostTests` who may see
+what belongs to the host, and `ArrivalNoticeTests` what the next page says. `WhichOnePageTests` and `NoAccessPageTests`
+hold the two pages.
 
 The framework's own rule tests, in `LouisAgent.Web.Tests`, read this library too. They check that it names no
 site, that its Razor holds no code, that its styles hold no fixed colour, and that every passkey call is in its

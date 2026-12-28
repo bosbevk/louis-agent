@@ -24,6 +24,9 @@ public partial class FrameworkModulesTests
         "lib/highlight/languages/dockerfile.min.js"
     ];
 
+    /// <summary>The browser's own two storages: a site's, and one tab's.</summary>
+    private static readonly string[] BrowserStorages = ["localStorage.", "sessionStorage."];
+
     /// <summary>The libraries whose classes import the framework's modules.</summary>
     private static readonly string[] Libraries = [FrameworkLibrary, $"{FrameworkLibrary}.Accounts"];
 
@@ -221,7 +224,7 @@ public partial class FrameworkModulesTests
         var callers = sources
             .SelectMany(file => InvokedGlobal().Matches(File.ReadAllText(file))
                 .Select(m => m.Groups[1].Value)
-                .Where(name => !name.StartsWith("localStorage.", StringComparison.Ordinal))
+                .Where(name => !BrowserStorages.Any(own => name.StartsWith(own, StringComparison.Ordinal)))
                 .Select(name => $"{Path.GetRelativePath(TestPaths.RepoRoot, file)}: {name}"))
             .ToList();
 
