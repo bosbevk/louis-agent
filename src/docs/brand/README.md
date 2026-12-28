@@ -41,8 +41,35 @@ and 28 on the button that opens it on a phone. Each of them stands still, with n
 wears while it works.
 
 Give the name or the mark clear space of half the mark's height on every side. The mark on its own is never smaller
-than 16 pixels. Don't recolour the disc, tilt or stretch it, set the name in another font ("Louis Agent"), or put
-the mark beside the name as well as inside it.
+than 16 pixels. Don't recolour the disc, tilt or stretch it, or set the name in another font ("Louis Agent").
+
+On a page, the mark never stands beside the name as well as inside it. A post's picture and a video are the exception.
+There the disc stands to the left of the name, twice its height, because a phone shows the picture small and the disc
+is what people see first. In a video the disc may also roll and squash as a ball does, and it always comes to rest
+round and upright.
+
+## In a video
+
+Every video of ours opens with the intro and closes with the outro. Each takes five seconds, and both have their own
+sounds, made for them, so no one else holds a right to them.
+
+In the intro the disc drops in, bounces and turns out to be an eye. It looks left and right and blinks, and the blink
+becomes the l. It rolls to its place, and the name pops up without its o. Then a small ball jumps out and pushes itself
+in between the letters. At the end that ball grows until the whole picture is the brand's violet, and the video starts
+from there.
+
+The outro starts on the same violet, which shrinks back into the o. The address, louis-agent.dev, comes up under the
+name. The disc opens its eye, looks at the address, winks and is the l again.
+
+So a video goes between the two, with nothing else needed at either end.
+
+| Shape | Size | Files | Where it goes |
+|---|---|---|---|
+| Wide | 1920 by 1080 | [intro-wide.mp4](video/intro-wide.mp4), [outro-wide.mp4](video/outro-wide.mp4) | YouTube, a website, a screen |
+| Tall | 1080 by 1920 | [intro-tall.mp4](video/intro-tall.mp4), [outro-tall.mp4](video/outro-tall.mp4) | Reels and stories |
+| Square | 1080 by 1080 | [intro-square.mp4](video/intro-square.mp4), [outro-square.mp4](video/outro-square.mp4) | A post on Facebook |
+
+All six are H.264 at 60 frames a second, with AAC sound.
 
 ## What the site shows
 
