@@ -17,6 +17,11 @@ internal static class SecondStepAge
     /// </summary>
     public static readonly TimeSpan Default = TimeSpan.FromHours(12);
 
+    /// <summary>
+    /// How long a recovery code's sign-in may set up a new second step: time to put an app on a new phone, no more.
+    /// </summary>
+    public static readonly TimeSpan OfRecovery = TimeSpan.FromHours(1);
+
     /// <summary>The shortest: less would ask for a new sign-in in the middle of a page's work.</summary>
     private static readonly TimeSpan Shortest = TimeSpan.FromMinutes(5);
 

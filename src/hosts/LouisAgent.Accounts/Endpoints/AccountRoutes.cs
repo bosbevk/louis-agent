@@ -2,6 +2,7 @@ using LouisAgent.Abstractions.Tenancy.Routes;
 using LouisAgent.Accounts.Endpoints.External;
 using LouisAgent.Accounts.Endpoints.Passkeys;
 using LouisAgent.Accounts.Endpoints.Tenants;
+using LouisAgent.Accounts.Operators;
 using LouisAgent.Accounts.Users;
 using Microsoft.AspNetCore.Authorization;
 
@@ -14,6 +15,9 @@ public static class AccountRoutes
     /// <summary>Identity's route that renews a bearer token, which a sign-in with a cookie has none of.</summary>
     private const string RenewToken = "/refresh";
 
+    /// <summary>Identity's route that reads the code's state, turns it on and off, and renews its parts.</summary>
+    private const string ChangeCode = "/2fa";
+
     /// <summary>
     /// Maps Identity's routes, all but the one that renews a token: a request for it finds no such address.
     /// </summary>
@@ -23,9 +27,11 @@ public static class AccountRoutes
         var identity = account.MapIdentityApi<AccountUser>();
         identity.Add(route =>
         {
+            if (route is not RouteEndpointBuilder { RoutePattern.RawText: { } address }) return;
             // Identity maps its routes all together, with no way to leave one out, so this one is set aside after.
-            if (route is RouteEndpointBuilder { RoutePattern.RawText: { } address } && address.EndsWith(RenewToken))
-                route.Metadata.Add(new SuppressMatchingMetadata());
+            if (address.EndsWith(RenewToken)) route.Metadata.Add(new SuppressMatchingMetadata());
+            // Its answer holds the app's key, so asking how the code stands is guarded as a change of it is.
+            if (address.EndsWith(ChangeCode)) route.Metadata.Add(SecondStepChange.None);
         });
         // Once each has all its marks, since Identity says itself which of its routes need the sign-in.
         identity.Finally(route => route.Metadata.Add(route.Metadata.OfType<IAuthorizeData>().Any()
@@ -65,10 +71,12 @@ public static class AccountRoutes
         // Passkeys: making and keeping one is the person's own; the options to sign in, and the sign-in, are
         // open, since the person has no cookie of ours yet.
         var passkeys = account.MapGroup("/passkeys");
-        passkeys.MapPost("/options", PasskeyHandlers.CreationOptions).ForTheirOwn();
-        passkeys.MapPost("", PasskeyHandlers.Add).ForTheirOwn();
+        passkeys.MapPost("/options", PasskeyHandlers.CreationOptions).ChangesTheSecondStep(SecondStepChange.None)
+            .ForTheirOwn();
+        passkeys.MapPost("", PasskeyHandlers.Add).ChangesTheSecondStep(SecondStepChange.PasskeyAdded).ForTheirOwn();
         passkeys.MapGet("", PasskeyHandlers.List).ForTheirOwn();
-        passkeys.MapDelete("/{id}", PasskeyHandlers.Remove).ForTheirOwn();
+        passkeys.MapDelete("/{id}", PasskeyHandlers.Remove).ChangesTheSecondStep(SecondStepChange.PasskeyRemoved)
+            .ForTheirOwn();
         passkeys.MapPost("/request-options", PasskeyHandlers.RequestOptions).ForAnyone();
         passkeys.MapPost("/login", PasskeyHandlers.Login).ForAnyone();
         return account;

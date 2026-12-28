@@ -166,6 +166,10 @@ and wins over a key sent beside them. A bearer token of Identity's is nobody: th
 
 Everything under `/v1/admin` stands behind one door, `Endpoints/Admin/AdminDoor`, and what opens it depends on the host.
 
+A host has accounts when a program put in what knows whose work a person's call is, `ITenantAccess`, or who the operator
+is, `IOperatorAccess`. One of the two is enough, and `RouteDoors.HasAccounts` is the one place that says so, for this
+door, for every other route and for the start.
+
 On a host without accounts it is the admin key, `Api:Admin:Key`, or `Api:ApiKey` when that isn't set. With neither, the
 door stays closed, and the answer says which setting opens it.
 
@@ -177,6 +181,10 @@ that isn't there, word for word, so the answer doesn't say what is behind it.
 
 The door stands around the whole route and not among its filters. A filter runs once the request's body has been read,
 and whoever may not come in should learn nothing of what a route takes.
+
+`MapAdminGroup` puts the door there, so a library or a host maps its own admin routes on that group. The mark
+`RouteAccess.AdminKey` alone brings no door and opens nothing by a key: on a host with accounts such a route is the
+operator's, and on one without them it answers the 404 of a route that isn't there, also with the key check off.
 
 Wherever this doc, or another project's, says a route is behind the admin key, it means this door.
 

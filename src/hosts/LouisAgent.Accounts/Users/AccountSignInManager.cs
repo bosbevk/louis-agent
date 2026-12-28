@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using LouisAgent.Accounts.Config;
 using LouisAgent.Accounts.Contracts;
 using LouisAgent.Accounts.Operators;
 using LouisAgent.Accounts.Products;
@@ -28,18 +29,18 @@ public sealed class AccountSignInManager(
     IUserConfirmation<AccountUser> confirmation,
     IOptions<IdentityPasskeyOptions> passkeys,
     CurrentProduct product,
+    AccountsOptions accounts,
     TimeProvider time)
     : SignInManager<AccountUser>(users, context, claims, options, log, schemes, confirmation)
 {
-    /// <summary>What Identity's options say when a passkey that didn't check the person is none.</summary>
-    /// <seealso href="https://www.w3.org/TR/webauthn-3/#enumdef-userverificationrequirement">W3C: user verification</seealso>
-    private const string PersonMustBeChecked = "required";
-
     /// <summary>Whether the credential came to be checked, before which nothing but a cookie was read.</summary>
     private bool _isChecked;
 
     /// <summary>The second step of the sign-in under way; none while there is none, or it is another way in.</summary>
     private SecondStepMark? _step;
+
+    /// <summary>Whether the sign-in under way is one with a recovery code.</summary>
+    private bool _isRecovery;
 
     /// <summary>Signs in with a passkey; one sent when this browser wasn't asked to sign in with one fails.</summary>
     public override async Task<SignInResult> PasskeySignInAsync(string credentialJson)
@@ -69,9 +70,7 @@ public sealed class AccountSignInManager(
         _isChecked = true;
         var result = await base.PerformPasskeyAssertionAsync(credentialJson);
         DatabaseFault.ThrowIfBehind(result.Failure);
-        // Identity fails one that didn't check the person only where its options require that, as they do unless a
-        // host changes them; it doesn't say otherwise whether the person was checked.
-        if (result.Succeeded && passkeys.Value.UserVerificationRequirement == PersonMustBeChecked)
+        if (result.Succeeded && SecondStepMark.CountsPasskeys(passkeys.Value))
             _step = new SecondStepMark(time.GetUtcNow(), result.Passkey.CredentialId);
         return result;
     }
@@ -94,22 +93,46 @@ public sealed class AccountSignInManager(
         }
     }
 
-    /// <summary>
-    /// Whether this browser may leave the code out. At the operator's product none may, since a sign-in without the
-    /// code would never open the operator's doors again.
-    /// </summary>
-    public override async Task<bool> IsTwoFactorClientRememberedAsync(AccountUser user) =>
-        !product.IsForTheOperator && await base.IsTwoFactorClientRememberedAsync(user);
+    /// <summary>Signs in with a recovery code: no second step, but for an operator the way back to one.</summary>
+    public override async Task<SignInResult> TwoFactorRecoveryCodeSignInAsync(string recoveryCode)
+    {
+        _isRecovery = true;
+        try
+        {
+            return await base.TwoFactorRecoveryCodeSignInAsync(recoveryCode);
+        }
+        finally
+        {
+            _isRecovery = false;
+        }
+    }
 
     /// <summary>
-    /// Writes the sign-in, every way in and every renewal of one. The second step just done goes into its notes; one
-    /// that is there already keeps its own time.
+    /// Whether this browser may leave the code out. At the operator's product none may, and an operator may nowhere,
+    /// so every sign-in of theirs with a password asks for the code.
+    /// </summary>
+    public override async Task<bool> IsTwoFactorClientRememberedAsync(AccountUser user) =>
+        !product.IsForTheOperator && !IsOperator(user) && await base.IsTwoFactorClientRememberedAsync(user);
+
+    /// <summary>
+    /// Writes the sign-in, every way in and every renewal of one. The second step just done goes into its notes, and
+    /// so does an operator's recovery code; one that is there already keeps its own time.
     /// </summary>
     public override Task SignInWithClaimsAsync(AccountUser user, AuthenticationProperties? authenticationProperties,
         IEnumerable<Claim> additionalClaims)
     {
         authenticationProperties ??= new AuthenticationProperties();
         if (_step is not null) authenticationProperties.SetString(SignInNotes.SecondStep, _step.ToNote());
+        if (_isRecovery && IsOperator(user))
+        {
+            var used = new SecondStepMark(time.GetUtcNow(), Passkey: null);
+            authenticationProperties.SetString(SignInNotes.Recovery, used.ToNote());
+            Logger.LogSecondStep(user.Id, SecondStepChange.RecoveryCodeUsed);
+        }
+
         return base.SignInWithClaimsAsync(user, authenticationProperties, additionalClaims);
     }
+
+    /// <summary>Whether the settings name this person as an operator, whatever product they are at.</summary>
+    private bool IsOperator(AccountUser user) => accounts.OperatorIds.Contains(user.Id);
 }

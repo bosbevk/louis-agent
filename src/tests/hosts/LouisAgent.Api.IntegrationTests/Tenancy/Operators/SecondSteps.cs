@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using LouisAgent.Accounts.Contracts;
@@ -61,9 +62,30 @@ internal static class SecondSteps
     /// <summary>Sends a change of the second step, which must work.</summary>
     public static async Task<TwoFactorReply> ChangeCodeAsync(this TenancyBrowser browser, TwoFactorBody change)
     {
-        using var response = await browser.SendAsync(HttpMethod.Post, "/account/manage/2fa", change);
+        using var response = await browser.TryChangeCodeAsync(change);
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<TwoFactorReply>(AccountJson.Web))!;
+    }
+
+    /// <summary>Asks for a change of the app's code, and gives back the answer.</summary>
+    public static Task<HttpResponseMessage> TryChangeCodeAsync(this TenancyBrowser browser, TwoFactorBody change) =>
+        browser.SendAsync(HttpMethod.Post, "/account/manage/2fa", change);
+
+    /// <summary>The words an answer has for whoever must sign in with their second step first.</summary>
+    private const string SignInWithItFirst =
+        "sign in again with your passkey, the code from your app or a recovery code";
+
+    /// <summary>Whether an answer refuses the call, and says to sign in with the second step first.</summary>
+    public static async Task<bool> AsksForTheStepAsync(this HttpResponseMessage answer) =>
+        answer.StatusCode == HttpStatusCode.BadRequest &&
+        (await answer.Content.ReadAsStringAsync()).Contains(SignInWithItFirst);
+
+    /// <summary>The provider says this in the person's browser, and the accounts take it from there.</summary>
+    public static async Task ComeBackAsync(this TenancyBrowser browser, ScriptedAnswer answer, string asked = "")
+    {
+        using var said = await browser.SendAsync(HttpMethod.Get, "/test/external" + answer.ToQuery());
+        said.EnsureSuccessStatusCode();
+        using var back = await browser.SendAsync(HttpMethod.Get, $"/account/external/callback?returnUrl=%2F{asked}");
     }
 
     /// <summary>

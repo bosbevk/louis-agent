@@ -19,7 +19,10 @@ public static class AdminGroup
         var admin = routes.MapGroup("/admin").WithAccess(RouteAccess.AdminKey);
         ((IEndpointConventionBuilder)admin).Add(route =>
         {
-            if (route.RequestDelegate is { } behind) route.RequestDelegate = context => door.GuardAsync(context, behind);
+            if (route.RequestDelegate is not { } behind) return;
+            route.RequestDelegate = context => door.GuardAsync(context, behind);
+            // The gate lets a call through to the door only where the route says it stands behind one.
+            route.Metadata.Add(door);
         });
         return admin;
     }

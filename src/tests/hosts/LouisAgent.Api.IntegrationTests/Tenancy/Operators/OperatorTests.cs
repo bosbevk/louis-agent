@@ -32,18 +32,21 @@ public class OperatorTests
 
     private readonly KeptLog _log = new();
     private TenancyHost _host = null!;
-    private string _olivesKey = "";
+    private string _olivesKey = "", _katesHandle = "";
+    private SoftwareAuthenticator _katesPasskey = null!;
 
     /// <summary>
-    /// Two starts, as on a new database: the first makes it, the accounts are made, and the second finds the people
-    /// the settings name. Ann is a customer; Mia and Moira are in the operator's tenant without being named.
+    /// Two starts, as on a new database: the first makes it and names nobody, the accounts are made and Olive and Kate
+    /// set up a second step, and the second start finds the people the settings name. Ann is a customer; Mia and Moira
+    /// are in the operator's tenant without being named.
     /// </summary>
     [OneTimeSetUp]
     public async Task StartTwice()
     {
         Needed();
         await DropAsync(Database);
-        await using (var first = await StartAsync(Database, operators: Named))
+        _katesPasskey = new SoftwareAuthenticator();
+        await using (var first = await StartAsync(Database, operators: []))
         {
             await first.AddTenantAsync("acme", One);
             await first.AddPersonAsync("olive", "acme");
@@ -52,16 +55,20 @@ public class OperatorTests
             await first.AddPersonAsync("kate");
             await first.AddPersonAsync("mia", "operator");
             await first.AddPersonAsync("moira", "operator");
+            _olivesKey = await TurnCodeOnAsync(first, "olive");
+            using var kate = first.OpenBrowser(WorkshopAddress);
+            await kate.SignInAsync("kate");
+            _katesHandle = await kate.AddPasskeyAsync(_katesPasskey, WorkshopAddress);
         }
 
         _host = await StartAsync(Database, operators: Named, log: _log);
-        _olivesKey = await TurnCodeOnAsync("olive");
     }
 
     /// <summary>Stops the host and drops the database.</summary>
     [OneTimeTearDown]
     public async Task StopAndDrop()
     {
+        _katesPasskey?.Dispose();
         if (_host is not null) await _host.DisposeAsync();
         await DropAsync(Database);
     }
@@ -160,17 +167,15 @@ public class OperatorTests
         Assert.That(new[] { atTheEnd, afterIt, again }, Is.EqualTo(new[] { LetIn, NotThere, LetIn }));
     }
 
-    /// <summary>A passkey that checked the person is both steps in one; making it is not signing in with it.</summary>
+    /// <summary>A passkey that checked the person is both steps in one; having it is not signing in with it.</summary>
     [Test]
     public async Task APasskey_Counts()
     {
-        using var authenticator = new SoftwareAuthenticator();
         using var kate = _host.OpenBrowser(WorkshopAddress);
         await kate.SignInAsync("kate");
-        string handle = await kate.AddPasskeyAsync(authenticator, WorkshopAddress);
         string before = await kate.AskAdminAsync();
 
-        await kate.SignInWithPasskeyAsync(authenticator, handle, WorkshopAddress);
+        await kate.SignInWithPasskeyAsync(_katesPasskey, _katesHandle, WorkshopAddress);
 
         Assert.That((before, await kate.AskAdminAsync()), Is.EqualTo((NotThere, LetIn)));
     }
@@ -181,7 +186,7 @@ public class OperatorTests
     [Test]
     public async Task AMemberOfTheOperatorsTenant_WhoIsntNamed_IsNotFound()
     {
-        string key = await TurnCodeOnAsync("moira");
+        string key = await TurnCodeOnAsync(_host, "moira");
         using var moira = _host.OpenBrowser(WorkshopAddress);
         await moira.SignInAsync("moira", Totp.Now(key));
 
@@ -317,7 +322,7 @@ public class OperatorTests
             memberships = await db.Memberships.CountAsync(row => row.AccountId == Unknown || row.AccountId == "");
         });
 
-        var said = _log.LinesFrom(LogLevel.Warning).Where(line => line.Contains("Accounts:Operators")).ToList();
+        var said = _log.LinesFrom(LogLevel.Warning).Where(line => line.StartsWith("Accounts:Operators:")).ToList();
         Assert.Multiple(() =>
         {
             Assert.That((accounts, memberships), Is.EqualTo((0, 0)));
@@ -327,9 +332,9 @@ public class OperatorTests
     }
 
     /// <summary>Turns the app's code on for this person, and gives back its key.</summary>
-    private async Task<string> TurnCodeOnAsync(string person)
+    private static async Task<string> TurnCodeOnAsync(TenancyHost host, string person)
     {
-        using var browser = _host.OpenBrowser();
+        using var browser = host.OpenBrowser();
         await browser.SignInAsync(person);
         return (await browser.TurnCodeOnAsync()).SharedKey;
     }

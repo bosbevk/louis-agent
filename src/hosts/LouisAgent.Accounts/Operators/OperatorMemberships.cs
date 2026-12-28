@@ -43,6 +43,21 @@ internal static class OperatorMemberships
             log.Log(LogLevel.Warning, AccountLogMessage.NoOperatorsDoor, door, tag: "ACCOUNTS");
     }
 
+    /// <summary>
+    /// Warns, in one line that names nobody, how many operators have no second step, and what to do; it stops nothing.
+    /// </summary>
+    public static async Task LogWithoutSecondStepAsync(AccountsDbContext db, AccountsOptions options,
+        bool countsPasskeys, ILogger log, CancellationToken cancellationToken = default)
+    {
+        string[] ids = [.. options.OperatorIds];
+        int count = await db.Users.CountAsync(user => ids.Contains(user.Id) && !user.TwoFactorEnabled &&
+            !(countsPasskeys && db.UserPasskeys.Any(passkey => passkey.UserId == user.Id)), cancellationToken);
+        if (count == 0) return;
+
+        var without = new OperatorsWithoutSecondStepHoles(count);
+        log.Log(LogLevel.Warning, AccountLogMessage.OperatorsWithoutSecondStep, without, tag: "ACCOUNTS");
+    }
+
     /// <summary>The tenant of each product for the operator.</summary>
     private static IEnumerable<string> TenantsOf(ProductHosts products) => products.Products.Values
         .Where(product => product.Audience == ProductAudience.Operator).Select(product => product.Tenant)

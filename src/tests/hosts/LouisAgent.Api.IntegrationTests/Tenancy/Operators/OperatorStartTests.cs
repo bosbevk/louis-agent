@@ -1,3 +1,4 @@
+using LouisAgent.Accounts.Contracts;
 using LouisAgent.Accounts.IntegrationTests.Endpoints.TwoFactor;
 using LouisAgent.Accounts.Tenants;
 using LouisAgent.Testing.Logging;
@@ -37,12 +38,15 @@ public class OperatorStartTests
     public async Task TakenOffTheList_IsRefusedAfterTheNextStart()
     {
         string key, signIn, before;
+        await using (var first = await StartAsync(Database, operators: []))
+        {
+            await first.AddPersonAsync("olive", "operator");
+            key = await TurnCodeOnAsync(first);
+        }
+
         await using (var named = await StartAsync(Database, operators: ["olive"]))
         {
-            await named.AddPersonAsync("olive", "operator");
             using var browser = named.OpenBrowser(WorkshopAddress);
-            await browser.SignInAsync("olive");
-            key = (await browser.TurnCodeOnAsync()).SharedKey;
             await browser.SignInAsync("olive", Totp.Now(key));
             before = await browser.AskAdminAsync();
             signIn = browser.SignIn!;
@@ -60,6 +64,71 @@ public class OperatorStartTests
             Assert.That((before, after, said), Is.EqualTo((LetIn, NotThere, (string?)null)));
             Assert.That(await same.AskAdminAsync(), Is.EqualTo(NotThere), "signed in again");
             Assert.That(await RowsAsync(host), Has.Count.EqualTo(1), "the row stays");
+        });
+    }
+
+    /// <summary>
+    /// The very first operator, from beginning to end: a person like any other sets up a second step, the settings name
+    /// them, and after the next start it opens the doors, with nothing to warn of.
+    /// </summary>
+    [Test]
+    public async Task TheFirstOperator_SetsUpTheStepBeforeBeingNamed()
+    {
+        string key;
+        await using (var first = await StartAsync(Database, operators: []))
+        {
+            await first.AddPersonAsync("olive");
+            key = await TurnCodeOnAsync(first);
+        }
+
+        var log = new KeptLog();
+        await using var host = await StartAsync(Database, operators: ["olive"], log: log);
+        using var olive = host.OpenBrowser(WorkshopAddress);
+        await olive.SignInAsync("olive", Totp.Now(key));
+
+        Assert.That(await olive.AskAdminAsync(), Is.EqualTo(LetIn));
+        Assert.That(WarningsOfNoStep(log), Is.Empty);
+    }
+
+    /// <summary>
+    /// Named before there is a second step, the operator can't set one up, and the start and the refusal both say what
+    /// to do: out of the settings, set it up, back in. Done so, the doors open.
+    /// </summary>
+    [Test]
+    public async Task NamedTooEarly_TheWayOutIsThroughTheSettings()
+    {
+        var log = new KeptLog();
+        string key;
+        bool isToldWhatToDo;
+        await using (var first = await StartAsync(Database, operators: []))
+        {
+            await first.AddPersonAsync("olive");
+            await first.AddPersonAsync("peter");
+        }
+
+        await using (var early = await StartAsync(Database, operators: ["olive", "peter"], log: log))
+        {
+            using var olive = early.OpenBrowser(WorkshopAddress);
+            await olive.SignInAsync("olive");
+            using var refused = await olive.TryChangeCodeAsync(new TwoFactorBody());
+            string said = await refused.Content.ReadAsStringAsync();
+            isToldWhatToDo = await refused.AsksForTheStepAsync() && said.Contains("Accounts:Operators");
+        }
+
+        await using (var without = await StartAsync(Database, operators: []))
+            key = await TurnCodeOnAsync(without);
+        await using var named = await StartAsync(Database, operators: ["olive"]);
+        using var again = named.OpenBrowser(WorkshopAddress);
+        await again.SignInAsync("olive", Totp.Now(key));
+
+        var warnings = WarningsOfNoStep(log);
+        Assert.Multiple(async () =>
+        {
+            Assert.That(isToldWhatToDo, Is.True);
+            Assert.That(warnings, Has.Count.EqualTo(1));
+            Assert.That(warnings, Has.One.StartsWith("2 of the operators").And.One.Contains("start again"));
+            Assert.That(warnings, Has.None.Contains("olive").And.None.Contains("peter"), "it names nobody");
+            Assert.That(await again.AskAdminAsync(), Is.EqualTo(LetIn));
         });
     }
 
@@ -112,6 +181,18 @@ public class OperatorStartTests
             Assert.That(said, Has.Count.EqualTo(odd.Length));
             Assert.That(said, Has.None.Contains("olive@example.com"), "an address typed there stays out of the log");
         });
+    }
+
+    /// <summary>What a start warned of the operators who have no second step.</summary>
+    private static List<string> WarningsOfNoStep(KeptLog log) =>
+        [.. log.LinesFrom(LogLevel.Warning).Where(line => line.Contains("no second step"))];
+
+    /// <summary>Turns the app's code on for Olive, with her password alone, and gives back its key.</summary>
+    private static async Task<string> TurnCodeOnAsync(TenancyHost host)
+    {
+        using var browser = host.OpenBrowser();
+        await browser.SignInAsync("olive");
+        return (await browser.TurnCodeOnAsync()).SharedKey;
     }
 
     /// <summary>Everybody in the operator's tenant, and what they are there.</summary>

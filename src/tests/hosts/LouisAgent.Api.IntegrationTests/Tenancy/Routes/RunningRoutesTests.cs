@@ -1,8 +1,10 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Text;
 using LouisAgent.Abstractions.Tenancy.Routes;
 using LouisAgent.Accounts.IntegrationTests.Endpoints.TwoFactor;
 using LouisAgent.Accounts.Users;
+using LouisAgent.Api.Contracts.Info;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.IntegrationTests.Tenancy.Operators;
 using LouisAgent.Api.Testing.Routes;
@@ -30,19 +32,26 @@ public class RunningRoutesTests
     private static readonly string[] Named = ["olive"];
 
     private TenancyHost _host = null!;
+    private string _olivesKey = "";
 
-    /// <summary>Two starts, as on a new database: the second finds the person the settings name.</summary>
+    /// <summary>
+    /// Two starts, as on a new database: Olive sets up her code after the first, and the second finds her in the
+    /// settings.
+    /// </summary>
     [OneTimeSetUp]
     public async Task StartTwice()
     {
         Needed();
         await DropAsync(Database);
-        await using (var first = await StartAsync(Database, operators: Named))
+        await using (var first = await StartAsync(Database, operators: []))
         {
             await first.AddTenantAsync("acme", One);
             await first.AddPersonAsync("olive", "acme");
             await first.AddPersonAsync("ann", "acme");
             await first.AddPersonAsync("mia", "operator");
+            using var olive = first.OpenBrowser();
+            await olive.SignInAsync("olive");
+            _olivesKey = (await olive.TurnCodeOnAsync()).SharedKey;
         }
 
         _host = await StartAsync(Database, operators: Named);
@@ -116,9 +125,7 @@ public class RunningRoutesTests
         using var ann = _host.OpenBrowser();
         await ann.SignInAsync("ann");
         using var olive = _host.OpenBrowser();
-        await olive.SignInAsync("olive");
-        string key = (await olive.TurnCodeOnAsync()).SharedKey;
-        await olive.SignInAsync("olive", Totp.Now(key));
+        await olive.SignInAsync("olive", Totp.Now(_olivesKey));
         using var mia = _host.OpenBrowser(WorkshopAddress);
         await mia.SignInAsync("mia");
 
@@ -155,6 +162,20 @@ public class RunningRoutesTests
 
         Assert.That((withTheCookie.StatusCode, withTheToken.StatusCode),
             Is.EqualTo((HttpStatusCode.OK, HttpStatusCode.Unauthorized)));
+    }
+
+    /// <summary>The key alone reads the identities' names, and neither a voice nor a pack of any.</summary>
+    [Test]
+    public async Task TheKeyAlone_ReadsTheIdentitiesNames()
+    {
+        using var program = _host.OpenBrowser();
+        program.Headers["x-api-key"] = ApiKey;
+
+        using var answer = await program.SendAsync(HttpMethod.Get, "/v1/identities");
+        var rows = (await answer.Content.ReadFromJsonAsync<IdentitiesReply>(InfoJson.SnakeCase))!.Identities;
+
+        Assert.That(rows.Select(row => (row.Name, row.Voice, row.Packs.Count)),
+            Is.EqualTo(new[] { (TestAgent.Name, (string?)null, 0) }));
     }
 
     /// <summary>Whether a route is the accounts'.</summary>

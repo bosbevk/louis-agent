@@ -2,8 +2,10 @@ using System.Security.Claims;
 using LouisAgent.Abstractions.Tenancy;
 using LouisAgent.Abstractions.Tenancy.Operators;
 using LouisAgent.Accounts.Config;
+using LouisAgent.Accounts.Contracts;
 using LouisAgent.Accounts.Contracts.Operators;
 using LouisAgent.Accounts.Users;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 
 namespace LouisAgent.Accounts.Operators;
@@ -38,6 +40,23 @@ public sealed class OperatorAccess(
             : OperatorState.SecondStepNeeded;
     }
 
+    /// <summary>
+    /// The operator, when this sign-in may change their second step: it did one not long ago, or it used a recovery
+    /// code within the hour. None when it did neither, or when the account's password or code was changed elsewhere.
+    /// </summary>
+    internal async Task<AccountUser?> FindWhoMayChangeAsync(ClaimsPrincipal person, AuthenticationProperties? notes)
+    {
+        if (await signIn.ValidateSecurityStampAsync(person) is not { } user) return null;
+
+        // The code may be off by now, turned off in this very sign-in; a passkey still has to be there.
+        var step = SecondStepMark.Parse(notes?.GetString(SignInNotes.SecondStep));
+        bool isStepGood = step is not null && step.IsFresh(time.GetUtcNow(), options.LongestSecondStep) &&
+                          (step.Passkey is null || await HasPasskeyAsync(user, step.Passkey));
+        var recovery = SecondStepMark.Parse(notes?.GetString(SignInNotes.Recovery));
+        bool isOnTheWayBack = recovery?.IsFresh(time.GetUtcNow(), SecondStepAge.OfRecovery) == true;
+        return isStepGood || isOnTheWayBack ? user : null;
+    }
+
     /// <summary>Whether the second step is a recent one, by a way that is still on the account as it is now.</summary>
     private async Task<bool> IsSecondStepGoodAsync(ClaimsPrincipal person, SecondStepMark? step)
     {
@@ -45,8 +64,10 @@ public sealed class OperatorAccess(
 
         // The account's stamp changes with its password and its code, and Identity itself looks at it now and then.
         if (await signIn.ValidateSecurityStampAsync(person) is not { } user) return false;
-        return step.Passkey is null
-            ? user.TwoFactorEnabled
-            : await signIn.UserManager.GetPasskeyAsync(user, step.Passkey) is not null;
+        return step.Passkey is null ? user.TwoFactorEnabled : await HasPasskeyAsync(user, step.Passkey);
     }
+
+    /// <summary>Whether this passkey is on the account now.</summary>
+    private async Task<bool> HasPasskeyAsync(AccountUser user, byte[] passkey) =>
+        await signIn.UserManager.GetPasskeyAsync(user, passkey) is not null;
 }

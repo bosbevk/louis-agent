@@ -19,6 +19,7 @@ using LouisAgent.Accounts.Users;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 
 namespace LouisAgent.Accounts;
 
@@ -163,6 +164,8 @@ public static class AccountsStartup
         var products = services.GetRequiredService<ProductHosts>();
         await ProductTenants.AddMissingAsync(db, products, now);
         await OperatorMemberships.AddMissingAsync(db, options, products, log);
+        var passkeys = services.GetRequiredService<IOptions<IdentityPasskeyOptions>>().Value;
+        await OperatorMemberships.LogWithoutSecondStepAsync(db, options, SecondStepMark.CountsPasskeys(passkeys), log);
         ProductTenants.LogWithoutProduct(await ProductTenants.FindWithoutProductAsync(db, now), log);
     }
 
@@ -203,7 +206,7 @@ public static class AccountsStartup
             throw new InvalidOperationException(MessageText.Format(AccountErrorMessage.UseBeforeMap));
 
         // The redirect is the outer of the two, so a browser's link the guard refuses lands on the page too.
-        var account = app.MapGroup(Prefix).WithConfirmationRedirect().WithRequestGuard();
+        var account = app.MapGroup(Prefix).WithConfirmationRedirect().WithRequestGuard().WithSecondStepGuard();
         account.MapIdentityRoutes();
         account.MapAccountRoutes();
         return app;

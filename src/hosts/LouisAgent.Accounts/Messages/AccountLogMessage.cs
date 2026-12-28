@@ -71,6 +71,18 @@ public enum AccountLogMessage
     [Holes(typeof(OperatorWithoutAccountHoles))]
     OperatorWithoutAccount,
 
+    [Description("""
+                 {Count} of the operators Accounts:Operators names have no second step, neither the code from an app nor a passkey, so the admin routes stay closed to them, and an operator can't set up a first one. Take them out of Accounts:Operators and start again. Then have them sign in and set one up on their profile, put them back, and start again.
+                 """)]
+    [Holes(typeof(OperatorsWithoutSecondStepHoles))]
+    OperatorsWithoutSecondStep,
+
+    [Description("""
+                 On the operator's account {Account}: {Change}. If they didn't do this themselves, take the account out of Accounts:Operators and start again.
+                 """)]
+    [Holes(typeof(OperatorSecondStepHoles))]
+    OperatorSecondStep,
+
     [Description("Signing in through {Provider} couldn't start: what it publishes about itself can't be read.")]
     [Holes(typeof(ProviderUnreachableHoles))]
     ProviderUnreachable,

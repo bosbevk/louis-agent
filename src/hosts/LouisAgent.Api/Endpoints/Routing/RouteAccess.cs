@@ -17,7 +17,7 @@ public enum RouteAccess
 
     /// <summary>
     /// Whoever runs the host: by the admin portal's own key, and on a host with accounts by the operator's sign-in and
-    /// no key. <c>AdminDoor</c> asks, never the agent's key gate.
+    /// no key. Map such a route on <c>MapAdminGroup</c>, whose door asks: with the mark alone no key opens it.
     /// </summary>
     AdminKey,
 

@@ -1,7 +1,9 @@
 using System.Security.Claims;
 using LouisAgent.Abstractions.Tenancy;
+using LouisAgent.Abstractions.Tenancy.Operators;
 using LouisAgent.Abstractions.Tenancy.Routes;
 using LouisAgent.Accounts.Contracts;
+using LouisAgent.Api.Endpoints.Admin;
 
 namespace LouisAgent.Api.Endpoints.Routing.Doors;
 
@@ -21,9 +23,15 @@ internal sealed class RouteDoors(ProductHosts products)
     public static RouteDoors? Of(IServiceProvider services) =>
         HasAccounts(services) ? new RouteDoors(services.GetRequiredService<ProductHosts>()) : null;
 
-    /// <summary>Whether a host has accounts, which are what answers whose work a person's call is.</summary>
-    public static bool HasAccounts(IServiceProvider services) =>
-        services.GetRequiredService<IServiceProviderIsService>().IsService(typeof(ITenantAccess));
+    /// <summary>
+    /// Whether a host has accounts: something that knows whose work a person's call is, or who the operator is. Every
+    /// part of the API asks it here, so none takes a host with one of the two for a host without accounts.
+    /// </summary>
+    public static bool HasAccounts(IServiceProvider services)
+    {
+        var known = services.GetRequiredService<IServiceProviderIsService>();
+        return known.IsService(typeof(ITenantAccess)) || known.IsService(typeof(IOperatorAccess));
+    }
 
     /// <summary>
     /// Weighs a call against its route's mark, and marks the request as its person's when the route is for them.
@@ -31,8 +39,9 @@ internal sealed class RouteDoors(ProductHosts products)
     public async Task<RouteEntry> WeighAsync(HttpContext context, bool bringsKey)
     {
         var callers = CallersFor(context);
-        // An admin route asks at a door of its own, before its work.
-        bool isAdmins = RouteAccessExtensions.AccessOf(context.GetEndpoint()) == RouteAccess.AdminKey;
+        // An admin route asks at a door of its own, before its work; one without that door is the operator's here.
+        var route = context.GetEndpoint();
+        bool isAdmins = RouteAccessExtensions.AccessOf(route) == RouteAccess.AdminKey && !AdminDoor.IsMissing(route);
         if (isAdmins || callers.HasFlag(RouteCallers.Anyone)) return new RouteEntry(MayPass: true, IsKeys: bringsKey);
 
         bool isOnTheWeb = AgentKeyGate.CookieCounts(context);
@@ -79,7 +88,7 @@ internal sealed class RouteDoors(ProductHosts products)
 
         // The choice comes from the sign-in's own notes and from nowhere else in the call, and is still only asked
         // about: the accounts answer from their database.
-        var access = context.RequestServices.GetRequiredService<ITenantAccess>();
+        if (context.RequestServices.GetService<ITenantAccess>() is not { } access) return false;
         string? chosen = OperatorSignIn.NoteOf(context, SignInNotes.Tenant);
         if (await access.FindScopeAsync(product, person, chosen, context.RequestAborted) is not { } scope) return false;
 
