@@ -301,6 +301,27 @@ The lock is yours to hold when more than one thread can call `OnOpened`. `ChatLi
 and your line belong together. Without the lock two threads could each find no line and show two, or one could count
 over the other.
 
+#### Keep one line at the bottom
+
+Some things you don't want to tell again and again, only to have in sight, such as what the chat has cost so far.
+`TrySetBottomLine` keeps one short line on a row of its own at the bottom:
+
+```csharp
+lines.TrySetBottomLine("So far: 3 gates opened");
+```
+
+It stands under the line being typed, and under the sign that turns while the person waits. Call it again whenever the
+text changes, from any thread, and the old one is gone. An empty text takes the line away. While a reply comes in there
+is nothing under it to stand on, so it is gone and comes back with the next `You:`. In a new chat it stands right under
+the prompt, not at the foot of the window, until enough has been written to fill the window.
+
+`TrySetBottomLine` answers no before the chat has opened, after it has closed and with a single prompt, as `TryShow`
+does. It also answers no in the plain chat, where the terminal itself shows what is typed and nothing can stand under
+it. So set it when you have news for it, not once at the start of your program. A line break, or a character that
+doesn't show, is written as its code, so the text stays one row. A text too wide for the window is left out whole, and
+comes back when the window is wide enough and something is drawn again. While a question about a call waits, the line
+stays as it was, and the new text stands under the next thing you type.
+
 #### In the wrong order
 
 If your reader was in `Console.In` before `ChatLines()` was called, the chat leaves its own out, since in front of yours

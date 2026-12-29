@@ -22,6 +22,9 @@ internal sealed class ScreenRows(TerminalOutput terminal)
     /// <summary>They wait, wherever the last row ends.</summary>
     private bool _isHolding;
 
+    /// <summary>The bottom line the program gave last, which may still wait to be drawn; empty for none.</summary>
+    private string _bottom = string.Empty;
+
     /// <summary>
     /// How many line breaks the screen ends on, apart from what turns or is typed there: none in the middle of a row.
     /// </summary>
@@ -70,6 +73,16 @@ internal sealed class ScreenRows(TerminalOutput terminal)
     /// <summary>Gives a line that still waits this text. It says no when the line waits no longer.</summary>
     public bool TryReplaceLine(ChatLine line, string text) => _held.TryReplace(line, text);
 
+    /// <summary>
+    /// Keeps this at the bottom from now on, and draws it under what stands there, at once or when the log is let go.
+    /// </summary>
+    /// <param name="shown">The text, with nothing in it hidden; empty for none.</param>
+    public void SetBottomLine(string shown)
+    {
+        _bottom = shown;
+        ShowBottomLine();
+    }
+
     /// <summary>Has all that waits go on waiting, whatever is written, until it is let go.</summary>
     public void Hold() => _isHolding = true;
 
@@ -81,6 +94,7 @@ internal sealed class ScreenRows(TerminalOutput terminal)
     {
         _isHolding = false;
         Breaks = Math.Max(Breaks, 1);
+        ShowBottomLine();
         WriteHeld();
     }
 
@@ -156,6 +170,17 @@ internal sealed class ScreenRows(TerminalOutput terminal)
 
         _isHolding = false;
         EndOpenRow();
+    }
+
+    /// <summary>
+    /// Draws the newest bottom line. It stays as it is while what waits is held, so nothing on the screen moves under a
+    /// question a person reads.
+    /// </summary>
+    private void ShowBottomLine()
+    {
+        if (_isHolding || _last.Bottom == _bottom) return;
+        _last.Bottom = _bottom;
+        if (_last.Row is { } row) _last.Draw(row);
     }
 
     /// <summary>

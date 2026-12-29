@@ -24,6 +24,12 @@ public class ProgramLinesTests
     /// <summary>What it tries to show after it.</summary>
     private const string TooLate = "too late";
 
+    /// <summary>What it tries to keep at the bottom.</summary>
+    private const string Total = "total: 4";
+
+    /// <summary>Whether the program was told yes for its bottom line, while the model answered.</summary>
+    private bool _isBottomTaken;
+
     /// <summary>Whether the program was told yes before the chat, during its reply, and after it.</summary>
     private (bool Before, bool During, bool After) _taken;
 
@@ -38,6 +44,26 @@ public class ProgramLinesTests
             Assert.That(_taken, Is.EqualTo((false, true, false)));
             Assert.That(output.Split(Line), Has.Length.EqualTo(2), "once");
             Assert.That(output, Does.Not.Contain(TooEarly).And.Not.Contain(TooLate));
+        });
+    }
+
+    /// <summary>
+    /// The plain chat, which output to a file and no colour get, has no place under what is typed, so the program is
+    /// told no and nothing of the text is written.
+    /// </summary>
+    [Test]
+    public async Task InAPlainChat_TheresNoBottomLine([Values] bool isToAFile)
+    {
+        var facts = isToAFile
+            ? Terminals.Rich with { IsOutputTerminal = false }
+            : Terminals.Rich with { IsColourRefused = true };
+
+        string output = await RunAsync([], facts);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(_isBottomTaken, Is.False);
+            Assert.That(output, Does.Not.Contain(Total));
         });
     }
 
@@ -68,6 +94,7 @@ public class ProgramLinesTests
             Model = new FakeChatClient(_ =>
             {
                 _taken.During = lines!.TryShow(Line);
+                _isBottomTaken = lines.TrySetBottomLine(Total);
                 return new ChatResponse(new ChatMessage(ChatRole.Assistant, TerminalProgram.Answer));
             })
         };

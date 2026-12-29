@@ -12,4 +12,9 @@ internal interface ILinePlace
 
     /// <summary>Gives a line that still waits this text. It says no when the line waits no longer.</summary>
     bool TryReplace(ChatLine line, string text);
+
+    /// <summary>
+    /// Keeps this text at the bottom, under what stands there. It says no where there is no such place.
+    /// </summary>
+    bool TrySetBottomLine(string text);
 }

@@ -490,15 +490,16 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="pic-note" x="1801.2" y="2241" text-anchor="start">LouisAgent.Core</text>
       <path class="cls-divide" d="M1763.2 2261H2085.2" />
       <text class="cls-member" x="1763.2" y="2279" text-anchor="start">StreamPromptAsync(conversation, input)</text>
-      <rect class="cls-cover" x="1749.2" y="2387" width="350" height="108" rx="14" />
-      <rect class="mrq-glass" x="1749.2" y="2387" width="350" height="108" rx="14" />
-      <rect class="cls-badge tone-green" x="1763.2" y="2411" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="1777.2" y="2429.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="1801.2" y="2415" text-anchor="start">ChatLines</text>
-      <text class="pic-note" x="1801.2" y="2431" text-anchor="start">your program's lines in</text>
-      <text class="pic-note" x="1801.2" y="2443" text-anchor="start">the chat</text>
-      <path class="cls-divide" d="M1763.2 2463H2085.2" />
-      <text class="cls-member" x="1763.2" y="2481" text-anchor="start">TryShow(text, out line?) while a chat is open</text>
+      <rect class="cls-cover" x="1749.2" y="2380" width="350" height="122" rx="14" />
+      <rect class="mrq-glass" x="1749.2" y="2380" width="350" height="122" rx="14" />
+      <rect class="cls-badge tone-green" x="1763.2" y="2404" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1777.2" y="2422.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="1801.2" y="2408" text-anchor="start">ChatLines</text>
+      <text class="pic-note" x="1801.2" y="2424" text-anchor="start">your program's lines in</text>
+      <text class="pic-note" x="1801.2" y="2436" text-anchor="start">the chat</text>
+      <path class="cls-divide" d="M1763.2 2456H2085.2" />
+      <text class="cls-member" x="1763.2" y="2474" text-anchor="start">TryShow(text, out line?) while a chat is open</text>
+      <text class="cls-member" x="1763.2" y="2488" text-anchor="start">TrySetBottomLine(text) one at the bottom</text>
       <rect class="cls-cover" x="1749.2" y="2582" width="350" height="110" rx="14" />
       <rect class="mrq-glass" x="1749.2" y="2582" width="350" height="110" rx="14" />
       <rect class="cls-badge tone-violet" x="1763.2" y="2600" width="28" height="28" rx="9" />

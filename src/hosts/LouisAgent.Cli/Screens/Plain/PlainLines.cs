@@ -35,6 +35,9 @@ internal sealed class PlainLines : ILinePlace
         lock (_lock) return _held.TryReplace(line, text);
     }
 
+    /// <summary>Always no: the terminal itself shows what is typed here, so nothing can stand under it.</summary>
+    public bool TrySetBottomLine(string text) => false;
+
     /// <summary>Hands over the rows of all that waits, each ended; an empty text when nothing does.</summary>
     public string TakeRows()
     {
