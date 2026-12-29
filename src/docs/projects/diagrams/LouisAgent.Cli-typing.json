@@ -18,7 +18,8 @@
         "kind": "your program's lines in the chat",
         "members": [
           "+TryShow(text)",
-          "+TryShow(text, out line?) to replace it later"
+          "+TryShow(text, out line?) to replace it later",
+          "+TrySetBottomLine(text) one at the bottom"
         ]
       },
       {
@@ -35,7 +36,8 @@
         "kind": "interface, where they go in an open chat",
         "members": [
           "+TryShow(line, text)",
-          "+TryReplace(line, text)"
+          "+TryReplace(line, text)",
+          "+TrySetBottomLine(text)"
         ]
       },
       {
@@ -66,7 +68,8 @@
           "+ShowLog(message)",
           "+ShowLine(line, text)",
           "+TryReplaceLine(line, text)",
-          "+ShowTyped(typed)"
+          "+ShowTyped(typed)",
+          "+SetBottomLine(shown)"
         ]
       },
       {
@@ -76,7 +79,8 @@
         "members": [
           "+Draw(row) in the place of the one before",
           "+Erase()",
-          "+TryLeave() what of it stays"
+          "+TryLeave() what of it stays",
+          "+Bottom the line under all of it"
         ]
       },
       {

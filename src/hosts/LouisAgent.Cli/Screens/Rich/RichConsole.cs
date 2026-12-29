@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Cli.Lines;
 using LouisAgent.Cli.Screens.Rich.LastRow;
 using LouisAgent.Cli.Screens.Rich.Output;
@@ -136,17 +137,14 @@ internal sealed class RichConsole : ILinePlace, IDisposable
         lock (_lock) return !_isClosed && _rows.TryReplaceLine(line, text);
     }
 
-    /// <summary>
-    /// Keeps this on a row of its own under the line a person is typing and the row that turns. It says no when the
-    /// terminal has been given back.
-    /// </summary>
-    /// <param name="text">The text; empty for none.</param>
+    /// <inheritdoc/>
     public bool TrySetBottomLine(string text)
     {
         lock (_lock)
         {
             if (_isClosed) return false;
-            _rows.SetBottomLine(text);
+            // A program's text may hold anything, and it is measured before it is written, so no raw code gets by.
+            _rows.SetBottomLine(VisibleText.Escape(text));
             return true;
         }
     }

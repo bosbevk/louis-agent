@@ -3,8 +3,9 @@ using System.Diagnostics.CodeAnalysis;
 namespace LouisAgent.Cli.Lines;
 
 /// <summary>
-/// Shows lines of your program's in the open chat, above what a person is typing and each behind the chat's own mark.
-/// Get it from the host's services once <c>ChatLines()</c> is named on the builder, and use it from any thread.
+/// Shows lines of your program's in the open chat, above what a person is typing and each behind the chat's own mark,
+/// and keeps one short line at the bottom. Get it from the host's services once <c>ChatLines()</c> is named on the
+/// builder, and use it from any thread.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0137-a-host-composes-through-one-builder.md">ADR 0137: a host composes through one builder</seealso>
 public sealed class ChatLines
@@ -37,20 +38,34 @@ public sealed class ChatLines
         if (_place is not { } place) return false;
 
         var given = new ChatLine(place);
-        if (!TryGive(place, given, text)) return false;
+        if (!TryReach(() => place.TryShow(given, text))) return false;
         line = given;
         return true;
+    }
+
+    /// <summary>
+    /// Keeps one short line at the bottom, under what a person is typing and under the sign that turns, until you give
+    /// another. It says no when no chat is open or the chat is plain.
+    /// </summary>
+    /// <param name="text">
+    /// The line, or an empty text for none. A line break or a character that doesn't show is written as its code, and
+    /// one too wide for the window is left out.
+    /// </param>
+    public bool TrySetBottomLine(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return _place is { } place && TryReach(() => place.TrySetBottomLine(text));
     }
 
     /// <summary>A chat has opened, so lines go there from now on. The place itself says when it has closed.</summary>
     internal void Open(ILinePlace place) => _place = place;
 
-    /// <summary>Gives the line to the chat, which may write it at once.</summary>
-    private static bool TryGive(ILinePlace place, ChatLine line, string text)
+    /// <summary>Gives the chat what a program has for it, which it may write at once.</summary>
+    private static bool TryReach(Func<bool> give)
     {
         try
         {
-            return place.TryShow(line, text);
+            return give();
         }
         catch (Exception)
         {

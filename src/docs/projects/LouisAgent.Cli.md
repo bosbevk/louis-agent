@@ -13,7 +13,7 @@ protocol of its own, which also makes it the quickest host for trying out a chan
 
 It's a package too, so a program of your own, in a repository of its own, can have the same chat without writing a
 loop. The one call it needs is `RunCliAsync`. It can hand over a small record with its name and what is working, and with
-`ChatLines()` on its host it can show lines of its own in the open chat.
+`ChatLines()` on its host it can show lines of its own in the open chat, and keep one at the bottom.
 
 The rest of this doc follows one run: how your program gets the chat and starts it, what you see as a reply comes in,
 how you stop it, the commands that never reach the model, the cost line after each answer, and how it finds its
@@ -543,6 +543,18 @@ nobody can tell what it's for. That's why the screen says so beforehand. After `
 brings back later. After a question it's an answer, which is never kept. A line nobody announced, because a tool asked for
 one itself, is taken for an answer too, and you type it on a row of its own under the tool's words.
 
+A program can also keep one short line at the very bottom, such as what the chat has cost so far, with
+`lines.TrySetBottomLine("…")`. `LastRowPlace` holds it and draws it as the last row of whatever stands under everything
+else, the line you type or the sign that turns, and then takes the cursor back up to where it was. So it needs no scroll
+area and no full-screen mode: whatever blanks that place takes the line along, and whatever draws it again brings it
+back. That is also why it is gone while a reply comes in, when nothing stands there. The chat takes over its own prompt
+without drawing it, so where there is a bottom line it draws the prompt once more, or the line would only show at your
+first key.
+
+The text is written with a code for every character that doesn't show, a line break too, before it is measured. One that
+doesn't fit on a row is left out whole, and so is any in a window of fewer than three rows. Where there is one, a long
+typed line shows one row fewer. The plain screen says no.
+
 Drawing that line anew for each key is fine while you type, but not for a long paste: 5,000 letters would write it 5,000
 times. `PacedRows` stands in between. A key after a pause is drawn at once, and of the keys that come within 30
 milliseconds of the last drawing only the newest state is drawn, when that time is over. Whatever is written above the
@@ -740,7 +752,7 @@ And these are behind what you type, and behind the lines your program shows abov
 |---|---|
 | `CliHost.cs` | The call a program makes, `RunCliAsync` on the host the builder made: on every toolset, or on the ones it names, with an opening and a look; then one-shot or interactive |
 | `ChatLinesPart.cs` | `ChatLines()`, the part of the host that has the rich screen read the keys itself and gives your program its `ChatLines` |
-| `Lines/ChatLines.cs`, `ChatLine.cs` | What your program shows lines of its own with, and one such line, which it can replace while it waits |
+| `Lines/ChatLines.cs`, `ChatLine.cs` | What your program shows lines of its own with and keeps one at the bottom with, and one such line, which it can replace while it waits |
 | `Lines/ILinePlace.cs` | Where those lines go while a chat is open: `RichConsole` or `PlainLines` |
 | `Lines/HeldMessages.cs`, `HeldShare.cs`, `HeldMessage.cs` | The log messages and the program's lines that wait for a place, in the order they came; at most 100,000 characters of the one and 10,000 of the other, the mark not counted, each with a count of what found no room |
 | `Looks/CliLook.cs`, `CliStatus.cs`, `CliStatusLevel.cs` | What your program hands over: its name, version, purpose and web address, and a row for each part with its word, its level and a note |
@@ -786,7 +798,7 @@ And these are behind what you type, and behind the lines your program shows abov
 | `Screens/Rich/LastRow/TurningRow.cs` | The sign's row: one row however long its words, and nothing of it stays |
 | `Screens/Rich/LastRow/TypedRows.cs` | The line a person is typing, over as many rows as it needs and at most one fewer than the window has; all of it stays |
 | `Screens/Rich/LastRow/DrawnRows.cs` | Such a row or rows as drawn: the pieces of text with their styles, and where the cursor ends up |
-| `Screens/Rich/LastRow/LastRowPlace.cs` | The place under everything else: what stands there, drawn, blanked, or left behind when the chat goes on |
+| `Screens/Rich/LastRow/LastRowPlace.cs` | The place under everything else: what stands there, drawn, blanked, or left behind when the chat goes on, with your program's bottom line under it |
 | `Screens/Rich/LastRow/PacedRows.cs` | Draws a typed line at most once in 30 milliseconds, with the last key always drawn, so a long paste isn't drawn letter by letter |
 | `Screens/Rich/Output/TerminalOutput.cs` | The one holder of Spectre's two consoles, the chat's and the opening's; text, drawings, and the codes that move the cursor up and blank what is below; it asks Spectre whether a terminal shows colour, and 24-bit colour |
 | `Screens/Rich/Output/ScreenRows.cs` | How the rows on the screen stand: whether one is open, so when a log message or a program's line shows and where the sign may turn; used under `RichConsole`'s lock alone |
@@ -921,6 +933,9 @@ the screen too, and at `You:` it stays. `ScreenLogTests` logs above a half-typed
 runs a whole program with its own reader in front, in the right order and in the wrong one. It also holds that `Console.In`
 as a program finds it is seen to be .NET's own, so a .NET that changes its console fails a test first. An input that is
 shut off stays shut off. The part itself takes keys from a real terminal, which no test has.
+
+`BottomLineTests`, in `Screens/Rich/LastRow/`, holds that your program's bottom line stays under what is typed and
+under the sign, with the cursor where it was, and that it leaves with them.
 
 Three more, in `Screens/Rich/LastRow/`, draw such a line on the fake terminal, which can show where the cursor stands.
 `TypedRowsTests` logs a line above a half-typed one and finishes it as if nothing had happened. It does so with Japanese,
@@ -1063,6 +1078,10 @@ The line you type is drawn for the window as it was at your last key. Make the w
 there, and a piece of the old line can stay behind above the new one. No letter you typed is lost, and nothing the chat
 wrote above it goes away. And as with a box, a terminal that draws an emoji wider or narrower than the chat counts can
 break the typed line at another place than the chat thinks.
+
+The bottom line stands only where something stands above it: under the line you type and under the sign that turns. It
+is gone while a reply comes in, and in a chat whose lines don't come through the reader `ChatLines()` puts in, it isn't
+there at `You:`. A new one, or a window made wider, shows at the next drawing.
 
 The sign that turns takes one row, for the window as it was when it was drawn. Make the window narrower while it turns, and
 the terminal may break that row in two. Only the last of them is made blank, so a piece can stay behind. A stop ends the

@@ -26,7 +26,8 @@
         "name": "ChatLines",
         "kind": "your program's lines in the chat",
         "members": [
-          "+TryShow(text, out line?) while a chat is open"
+          "+TryShow(text, out line?) while a chat is open",
+          "+TrySetBottomLine(text) one at the bottom"
         ]
       },
       {

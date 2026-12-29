@@ -124,6 +124,51 @@ public class BottomLineTests
         });
     }
 
+    /// <summary>
+    /// A program gets a yes only while a chat is open, an empty text takes the line away, and no text at all is its
+    /// own mistake.
+    /// </summary>
+    [Test]
+    public void TheProgramsCall_TakesItWhileAChatIsOpen()
+    {
+        using var opened = Open();
+        bool isTakenBefore = opened.OwnLines.TrySetBottomLine(Total);
+        opened.OpenChat();
+        opened.Way.TryShowTyped(Rows("hi", 2));
+
+        bool isTaken = opened.OwnLines.TrySetBottomLine(Total);
+        var shown = opened.Terminal.ReadRows();
+        opened.OwnLines.TrySetBottomLine("");
+        var taken = opened.Terminal.ReadRows();
+        opened.Screen.Dispose();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(isTakenBefore, Is.False);
+            Assert.That(isTaken, Is.True);
+            Assert.That(shown, Is.EqualTo(new[] { "You: hi", Total }));
+            Assert.That(taken, Is.EqualTo(new[] { "You: hi" }));
+            Assert.That(opened.OwnLines.TrySetBottomLine(Total), Is.False);
+            Assert.That(() => opened.OwnLines.TrySetBottomLine(null!), Throws.ArgumentNullException);
+        });
+    }
+
+    /// <summary>
+    /// Line breaks, a tab and codes that would drive the terminal are written as their codes, on the one row.
+    /// </summary>
+    [Test]
+    public void WhateverTheTextHolds_ItStaysOneRow_AndDrivesNothing()
+    {
+        using var opened = Open();
+        opened.OpenChat();
+        opened.Way.TryShowTyped(Rows("hi", 2));
+
+        opened.OwnLines.TrySetBottomLine("a\u001B[2Jb\r\nc\td\u202E");
+
+        Assert.That(opened.Terminal.UnknownCodes, Is.Empty);
+        Assert.That(opened.Terminal.ReadRows(), Is.EqualTo(new[] { "You: hi", @"a\u001B[2Jb\r\nc\td\u202E" }));
+    }
+
     /// <summary>Has the program read a line on a thread of its own.</summary>
     private static Task<string?> Read(LoggedScreen opened) =>
         Task.Run(opened.Lines!.ReadLine).WaitAsync(FakeKeys.Patience);

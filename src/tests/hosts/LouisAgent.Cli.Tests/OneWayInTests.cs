@@ -47,11 +47,11 @@ public class OneWayInTests
         Assert.That(lines.GetConstructors(), Is.Empty);
 
     /// <summary>
-    /// With its lines a program can do three things, and the part that gives them has one name on the builder. What
+    /// With its lines a program can do four things, and the part that gives them has one name on the builder. What
     /// opens a chat to them stays the chat's own.
     /// </summary>
     [TestCase(typeof(ChatLinesPart), "ChatLines(agent)")]
-    [TestCase(typeof(ChatLines), "TryShow(text)", "TryShow(text, out line)")]
+    [TestCase(typeof(ChatLines), "TryShow(text)", "TryShow(text, out line)", "TrySetBottomLine(text)")]
     [TestCase(typeof(ChatLine), "TryReplace(text)")]
     public void Lines_OfferOnlyThese(Type type, params string[] expected)
     {
