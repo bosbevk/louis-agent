@@ -63,6 +63,8 @@ internal sealed class LastRowPlace(TerminalOutput terminal)
     {
         _rowsAbove = CountRowsAbove(row);
         _takenOver = Row = row;
+        // Drawn at once, or the bottom line would only come with the first key.
+        if (Bottom.Length > 0) Draw(row);
     }
 
     /// <summary>

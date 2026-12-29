@@ -1,6 +1,8 @@
+using LouisAgent.Cli.Screens;
 using LouisAgent.Cli.Screens.Rich;
 using LouisAgent.Cli.Screens.Rich.LastRow;
 using LouisAgent.Cli.Tests.Terminal;
+using LouisAgent.Cli.Tests.Terminal.Keys;
 
 namespace LouisAgent.Cli.Tests.Screens.Rich.LastRow;
 
@@ -44,6 +46,87 @@ public class BottomLineTests
                 Is.EqualTo(new[] { "You: take a photo of", " the gate and the ga", "rden", "" }));
         });
     }
+
+    /// <summary>
+    /// The sign that turns has it under it too, a new one is drawn while it turns, and the end of the wait takes both.
+    /// </summary>
+    [Test]
+    public void UnderTheSignThatTurns_ItStays_UntilTheWaitEnds()
+    {
+        using var opened = Open();
+        opened.Way.TrySetBottomLine(Total);
+
+        opened.Way.TryShowWaiting("-", "Thinking");
+        opened.Way.TryShowWaiting("+", "Thinking");
+        var turning = opened.Terminal.ReadRows();
+        opened.Way.TrySetBottomLine("total: 5");
+        var renewed = opened.Terminal.ReadRows();
+        opened.Way.EndWaiting();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(turning, Is.EqualTo(new[] { "+ Thinking", Total }));
+            Assert.That(renewed, Is.EqualTo(new[] { "+ Thinking", "total: 5" }));
+            Assert.That(opened.Terminal.ReadRows(), Is.EqualTo(new[] { "" }));
+        });
+    }
+
+    /// <summary>A program's line and the log come above what is typed, and the bottom line stays last.</summary>
+    [Test]
+    public void ALineToldWhileSomebodyTypes_ComesAbove_AndTheBottomLineStaysLast()
+    {
+        using var opened = Open();
+        opened.OpenChat();
+        opened.Way.TrySetBottomLine(Total);
+        opened.Way.TryShowTyped(Rows("hi", 1));
+
+        opened.OwnLines.TryShow("The gate is open");
+        LoggedScreen.Log("[INFO] one");
+
+        Assert.That(opened.Terminal.ReadRowsWithCursor(),
+            Is.EqualTo(new[] { "* The gate is open", "[INFO] one", "You: h|i", Total }));
+    }
+
+    /// <summary>
+    /// It stands under an empty prompt before any key, and after a paste of two lines and a command's reply there is
+    /// still only the one under the newest prompt.
+    /// </summary>
+    [Test]
+    public async Task AfterAPasteAndACommandsReply_ItStandsUnderTheNewPromptAlone()
+    {
+        using var keys = new FakeKeys();
+        using var opened = new LoggedScreen(keys: keys);
+        opened.OpenChat();
+        opened.Way.TrySetBottomLine(Total);
+
+        opened.Screen.AskForMessage();
+        var reading = Read(opened);
+        keys.WaitUntilAsked();
+        var asked = opened.Terminal.ReadRowsWithCursor();
+        keys.Press("/help\rtwo");
+        await reading;
+        opened.Screen.ShowNotice(ChatNotice.CommandReply, "exit ends the chat");
+        opened.Screen.AskForMessage();
+        reading = Read(opened);
+        keys.WaitUntilAsked();
+        LoggedScreen.Log("!");
+        var pasted = opened.Terminal.ReadRows();
+        keys.Press("\r");
+        await reading;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(asked, Is.EqualTo(new[] { "You: |", Total }));
+            Assert.That(pasted,
+                Is.EqualTo(new[] { "You: /help", "", "exit ends the chat", "", "!", "You: two", Total }));
+            Assert.That(opened.Terminal.ReadRows(),
+                Is.EqualTo(new[] { "You: /help", "", "exit ends the chat", "", "!", "You: two", "" }));
+        });
+    }
+
+    /// <summary>Has the program read a line on a thread of its own.</summary>
+    private static Task<string?> Read(LoggedScreen opened) =>
+        Task.Run(opened.Lines!.ReadLine).WaitAsync(FakeKeys.Patience);
 
     /// <summary>A screen a person types on.</summary>
     private static LoggedScreen Open(int width = 80, int height = 24) => new(width, isTypedOn: true, height: height);
