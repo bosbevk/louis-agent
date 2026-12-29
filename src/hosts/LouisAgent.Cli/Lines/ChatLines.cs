@@ -45,7 +45,7 @@ public sealed class ChatLines
 
     /// <summary>
     /// Keeps one short line at the bottom, under what a person is typing and under the sign that turns, until you give
-    /// another. It says no when no chat is open or the chat is plain.
+    /// another; a new one waits while a question does. It says no when no chat is open or the chat is plain.
     /// </summary>
     /// <param name="text">
     /// The line, or an empty text for none. A line break or a character that doesn't show is written as its code, and

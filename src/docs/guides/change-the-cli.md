@@ -319,7 +319,8 @@ the prompt, not at the foot of the window, until enough has been written to fill
 does. It also answers no in the plain chat, where the terminal itself shows what is typed and nothing can stand under
 it. So set it when you have news for it, not once at the start of your program. A line break, or a character that
 doesn't show, is written as its code, so the text stays one row. A text too wide for the window is left out whole, and
-comes back when the window is wide enough and something is drawn again.
+comes back when the window is wide enough and something is drawn again. While a question about a call waits, the line
+stays as it was, and the new text stands under the next thing you type.
 
 #### In the wrong order
 

@@ -553,7 +553,8 @@ first key.
 
 The text is written with a code for every character that doesn't show, a line break too, before it is measured. One that
 doesn't fit on a row is left out whole, and so is any in a window of fewer than three rows. Where there is one, a long
-typed line shows one row fewer. The plain screen says no.
+typed line shows one row fewer. A new text waits while a question does, as the log does, so nothing on the screen
+changes under a call you are reading. The screen takes the line away as it closes. The plain screen says no.
 
 Drawing that line anew for each key is fine while you type, but not for a long paste: 5,000 letters would write it 5,000
 times. `PacedRows` stands in between. A key after a pause is drawn at once, and of the keys that come within 30
@@ -935,7 +936,8 @@ as a program finds it is seen to be .NET's own, so a .NET that changes its conso
 shut off stays shut off. The part itself takes keys from a real terminal, which no test has.
 
 `BottomLineTests`, in `Screens/Rich/LastRow/`, holds that your program's bottom line stays under what is typed and
-under the sign, with the cursor where it was, and that it leaves with them.
+under the sign, with the cursor where it was, and that it leaves with them. It also holds that one that doesn't fit is
+left out whole, that a new one waits while a question does, and that nothing drives the terminal through it.
 
 Three more, in `Screens/Rich/LastRow/`, draw such a line on the fake terminal, which can show where the cursor stands.
 `TypedRowsTests` logs a line above a half-typed one and finishes it as if nothing had happened. It does so with Japanese,

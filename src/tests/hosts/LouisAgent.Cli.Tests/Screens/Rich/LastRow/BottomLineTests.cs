@@ -1,3 +1,4 @@
+using LouisAgent.Cli.Messages.Holes;
 using LouisAgent.Cli.Screens;
 using LouisAgent.Cli.Screens.Rich;
 using LouisAgent.Cli.Screens.Rich.LastRow;
@@ -167,6 +168,99 @@ public class BottomLineTests
 
         Assert.That(opened.Terminal.UnknownCodes, Is.Empty);
         Assert.That(opened.Terminal.ReadRows(), Is.EqualTo(new[] { "You: hi", @"a\u001B[2Jb\r\nc\td\u202E" }));
+    }
+
+    /// <summary>One that doesn't fit is left out whole, never cut, and comes back with the room for it.</summary>
+    [Test]
+    public void InANarrowerWindow_ItIsLeftOutWhole_AndComesBack()
+    {
+        using var opened = Open(width: 20);
+        opened.Way.TrySetBottomLine(Total);
+        opened.Way.TryShowTyped(Rows("hi", 2));
+
+        // As wide as the text, and the last cell of a row stays free.
+        opened.Resize(Total.Length);
+        opened.Way.TryShowTyped(Rows("hi", 2));
+        var narrow = opened.Terminal.ReadRows();
+        opened.Resize(Total.Length + 1);
+        opened.Way.TryShowTyped(Rows("hi", 2));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(narrow, Is.EqualTo(new[] { "You: hi" }));
+            Assert.That(opened.Terminal.ReadRows(), Is.EqualTo(new[] { "You: hi", Total }));
+        });
+    }
+
+    /// <summary>
+    /// A long line gives up a row for it, so nothing scrolls out of reach, and a window of two rows has none.
+    /// </summary>
+    [TestCase(4, new[] { "tuvwxyz0", "123|", Total })]
+    [TestCase(2, new[] { "123|" })]
+    public void InALowWindow_ALongLineMakesRoomForIt(int height, string[] rows)
+    {
+        using var opened = Open(width: 9, height: height);
+        const string text = "abcdefghijklmnopqrstuvwxyz0123";
+        opened.Way.TrySetBottomLine(Total);
+
+        opened.Way.TryShowTyped(Rows(text, text.Length));
+
+        Assert.That(opened.Terminal.ReadRowsWithCursor(), Is.EqualTo(rows));
+    }
+
+    /// <summary>
+    /// While a question waits for a yes it stays as it was, whatever the program gives, and the newest one stands under
+    /// the next prompt.
+    /// </summary>
+    [Test]
+    public async Task WhileAQuestionWaits_ItIsNotRenewed()
+    {
+        const string answers = "  Pay? [y] yes, [a] yes for this chat, [n] no: ";
+        using var keys = new FakeKeys();
+        using var opened = new LoggedScreen(keys: keys);
+        opened.OpenChat();
+        opened.OwnLines.TrySetBottomLine(Total);
+        opened.Screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"), isAskedEachTime: false);
+        var reading = Read(opened);
+        keys.WaitUntilAsked();
+
+        bool isTaken = opened.OwnLines.TrySetBottomLine("total: 5");
+        var waiting = opened.Terminal.ReadRows().TakeLast(2).ToArray();
+        keys.Press("y");
+        keys.WaitUntilAsked();
+        var answering = opened.Terminal.ReadRows().TakeLast(2).ToArray();
+        keys.Press("\r");
+        await reading;
+        opened.Screen.AskForMessage();
+        reading = Read(opened);
+        keys.WaitUntilAsked();
+        var next = opened.Terminal.ReadRows().TakeLast(2).ToArray();
+        keys.Press("\r");
+        await reading;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(isTaken, Is.True);
+            Assert.That(waiting, Is.EqualTo(new[] { answers, Total }));
+            Assert.That(answering, Is.EqualTo(new[] { $"{answers}y", Total }));
+            Assert.That(next, Is.EqualTo(new[] { "You: ", "total: 5" }));
+        });
+    }
+
+    /// <summary>A screen that closes takes it away, and leaves what was typed and what waited.</summary>
+    [Test]
+    public void AsTheScreenCloses_ItGoes()
+    {
+        using var opened = Open();
+        opened.OpenChat();
+        opened.Way.TrySetBottomLine(Total);
+        opened.Way.HoldLog();
+        opened.Way.TryShowTyped(Rows("hi", 0));
+        opened.OwnLines.TryShow("The gate is open");
+
+        opened.Screen.Dispose();
+
+        Assert.That(opened.Terminal.ReadRows(), Is.EqualTo(new[] { "You: hi", "* The gate is open", "" }));
     }
 
     /// <summary>Has the program read a line on a thread of its own.</summary>
