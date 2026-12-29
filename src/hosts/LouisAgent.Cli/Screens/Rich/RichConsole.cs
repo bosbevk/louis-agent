@@ -137,6 +137,21 @@ internal sealed class RichConsole : ILinePlace, IDisposable
     }
 
     /// <summary>
+    /// Keeps this on a row of its own under the line a person is typing and the row that turns. It says no when the
+    /// terminal has been given back.
+    /// </summary>
+    /// <param name="text">The text; empty for none.</param>
+    public bool TrySetBottomLine(string text)
+    {
+        lock (_lock)
+        {
+            if (_isClosed) return false;
+            _rows.SetBottomLine(text);
+            return true;
+        }
+    }
+
+    /// <summary>
     /// Keeps the log and the program's lines off the screen, whatever is written, until they are let go.
     /// </summary>
     public void HoldLog()

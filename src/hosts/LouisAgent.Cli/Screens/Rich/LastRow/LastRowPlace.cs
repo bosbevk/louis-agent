@@ -1,3 +1,4 @@
+using LouisAgent.Cli.Screens.Rich.Boxes;
 using LouisAgent.Cli.Screens.Rich.Output;
 using Spectre.Console;
 
@@ -10,6 +11,11 @@ namespace LouisAgent.Cli.Screens.Rich.LastRow;
 /// <param name="terminal">Where it draws.</param>
 internal sealed class LastRowPlace(TerminalOutput terminal)
 {
+    /// <summary>
+    /// The fewest rows a window has for a bottom line: one for what stands here, one for the line, and one to spare.
+    /// </summary>
+    private const int FewestRowsForBottom = 3;
+
     /// <summary>How many rows of what stands here are above the cursor's.</summary>
     private int _rowsAbove;
 
@@ -22,12 +28,18 @@ internal sealed class LastRowPlace(TerminalOutput terminal)
     public ILastRow? Row { get; private set; }
 
     /// <summary>
+    /// The one short text that stands on a row of its own under whatever stands here, with nothing in it hidden; empty
+    /// for none. The next drawing shows a new one.
+    /// </summary>
+    public string Bottom { get; set; } = string.Empty;
+
+    /// <summary>
     /// Draws it here, in the place of what stood here before. In a window with no room for it the place stays blank.
     /// </summary>
     public void Draw(ILastRow row)
     {
         Erase();
-        if (row.Draw(terminal.Width, terminal.Height) is not { } drawn) return;
+        if (DrawWithBottom(row) is not { } drawn) return;
 
         // Kept first, so one that breaks off half way is blanked too. How far up it goes is kept last, or a row of the
         // chat's could be blanked with it.
@@ -87,6 +99,19 @@ internal sealed class LastRowPlace(TerminalOutput terminal)
     private int CountRowsAbove(ILastRow words) =>
         // A drawing leaves the last cell of a row free, and the terminal uses it.
         words.Draw(terminal.Width + 1, terminal.Height)?.RowsAbove ?? 0;
+
+    /// <summary>
+    /// How this looks here, with the bottom line under it where the window has room for the whole of that.
+    /// </summary>
+    private DrawnRows? DrawWithBottom(ILastRow row)
+    {
+        int width = terminal.Width, height = terminal.Height;
+        // The row's last cell stays free, since a full row starts the next one.
+        bool fits = Bottom.Length > 0 && height >= FewestRowsForBottom && CellRows.CountCells(Bottom) < width;
+        if (!fits) return row.Draw(width, height);
+
+        return row.Draw(width, height - 1)?.Under((Bottom, ScreenColours.Quiet));
+    }
 
     /// <summary>Writes these pieces.</summary>
     private void Write(IReadOnlyList<(string Text, Style Style)> pieces)

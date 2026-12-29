@@ -70,6 +70,15 @@ internal sealed class ScreenRows(TerminalOutput terminal)
     /// <summary>Gives a line that still waits this text. It says no when the line waits no longer.</summary>
     public bool TryReplaceLine(ChatLine line, string text) => _held.TryReplace(line, text);
 
+    /// <summary>Keeps this at the bottom from now on, and draws it at once under what stands there.</summary>
+    /// <param name="shown">The text, with nothing in it hidden; empty for none.</param>
+    public void SetBottomLine(string shown)
+    {
+        if (_last.Bottom == shown) return;
+        _last.Bottom = shown;
+        if (_last.Row is { } row) _last.Draw(row);
+    }
+
     /// <summary>Has all that waits go on waiting, whatever is written, until it is let go.</summary>
     public void Hold() => _isHolding = true;
 
