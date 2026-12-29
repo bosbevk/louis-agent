@@ -22,7 +22,7 @@ internal sealed record DrawnRows(IReadOnlyList<(string Text, Style Style)> Piece
     /// <param name="row">What stands on that row; it has to fit there.</param>
     public DrawnRows Under((string Text, Style Style) row) => this with
     {
-        Pieces = [.. Pieces, (Environment.NewLine, ScreenColours.Plain), row],
+        Pieces = Pieces.Append((Environment.NewLine, ScreenColours.Plain)).Append(row).ToArray(),
         RowsBelow = RowsBelow + 1,
         // A cursor at the end is no longer at the end of what is written, so its row is written once more as well.
         BeforeCursor = BeforeCursor ?? LastRow()
