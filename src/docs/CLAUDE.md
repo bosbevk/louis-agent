@@ -37,7 +37,8 @@ louis-agent is the framework Louis builds products on. The goal is in [GOAL.md](
     looks up the ones that fit (Refactoring.Guru, the Gang of Four, Fowler, Microsoft's .NET guidance) and gives
     three options as rule 10 says, each naming its pattern, with sources. A pick later work must follow is proposed
     as an ADR and waits for his yes (Hard stops); a comment never says who picked it ([ADR 0050](adr/0050-summaries-like-a-person.md)).
-12. **Use common sense.** When no rule here fits, this one does.
+12. **Use common sense.** When no rule here fits, this one does. An example of none: "Is water wet?" and a quick
+    "yes". Water makes other things wet; water itself isn't wet. Think what a thing is before you answer.
 
 ## The loop of a step
 
