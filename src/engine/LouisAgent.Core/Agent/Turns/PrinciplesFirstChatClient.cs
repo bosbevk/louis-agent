@@ -17,8 +17,9 @@ namespace LouisAgent.Core.Agent.Turns;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0028-packs-stay-convertible-to-mcp.md">ADR 0028: packs stay convertible to MCP</seealso>
 internal sealed class PrinciplesFirstChatClient(IChatClient inner) : DelegatingChatClient(inner)
 {
-    /// <summary>The principles, as every prompt opens with them.</summary>
-    private static readonly Lazy<string> Principles = new(() => PromptCatalog.Get(SkillFiles.Principles)!.Body);
+    /// <summary>The principles, as every prompt opens with them, in the same bytes on every machine.</summary>
+    private static readonly Lazy<string> Principles =
+        new(() => AgentEngine.Normalise(PromptCatalog.Get(SkillFiles.Principles)!.Body));
 
     /// <summary>Asks for the whole answer, the principles first.</summary>
     public override Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages,

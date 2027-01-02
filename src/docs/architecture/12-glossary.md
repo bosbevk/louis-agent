@@ -23,7 +23,7 @@ it in the code when that helps.
 | **Peer** | Another louis-agent API this one may ask agents on (`Agent:AgentPeers`), itself included (`self`); an address names one before a colon (`partner:shop`) and each is called with its own key (`Agent:PeerKeys`) |
 | **Pack** | What an agent can do (ADR 0027): one capability's toolsets, their guides, its settings and state (`IAgentPack`); a program's catalogue names the ones it loads; and a pack stays convertible to an MCP server |
 | **Personality** | A role's old name; the roles a host turns on are `Agent:RolesEnabled` |
-| **Principles** | `shared/principles.md`: never lie, cheat, steal or murder; first in every agent's prompt (ADR 0020) |
+| **Principles** | `shared/principles.md`: use common sense, and never lie, cheat, steal or murder; first in every agent's prompt (ADR 0020) |
 | **Prefix** | The start of every request (tools, system prompt) that stays the same and is cached |
 | **Puls** | The general assistant in Afrikaans or English, built on the framework in its own repository, which answers the web itself and asks its subagents, such as its cook (`puls.cook`) for cooking |
 | **Role** | What a session is, from the prompt folders at the root of an identity's project: a mode at level 0 (`agents/{identity}/`), a subagent at level 1 (`agents/{identity}/subagents/{name}/voice.md`, named by its address), a lookup agent at level 2 (`agents/{identity}/lookups/{name}/voice.md`, also named by its address); `RoleCatalog` in the code, `role` on the API |

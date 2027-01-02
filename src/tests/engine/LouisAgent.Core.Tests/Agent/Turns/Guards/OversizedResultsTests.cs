@@ -119,7 +119,7 @@ public class OversizedResultsTests
 
     /// <summary>
     /// The summary model, as the engine builds its client, reads the principles first, and its own instruction after
-    /// them.
+    /// them, in the same bytes whatever line ends the checkout gave the file.
     /// </summary>
     [Test]
     public async Task TheSummaryModel_ReadsThePrinciplesFirst_ThenItsOwnInstruction()
@@ -130,10 +130,10 @@ public class OversizedResultsTests
         await new OversizedResults(summaries, Turns).SummariseAsync("FetchUrl", "{}", BigPage(), "read the page");
 
         var sent = model.Requests.Single().Messages;
+        string principles = PromptCatalog.Get(SkillFiles.Principles)!.Body.ReplaceLineEndings("\n");
         Assert.Multiple(() =>
         {
-            Assert.That((sent[0].Role, sent[0].Text),
-                Is.EqualTo((ChatRole.System, PromptCatalog.Get(SkillFiles.Principles)!.Body)));
+            Assert.That((sent[0].Role, sent[0].Text), Is.EqualTo((ChatRole.System, principles)));
             Assert.That((sent[1].Role, sent[1].Text),
                 Is.EqualTo((ChatRole.System, MessageText.Format(AgentToolMessage.SummarySystemPrompt))));
         });

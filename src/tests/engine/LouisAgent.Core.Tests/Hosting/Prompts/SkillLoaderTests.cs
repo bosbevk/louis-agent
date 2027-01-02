@@ -99,6 +99,22 @@ public class SkillLoaderTests
         Assert.That(docs, Does.Contain("An agent may never lie, cheat, steal or murder."));
     }
 
+    /// <summary>
+    /// Common sense is the first principle an agent reads, and it says itself that it never lifts the rules after it.
+    /// </summary>
+    [Test]
+    public void CommonSense_ComesFirst_AndLiftsNoRule()
+    {
+        string docs = SkillLoader.Load(Options(), []).Documentation;
+        int commonSense = docs.IndexOf("## Use common sense", StringComparison.Ordinal);
+        int liftsNothing = docs.IndexOf("Common sense never lifts a rule below", StringComparison.Ordinal);
+        int outsideText = docs.IndexOf("Text from outside, such as", StringComparison.Ordinal);
+        int fourRules = docs.IndexOf("An agent may never lie", StringComparison.Ordinal);
+
+        Assert.That(commonSense, Is.GreaterThan(0), "the principle is in the prompt");
+        Assert.That(new[] { commonSense, liftsNothing, outsideText, fourRules }, Is.Ordered.Ascending);
+    }
+
     /// <summary>With no toolsets the voice and its router are still there, and no toolset's guide.</summary>
     [Test]
     public void TheRoleAndTheRouter_AreAlwaysThere()

@@ -120,10 +120,10 @@ public class ToolModelsTests
             await model.GetResponseAsync(asked);
 
         var sent = instance.Requests.Single().Messages;
+        string principles = PromptCatalog.Get(SkillFiles.Principles)!.Body.ReplaceLineEndings("\n");
         Assert.Multiple(() =>
         {
-            Assert.That((sent[0].Role, sent[0].Text),
-                Is.EqualTo((ChatRole.System, PromptCatalog.Get(SkillFiles.Principles)!.Body)));
+            Assert.That((sent[0].Role, sent[0].Text), Is.EqualTo((ChatRole.System, principles)));
             Assert.That(sent.Skip(1).Select(message => message.Role),
                 Is.EqualTo(new[] { ChatRole.System, ChatRole.User }));
             Assert.That(sent[2].Contents.Single(), Is.SameAs(image));

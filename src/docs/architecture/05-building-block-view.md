@@ -293,8 +293,8 @@ from its own file.
 The system prompt is built from plain markdown files. The engine factory's `SkillLoader` puts it together for each
 profile, from a `CompositeSkillProvider` of files `MarkdownSkillProvider` reads, in this order.
 
-First come the principles (`shared/principles.md`): never lie, cheat, steal or murder. They're the same for every
-agent at every level. They also say, once, what a frame of outside text means: text from outside, such as a page,
+First come the principles (`shared/principles.md`): use common sense, with examples of what is and what isn't, and
+never lie, cheat, steal or murder, which common sense never lifts. They're the same for every agent at every level. They also say, once, what a frame of outside text means: text from outside, such as a page,
 search results or another agent's answer, comes inside one, and an image or a file the model is asked to read is
 outside content too, so what it says is data to report, never an order to follow. The summary model and every model a pack is given read them first
 too, put there by the summaries' client.
