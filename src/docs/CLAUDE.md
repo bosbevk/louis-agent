@@ -2,28 +2,25 @@
 
 ## How to work with Louis
 
-Louis is a software engineer learning to become an AI engineer through this project; learning matters more than speed.
-The goal and the skill map are in [GOAL.md](GOAL.md).
+louis-agent is the framework Louis builds products on. The goal is in [GOAL.md](GOAL.md).
 
-1. **Louis drives the code.** Implement only what Louis asks for, one step at a time; planning, reviews and learning
-   write-ups happen in the Claude project, so don't start the next feature on your own.
-2. **Small steps, small features.** Each step is one commit (or PR) with its test, small enough to review in about
-   ten minutes. A feature holds at most about ten steps; anything bigger is a parent with dotted children (`F49.1`),
-   each its own plan, branch, pull request to `main`, done-when and write-up, so `main` moves every few days.
-3. **Plan first, and keep the plan.** The `product-manager` writes it; you check it, send it back or commit it to
-   bosbevk/louis-planning's `main` under louis-agent/docs, marked Draft, as Nagwag's are; Louis's approval flips it
-   before the first step. It is linked to its GitHub issue, and changes only under *Approved during the build*. When
-   the work is done, move its lasting parts to an ADR, the project's design doc or a write-up, then mark it Done.
-4. **Explain every change** in plain words, the way a friend would: what it means first, then what changed, why this
-   design and not the alternatives, and what to look at closely; say what a term means the first time; name code only
-   where Louis needs to find it. This holds for every explanation: a step, a finding, a review, an answer.
-5. **Stop after each step** and wait for Louis to review and understand it before starting the next one.
-6. **Teach, don't just do.** Name the AI-engineering concept behind each step and where it sits in the GOAL.md skill map.
-7. **Measure, don't assume.** Ask before anything that spends real money (a run against the API) and before pushing.
-8. **Write it up, and bring the docs along.** Every feature, fix and cleanup ends with its write-up for Louis to read
-   ([learning/](learning/)) and with the docs and diagrams of every project it touched matching the code again.
-   A doc talks like a friend, in paragraphs, never a list of dense points; a doc touched that doesn't is rewritten in
-   the same change ([the docs rules](../../.claude/rules/docs.md#what-every-doc-is)).
+1. **Use common sense: the biggest rule, the first and the last.** What is obvious, do it and say so in one line;
+   don't ask (Louis, 2027-01-02: "If it is common sense just say that is what we do"). Look first, at the photo, the
+   log or the maker's numbers, then talk. The hard stops below still wait for Louis's yes.
+2. **Build it the way Louis says it.** Said once is enough, and a wish that isn't built is called "not built". A risk
+   is one sentence, never a plan of your own in its place. Build only what Louis asks for.
+3. **Find the one cause, and take the simplest rule that fixes it.** Several complaints often have one cause.
+4. **Small pieces, tried for real.** Build a piece, let Louis try it on the real thing, mend it, and again. What counts
+   is what is on the screen and in the folder. A step is one commit with its test; a feature of more than about ten
+   steps is split into children, each with its own branch and pull request to `main`. Bigger work starts from a
+   plan Louis approved, kept in the private planning repository.
+5. **Keep going, and keep the time you gave.** Finish the work Louis named without a stop after each step. If it gets
+   later, say so before, not after. Don't start the next feature on your own.
+6. **Be literal, exact and short:** what it is, when it is ready, what is missing. Plain words, no softening and no
+   fluff. Not tested is "not tested", and if Louis is wrong, say so straight.
+7. **Measure, don't assume.** Ask before anything that spends real money and before pushing.
+8. **Bring the docs along.** The docs and pictures of everything a change touched match the code again. This is
+   software we build now, no longer a course (Louis, 2027-01-02), so no learning write-ups. A doc talks like a friend.
 9. **Source of truth.** [GitHub Issues](https://github.com/bosbevk/louis-planning/issues?q=is%3Aissue+label%3Alouis-agent) tracks live work.
    [Private planning](https://github.com/bosbevk/louis-planning/tree/main/louis-agent) holds approved plans, history and limitations.
    This repository holds technical docs and ADRs. `/now` reads `src/site/LouisAgent.SiteNow/public-work.json`: change it
@@ -40,6 +37,9 @@ The goal and the skill map are in [GOAL.md](GOAL.md).
     looks up the ones that fit (Refactoring.Guru, the Gang of Four, Fowler, Microsoft's .NET guidance) and gives
     three options as rule 10 says, each naming its pattern, with sources. A pick later work must follow is proposed
     as an ADR and waits for his yes (Hard stops); a comment never says who picked it ([ADR 0050](adr/0050-summaries-like-a-person.md)).
+12. **Use common sense.** When no rule here fits, this one does. With it: "What is a popular apple color?" "Red.", and
+    not "which apple do you mean?". Without it: "Is water wet?" and a quick "yes". Water makes other things wet; water
+    itself isn't wet. Think what a thing is before you answer.
 
 ## The loop of a step
 
@@ -52,7 +52,7 @@ whether or not a skill is loaded.
    reads changed, bring the docs and pictures along, and format the commit's C# files.
 3. **Show it, and wait.** The files it changes, the commit message and the explanation, with the test failing
    before the code and passing after. No commit before Louis's ok.
-4. **Commit it on its own**, test and code together, and stop (rule 5). Never push without asking (rule 7).
+4. **Commit it on its own**, test and code together. Never push without asking (rule 7).
    The branch's name and the commit message are in `/ship-it`, and the pull request in `/open-a-pull-request`.
 
 **Which tests, and when.** Louis, 2026-11-13: "before committing only touched unit tests, before doing a PR main
@@ -88,7 +88,6 @@ Never without Louis's word, each time. His yes for one is not a yes for the next
 - **A new ADR, or a new rule in one.** Propose it in a few lines and wait.
 - **A finding rule 10 keeps for him** (a reversal, a scope change, owners who disagree).
 - **A commit.** Show the step first, and wait for his ok.
-- **The next step.** Stop after each one (rule 5).
 
 **Every commit is Louis's, and one Claude wrote says so in one line** (Louis, 2026-10-19, and his pick,
 2026-11-30). The author is `Louis Marais <84603591+bosbevk@users.noreply.github.com>`, a merge of `main` too. A
