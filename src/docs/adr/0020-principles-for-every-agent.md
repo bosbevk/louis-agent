@@ -23,7 +23,7 @@ agent. It comes first, before the mode or role, so nothing later in the prompt c
 
 - A new mode, role or minion gets the principles without anyone remembering to add them; a test fails if any level's
   prompt doesn't start with them, or the orchestrator's.
-- Every request pays for the file's tokens (about 280), in the cached prefix.
+- Every request pays for the file's tokens (about 800, 371 of them for common sense), in the cached prefix.
 - A prompt states intent; it doesn't enforce. The guards in code still hold the line: arguments as data (ADR 0004),
   the SSRF and sensitive-file guards, F30's `VerifyQuote` for prices.
 - Changing the principles changes every agent's prompt at once: the golden file shows it, and the checks measure it.
