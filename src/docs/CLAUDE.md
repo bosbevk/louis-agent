@@ -37,9 +37,9 @@ louis-agent is the framework Louis builds products on. The goal is in [GOAL.md](
     looks up the ones that fit (Refactoring.Guru, the Gang of Four, Fowler, Microsoft's .NET guidance) and gives
     three options as rule 10 says, each naming its pattern, with sources. A pick later work must follow is proposed
     as an ADR and waits for his yes (Hard stops); a comment never says who picked it ([ADR 0050](adr/0050-summaries-like-a-person.md)).
-12. **Use common sense.** When no rule here fits, this one does. With it: "What is a popular apple color?" "Red.", and
-    not "which apple do you mean?". Without it: "Is water wet?" and a quick "yes". Water makes other things wet; water
-    itself isn't wet. Think what a thing is before you answer.
+12. **Use common sense.** When no rule here fits, this one does. With it: "What is a popular apple color?" "Red.", not
+    "which apple do you mean?". Without it: "Is water wet?" and a quick "yes": water makes things wet, itself it isn't.
+    Or doing what is easy, like a fixed list of what people can do: nobody can list it all. Let it say what it sees.
 
 ## The loop of a step
 
