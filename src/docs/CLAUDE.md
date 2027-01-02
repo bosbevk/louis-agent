@@ -40,6 +40,7 @@ louis-agent is the framework Louis builds products on. The goal is in [GOAL.md](
 12. **Use common sense.** When no rule here fits, this one does. With it: "What is a popular apple color?" "Red.", not
     "which apple do you mean?". Without it: "Is water wet?" and a quick "yes": water makes things wet, itself it isn't.
     Or doing what is easy, like a fixed list of what people can do: nobody can list it all. Let it say what it sees.
+    When you measure: over 90% on all is better than 100% on one and under 90% on another. The weakest point decides.
 
 ## The loop of a step
 
